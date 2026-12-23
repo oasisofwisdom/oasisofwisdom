@@ -34,3 +34,22 @@ let s=B.readState('2026-12-23');assert.equal(s.start,'2027-01-01');s=B.setDone(s
 assert(B.planMarkup().includes('Read all passages'));assert(B.readerMarkup().includes('King James Version'));
 for(const page of ['resources.html','index.html'])assert(read(page).toString().includes('bible-plan.html'));
 console.log('Bible plan verified: 365 days, 66 books, 1,189 unique chapters, 31,102 verses; local decompression and navigation passed.');
+for(const [version,expected] of [['bsb',31086],['web',31098]]){
+ let verses=0,chapters=0;const files=new Map();
+ for(const b of B.books){
+  const file=b.files[version];assert(file.startsWith(version+'-'));
+  if(!files.has(file))files.set(file,JSON.parse(zlib.gunzipSync(read('assets/bible/'+file))));
+  const list=files.get(file)[b.code];assert.equal(list.length,b.chapters);
+  for(const chapter of list){assert(chapter.length);assert(chapter.every(([n,t],i)=>Number.isInteger(n)&&n>0&&typeof t==='string'&&t.trim()&&(!i||n>chapter[i-1][0])));verses+=chapter.length;chapters++}
+ }
+ assert.equal(chapters,1189);assert.equal(verses,expected);const genesis=await B.loadChapter('GEN',1,'',version);assert.equal(genesis[0][0],1);assert(genesis[0][1].includes('heavens and the earth'));
+ assert.equal(B.readQuery('?day=365&version='+version).version,version);
+}
+const bsb=await B.loadChapter('MAT',17,'','bsb');assert(!bsb.some(v=>v[0]===21));assert(bsb.some(v=>v[0]===22));
+const web=await B.loadChapter('LUK',17,'','web');assert(!web.some(v=>v[0]===36));assert(web.some(v=>v[0]===37));
+assert.equal(B.verseParts(bsb.find(v=>v[0]===22),20).number,22);
+assert.equal(B.verseParts(gen[0],0).number,1);
+assert(B.planMarkup().includes('Preferred translation'));
+assert(B.readerMarkup().includes('Berean Standard Bible')&&B.readerMarkup().includes('World English Bible')&&B.readerMarkup().includes('These licensed translations open on Bible Gateway'));
+assert(B.gatewayURL('Genesis 1–3; Matthew 1','NIV').includes('Genesis%201-3'));
+console.log('All three local translations verified, with original verse numbering, translation selector and external licensed-version links.');
