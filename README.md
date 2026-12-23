@@ -126,3 +126,7 @@ To complete the full digital ministry roll-out: supply approved church photo alb
 - `tests/check.mjs`: offline source-level render and data integrity smoke tests. Run `node tests/check.mjs`.
 - `assets/QR-LICENSE.txt`: MIT QR generator licence.
 - Browser and full Supabase end-to-end testing with authorised roles remain required, especially before accepting real personal data or running an official competition.
+
+### Gallery and media refresh (December 2026)
+The homepage and media pages now use actual Oasis worship photographs. Gallery photos use a responsive three-column/two-column masonry layout with original aspect ratios, a featured photo mosaic, category filters and lightbox viewer. The media centre contains a direct RSS-powered radio player, real Spotify, Apple Podcasts and Deezer show embeds, and outbound links to Amazon Music and Anchor (which redirects to Spotify). Sunday service time comes from the published weekly schedule, with a 07:00 Lagos-time fallback. The versioned asset URLs and network-first public service worker prevent new markup from using previous-release CSS/JavaScript; no private forms, admin or API traffic is cached.
+The archived 2025 Mighty Men of David album also uses the new photo gallery layout. Its 26 previously external thumbnails are now served as local images of up to 720 pixels.
