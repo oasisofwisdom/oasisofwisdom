@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs';
+const source=fs.readFileSync(new URL('../assets/admin-navigation.js',import.meta.url),'utf8');
+const win={};vm.runInNewContext(source,{window:win});
+const create=win.OasisAdminNavigation.create;
+const publicUrl='https://www.oowbc.com.ng/index.html',adminUrl='https://www.oowbc.com.ng/admin/';
+function browser(entry,permitted=['overview','members','visitors','forms','pending','settings','content','bbc']){
+ const entries=[{url:publicUrl,state:null},{url:entry,state:null}];let index=1,router,shown;
+ const location={};
+ const sync=()=>Object.assign(location,new URL(entries[index].url),{pathname:new URL(entries[index].url).pathname,search:new URL(entries[index].url).search,hash:new URL(entries[index].url).hash});
+ const make=(s,url)=>({state:s,url:new URL(url,entries[index].url).href});
+ const history={get state(){return entries[index].state;},pushState(s,_,url){entries.splice(index+1);entries.push(make(s,url));index++;sync()},replaceState(s,_,url){entries[index]=make(s,url);sync()},back(){index--;sync();router.pop()},forward(){index++;sync();router.pop()}};
+ sync();
+ const start=()=>{router=create({history,location,allowed:id=>permitted.includes(id),onChange:id=>shown=id});router.start()};
+ start();return {get shown(){return shown},get url(){return entries[index].url},get length(){return entries.length},history,go:id=>router.go(id),reload:start,reset:()=>router.reset(),entries};
+}
+let b=browser(adminUrl);
+assert.equal(b.shown,'overview');
+b.go('members');assert.equal(b.url,adminUrl+'#members');
+b.go('visitors');assert.equal(b.url,adminUrl+'#visitors');assert.equal(b.length,3);
+b.go('pending');b.history.back();assert.equal(b.url,adminUrl);assert.equal(b.shown,'overview');
+b.history.forward();assert.equal(b.shown,'pending');
+b.go('overview');assert.equal(b.url,adminUrl);
+b.go('forms');b.reload();assert.equal(b.shown,'forms');assert.equal(b.length,3);
+b.history.back();assert.equal(b.shown,'overview');
+b=browser(adminUrl+'#bbc');assert.equal(b.shown,'bbc');b.history.back();assert.equal(b.shown,'overview');assert.equal(b.url,adminUrl);
+b=browser(adminUrl+'#settings',['overview','forms']);assert.equal(b.shown,'overview');assert.equal(b.url,adminUrl);b.go('settings');assert.equal(b.shown,'overview');
+b.go('forms');b.reset();assert.equal(b.url,adminUrl);assert.equal(b.history.state.section,'overview');
+for(const e of b.entries.filter(e=>e.state))assert.deepEqual(Object.keys(e.state).sort(),['oasisAdminNavigation','section']);
+const app=fs.readFileSync(new URL('../assets/admin.js',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('../admin/index.html',import.meta.url),'utf8');
+assert(html.indexOf('admin-navigation.js')<html.indexOf('admin.js?'));
+assert(app.includes("navigation.go(b.dataset.tab)")&&app.includes("navigation.go(b.dataset.goto)")&&app.includes("navigation.go('pending')")&&app.includes("navigation.go('content')"));
+assert(app.includes('id="admin-home"')&&app.includes('id="back-dashboard"')&&app.includes("window.addEventListener('popstate'"));
+assert(app.includes('View website ↗')&&app.includes('href="../index.html" target="_blank" rel="noopener"'));
+console.log('Admin navigation tests passed: Back, Forward, Home, section switching, direct links, reload, sign-out and role restriction.');
