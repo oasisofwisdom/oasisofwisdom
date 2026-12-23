@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {createHmac,createDecipheriv,createECDH,randomBytes} from 'node:crypto';
+import {encryptPush} from '../edge/oasis-device-push/encrypt.mjs';
+import {parseEpisodes} from '../edge/oasis-device-push/rss.mjs';
+import fs from 'node:fs';import vm from 'node:vm';
+// Independent Node crypto receiver checks Web Push framing and authenticated ciphertext.
+const ua=createECDH('prime256v1');ua.generateKeys();
+const auth=randomBytes(16),pub=ua.getPublicKey(),msg={v:1,title:'Happy birthday from Oasis!',body:'God bless you!',destination:'notifications'};
+const encrypted=Buffer.from(await encryptPush(pub.toString('base64url'),auth.toString('base64url'),msg));
+assert.equal(encrypted.readUInt32BE(16),4096);assert.equal(encrypted[20],65);
+const salt=encrypted.subarray(0,16),server=encrypted.subarray(21,86),cipher=encrypted.subarray(86);
+const h=(key,data)=>createHmac('sha256',key).update(data).digest(),one=Buffer.from([1]),nullByte=Buffer.from([0]);
+const prk=h(auth,ua.computeSecret(server)),ikm=h(prk,Buffer.concat([Buffer.from('WebPush: info'),nullByte,pub,server,one])),final=h(salt,ikm);
+const key=h(final,Buffer.concat([Buffer.from('Content-Encoding: aes128gcm'),nullByte,one])).subarray(0,16);
+const nonce=h(final,Buffer.concat([Buffer.from('Content-Encoding: nonce'),nullByte,one])).subarray(0,12);
+const aes=createDecipheriv('aes-128-gcm',key,nonce);aes.setAuthTag(cipher.subarray(-16));
+const decrypted=Buffer.concat([aes.update(cipher.subarray(0,-16)),aes.final()]);assert.equal(decrypted.at(-1),2);assert.deepEqual(JSON.parse(decrypted.subarray(0,-1).toString()),msg);
+assert(!encrypted.includes(Buffer.from(msg.title)));
+const episodes=await parseEpisodes('<rss version="2.0"><channel><item><title><![CDATA[Faith &amp; Wisdom]]></title><guid>synthetic-guid</guid><pubDate>Wed, 23 Dec 2026 09:00:00 GMT</pubDate></item></channel></rss>');
+assert.equal(episodes[0].title,'Faith & Wisdom');assert.equal(episodes[0].id.length,64);
+await assert.rejects(parseEpisodes('<html>not rss</html>'));
+const handlers={};let notification;
+const ctx=vm.createContext({URL,self:{registration:{scope:'https://example.invalid/',showNotification:(title,opts)=>{notification={title,...opts};return Promise.resolve()}},addEventListener:(n,fn)=>handlers[n]=fn}});
+vm.runInContext(fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8'),ctx);
+handlers.push({data:{json:()=>msg},waitUntil:()=>{}});assert.equal(notification.title,msg.title);
+handlers.push({data:{json:()=>{throw Error('bad payload')}},waitUntil:()=>{}});assert.equal(notification.title,'My Oasis');
+console.log('Independent Web Push decryption, RSS parsing and safe notification display passed.');

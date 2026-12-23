@@ -1,7 +1,7 @@
 (function(){
 'use strict';const g=window;
 const U=OasisOpsUI,A=OasisAPI,B=OasisBible,BD=OasisBirthday,{rpc,E,Q,date,day,localDate,btn,field,select,check,badge,empty,table,stat,modal,status,bindForm,form,qrDialog,certificate,uuid}=U,root=document.querySelector('#portal'),signout=document.querySelector('#portal-signout');
-let state={},home={},programmes=[],content=[],pane='overview',year=Number(localDate().slice(0,4)),selectedDay=1,unit='',unitMembers=[],generation=0,noticeCount=null,deviceNotices=false,noticeBusy=false;
+let state={},home={},programmes=[],content=[],pane='overview',year=Number(localDate().slice(0,4)),selectedDay=1,unit='',unitMembers=[],generation=0,noticeCount=null,deviceNotices=false,devicePreviews=false,deviceSermons=false,noticeBusy=false;
 const params=new URLSearchParams(location.hash.slice(1)),pendingCheckin=params.get('checkin'),pendingEvent=params.get('event');
 let checkin=uuid(pendingCheckin||'')?pendingCheckin:'',event=uuid(pendingEvent||'')?pendingEvent:'',savedTitle=params.get('title')||'',savedUrl=params.get('save')||'';
 if(params.has('access_token')||params.has('refresh_token'))history.replaceState(null,'',location.pathname);
@@ -47,23 +47,26 @@ async function pushRegistration(){
  if(!g.Notification||!navigator.serviceWorker||!g.PushManager)throw Error('Install My Oasis using a supported browser to enable background notifications.');
  return Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('The app is still preparing. Refresh and try again.')),8000))]);
 }
-async function pushState(){try{const reg=await pushRegistration(),sub=await reg.pushManager.getSubscription(),cfg=await pushRpc('config',{endpoint:sub?.endpoint||''});deviceNotices=!!sub&&cfg.enabled;if(pane==='security'&&state.account){const b=Q(host(),'[data-op=device-notices]');if(b)b.textContent=deviceNotices?'Disable device notifications':'Enable device notifications';const t=Q(host(),'[data-push-test]');if(t)t.hidden=!deviceNotices}}catch{}}
+function pushKeys(sub){const encode=key=>btoa(String.fromCharCode(...new Uint8Array(key))).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');const p256dh=sub.getKey('p256dh'),auth=sub.getKey('auth');if(!p256dh||!auth)throw Error('This browser does not provide secure message keys.');return {p256dh:encode(p256dh),auth:encode(auth)}}
+function updatePushControls(){const h=host();if(pane!=='security'||!h)return;const b=Q(h,'[data-op=device-notices]');if(b)b.textContent=deviceNotices?'Disable device notifications':'Enable device notifications';const t=Q(h,'[data-push-test]');if(t)t.hidden=!deviceNotices;const p=Q(h,'[data-op=push-preview]');if(p)p.textContent=devicePreviews?'Hide notification previews':'Show notification previews';const s=Q(h,'[data-op=push-sermons]');if(s)s.textContent=deviceSermons?'Turn off new sermon alerts':'Turn on new sermon alerts'}
+async function pushPreferences(which){const reg=await pushRegistration(),sub=await reg.pushManager.getSubscription();if(!sub||!deviceNotices)throw Error('Enable device notifications first.');const value=which==='previews'?!devicePreviews:!deviceSermons;await pushRpc('preferences',{endpoint:sub.endpoint,...pushKeys(sub),[which]:value});if(which==='previews')devicePreviews=value;else deviceSermons=value;updatePushControls();say(which==='previews'?(value?'Notification previews enabled. Try a test.':'Notification previews hidden.'):value?'New podcast sermon alerts enabled.':'New sermon alerts disabled.')}
+async function pushState(){try{const reg=await pushRegistration(),sub=await reg.pushManager.getSubscription(),cfg=await pushRpc('config',{endpoint:sub?.endpoint||''});deviceNotices=!!sub&&cfg.enabled;devicePreviews=deviceNotices&&cfg.previews;deviceSermons=deviceNotices&&cfg.sermons;updatePushControls()}catch{}}
 async function togglePush(){
  const reg=await pushRegistration(),sub=await reg.pushManager.getSubscription();
- if(sub&&deviceNotices){await pushRpc('unsubscribe',{endpoint:sub.endpoint});await sub.unsubscribe();deviceNotices=false;security();say('Device notifications disabled.');return}
+ if(sub&&deviceNotices){await pushRpc('unsubscribe',{endpoint:sub.endpoint});await sub.unsubscribe();deviceNotices=false;devicePreviews=false;deviceSermons=false;security();say('Device notifications disabled.');return}
  const cfg=await pushRpc('config',{endpoint:sub?.endpoint||''});if(!cfg.public_key)throw Error('The device notification service is preparing. Please try again shortly.');
  if(g.Notification.permission!=='granted')throw Error('Notification permission was not granted.');
  const key=Uint8Array.from(atob(cfg.public_key.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
  let subscription=sub,created=false;
  try{if(!subscription){subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});created=true}
-  await pushRpc('subscribe',{endpoint:subscription.endpoint});deviceNotices=true;security();say('Device notifications enabled. Use Test device notification to confirm delivery.');
+  await pushRpc('subscribe',{endpoint:subscription.endpoint,...pushKeys(subscription)});deviceNotices=true;security();say('Device notifications enabled. Use Test device notification to confirm delivery.');
  }catch(err){if(created)await subscription?.unsubscribe().catch(()=>{});throw err}
 }
-function security(){host().innerHTML='<div class="card"><h2>Account security</h2><p>Protect your account with an authenticator app in addition to your password.</p>'+btn('Set up two-step verification','mfa')+'<p class="ops-note">Do not share your sign-in password, authenticator setup key or exam access token.</p></div><div class="card ops-section"><h3>Device notifications</h3><p>Opt in to generic My Oasis alerts on this device, even when the portal is closed, on supported browsers. No private content appears on the lock screen. On iPhone, install My Oasis to the home screen first.</p>'+btn(deviceNotices?'Disable device notifications':'Enable device notifications','device-notices')+'<div data-push-test '+(deviceNotices?'':'hidden')+'>'+btn('Test device notification','push-test')+'</div><p class="ops-note">A delivery test may take up to 15 minutes. Signing out removes this device subscription.</p></div>';if(g.Notification&&navigator.serviceWorker&&g.PushManager)pushState()}
+function security(){host().innerHTML='<div class="card"><h2>Account security</h2><p>Protect your account with an authenticator app in addition to your password.</p>'+btn('Set up two-step verification','mfa')+'<p class="ops-note">Do not share your sign-in password, authenticator setup key or exam access token.</p></div><div class="card ops-section"><h3>Device notifications</h3><p>Receive Oasis alerts even when the portal is closed. You can choose whether ordinary message previews appear on this device. Prayer requests, profile changes, exam results and private announcements always stay inside the secure portal. On iPhone, install My Oasis to the home screen first.</p>'+btn(deviceNotices?'Disable device notifications':'Enable device notifications','device-notices')+'<div data-push-test '+(deviceNotices?'':'hidden')+'>'+'<p class="ops-note">Previews may be visible on your lock screen. Choose what works for your device.</p>'+btn(devicePreviews?'Hide notification previews':'Show notification previews','push-preview')+btn(deviceSermons?'Turn off new sermon alerts':'Turn on new sermon alerts','push-sermons')+btn('Test device notification','push-test')+'</div><p class="ops-note">A delivery test may take up to 15 minutes. Signing out removes this device subscription.</p></div>';if(g.Notification&&navigator.serviceWorker&&g.PushManager)pushState()}
 async function logout(){
  generation++;noticeCount=null;
  try{if(navigator.serviceWorker&&g.PushManager){const reg=await navigator.serviceWorker.getRegistration(),sub=await reg?.pushManager.getSubscription();if(sub){try{await pushRpc('unsubscribe',{endpoint:sub.endpoint})}finally{await sub.unsubscribe()}}}}catch{}
- deviceNotices=false;await A.logout();state={};home={};signout.hidden=true;login()
+ deviceNotices=false;devicePreviews=false;deviceSermons=false;await A.logout();state={};home={};signout.hidden=true;login()
 }
 signout.onclick=()=>logout().catch(err=>say(err.message,true));
 root.onclick=async e=>{const t=e.target.closest('button');if(!t||!root.contains(t))return;if(t.dataset.pane){pane=t.dataset.pane;paint();return}const action=t.dataset.op,id=t.dataset.id;if(!action)return;t.disabled=true;try{switch(action){
@@ -86,6 +89,8 @@ root.onclick=async e=>{const t=e.target.closest('button');if(!t||!root.contains(
  case 'link-bbc':{const d=modal('Link a BBC result',form(field('Private submitted-exam token or original access code','token','','text',true),'Link result'));bindForm(d,async v=>{if(!uuid(v.token.trim()))throw Error('Enter the complete private token.');await rpc('link_bbc',{token:v.token.trim()});await load();say('Result linked.')});break}
  case 'mfa':await U.enrollMfa();break;
  case 'device-notices':if(!g.Notification||!g.PushManager)throw Error('Install My Oasis using a supported browser first.');if(!deviceNotices&&await g.Notification.requestPermission()!=='granted')throw Error('Notification permission was not granted.');await togglePush();break;
+ case 'push-preview':await pushPreferences('previews');break;
+ case 'push-sermons':await pushPreferences('sermons');break;
  case 'push-test':{const reg=await pushRegistration(),sub=await reg.pushManager.getSubscription();if(!sub)throw Error('Enable device notifications first.');await pushRpc('test',{endpoint:sub.endpoint});say('Test queued. Delivery may take up to 15 minutes.');break}
  }}catch(err){say(err.message,true)}finally{t.disabled=false}};
 if(g.setInterval)g.setInterval(refreshNotices,30000);

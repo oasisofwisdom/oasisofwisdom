@@ -36,12 +36,13 @@ self.addEventListener('fetch',event=>{
   }
  })());
 });
-// A device alert opens the secure portal; no member identity or notice body is in the notification.
+// Notification payloads contain only server-allowlisted, opt-in preview text.
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
- event.waitUntil((async()=>{const url=new URL('member/#notifications',self.registration.scope).href;const all=await self.clients.matchAll({type:'window',includeUncontrolled:true});const existing=all.find(c=>c.url.startsWith(new URL('member/',self.registration.scope).href));if(existing){await existing.navigate(url);await existing.focus()}else await self.clients.openWindow(url)})());
+ event.waitUntil((async()=>{const url=new URL(event.notification.data?.destination==='media'?'media.html':'member/#notifications',self.registration.scope).href;const all=await self.clients.matchAll({type:'window',includeUncontrolled:true});const existing=all.find(c=>c.url.startsWith(new URL('member/',self.registration.scope).href)||c.url.startsWith(new URL('media.html',self.registration.scope).href));if(existing){await existing.navigate(url);await existing.focus()}else await self.clients.openWindow(url)})());
 });
-// Payload-free push; always show a generic alert, never private member details.
 self.addEventListener('push',event=>{
- event.waitUntil(self.registration.showNotification('My Oasis',{body:'You have a new notice. Sign in to My Oasis to review it.',icon:new URL('assets/icon-192.png',self.registration.scope).href,tag:'oasis-portal-notice',data:{url:'/member/#notifications'}}));
+ let title='My Oasis',body='You have a new notice. Sign in to My Oasis to review it.',destination='notifications',tag='oasis-portal-notice';
+ try{const p=event.data?.json();if(p?.v===1&&typeof p.title==='string'&&typeof p.body==='string'&&p.title.trim()&&p.body.trim()){title=p.title.slice(0,220);body=p.body.slice(0,450);destination=p.destination==='media'?'media':'notifications';if(typeof p.id==='string'&&/^[a-f0-9-]{36}$/.test(p.id))tag='oasis-'+p.id}}catch{/* Legacy or malformed payload: safe generic notice. */}
+ event.waitUntil(self.registration.showNotification(title,{body,icon:new URL('assets/icon-192.png',self.registration.scope).href,badge:new URL('assets/icon-192.png',self.registration.scope).href,tag,data:{destination}}));
 });
