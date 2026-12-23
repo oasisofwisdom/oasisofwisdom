@@ -26,7 +26,14 @@
       "giving_uba": "",
       "giving_account_name": "",
       "giving_verified": false,
-      "giving_url": ""
+      "giving_url": "",
+      "giving_uba_account_name": "",
+      "podcast_rss": "https://anchor.fm/s/b3f408cc/podcast/rss",
+      "senior_pastor_1": "Rev. Mrs. COS Fawenu",
+      "senior_pastor_2": "Rev. Dr. BOB Fawenu",
+      "senior_pastor_1_image": "assets/gallery/mrs-cos-2.webp",
+      "senior_pastor_2_image": "assets/gallery/bob-1.webp",
+      "general_overseer_image": "assets/gallery/go-2.webp"
     },
     {
       "kind": "prophecy",
@@ -1755,6 +1762,430 @@
       "title": "Back to the Bible Challenge",
       "description": "Study, practise and register for the competition.",
       "url": "bbc.html"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-bob-1",
+      "title": "Rev. Dr. BOB Fawenu",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church leadership",
+      "image": "assets/gallery/bob-1.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-01",
+      "title": "Oasis church life — photo 1",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-01.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-02",
+      "title": "Oasis church life — photo 2",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-02.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-03",
+      "title": "Oasis church life — photo 3",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-03.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-04",
+      "title": "Oasis church life — photo 4",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-04.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-05",
+      "title": "Oasis church life — photo 5",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-05.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-06",
+      "title": "Oasis church life — photo 6",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-06.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-07",
+      "title": "Oasis church life — photo 7",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-07.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-08",
+      "title": "Oasis church life — photo 8",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-08.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-09",
+      "title": "Oasis church life — photo 9",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-09.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-10",
+      "title": "Oasis church life — photo 10",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-10.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-11",
+      "title": "Oasis church life — photo 11",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-11.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-12",
+      "title": "Oasis church life — photo 12",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-12.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-13",
+      "title": "Oasis church life — photo 13",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-13.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-14",
+      "title": "Oasis church life — photo 14",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-14.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-15",
+      "title": "Oasis church life — photo 15",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-15.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-16",
+      "title": "Oasis church life — photo 16",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-16.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-17",
+      "title": "Oasis church life — photo 17",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-17.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-18",
+      "title": "Oasis church life — photo 18",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-18.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-19",
+      "title": "Oasis church life — photo 19",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-19.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-20",
+      "title": "Oasis church life — photo 20",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-20.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-21",
+      "title": "Oasis church life — photo 21",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-21.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-22",
+      "title": "Oasis church life — photo 22",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-22.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-23",
+      "title": "Oasis church life — photo 23",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-23.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-24",
+      "title": "Oasis church life — photo 24",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-24.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-25",
+      "title": "Oasis church life — photo 25",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-25.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-26",
+      "title": "Oasis church life — photo 26",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-26.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-27",
+      "title": "Oasis church life — photo 27",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-27.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-28",
+      "title": "Oasis church life — photo 28",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-28.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-29",
+      "title": "Oasis church life — photo 29",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-29.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-30",
+      "title": "Oasis church life — photo 30",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-30.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-31",
+      "title": "Oasis church life — photo 31",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-31.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-32",
+      "title": "Oasis church life — photo 32",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-32.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-33",
+      "title": "Oasis church life — photo 33",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-33.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-34",
+      "title": "Oasis church life — photo 34",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-34.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-35",
+      "title": "Oasis church life — photo 35",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-35.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-36",
+      "title": "Oasis church life — photo 36",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-36.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-37",
+      "title": "Oasis church life — photo 37",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-37.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-38",
+      "title": "Oasis church life — photo 38",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-38.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-39",
+      "title": "Oasis church life — photo 39",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-39.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-40",
+      "title": "Oasis church life — photo 40",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-40.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-41",
+      "title": "Oasis church life — photo 41",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-41.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-church-42",
+      "title": "Oasis church life — photo 42",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church life and worship",
+      "image": "assets/gallery/church-42.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-couple-1",
+      "title": "Rev. COS Fawenu and Rev. Mrs. COS Fawenu — photo 1",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church leadership",
+      "image": "assets/gallery/couple-1.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-couple-2",
+      "title": "Rev. COS Fawenu and Rev. Mrs. COS Fawenu — photo 2",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church leadership",
+      "image": "assets/gallery/couple-2.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-couple-3",
+      "title": "Rev. COS Fawenu and Rev. Mrs. COS Fawenu — photo 3",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church leadership",
+      "image": "assets/gallery/couple-3.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-go-1",
+      "title": "Rev. COS Fawenu — photo 1",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church leadership",
+      "image": "assets/gallery/go-1.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-go-2",
+      "title": "Rev. COS Fawenu — photo 2",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church leadership",
+      "image": "assets/gallery/go-2.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-go-3",
+      "title": "Rev. COS Fawenu — photo 3",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church leadership",
+      "image": "assets/gallery/go-3.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-go-4",
+      "title": "Rev. COS Fawenu — photo 4",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church leadership",
+      "image": "assets/gallery/go-4.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-mrs-cos-1",
+      "title": "Rev. Mrs. COS Fawenu — photo 1",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church leadership",
+      "image": "assets/gallery/mrs-cos-1.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-mrs-cos-2",
+      "title": "Rev. Mrs. COS Fawenu — photo 2",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church leadership",
+      "image": "assets/gallery/mrs-cos-2.webp"
+    },
+    {
+      "kind": "gallery",
+      "slug": "oasis-photo-mrs-cos-3",
+      "title": "Rev. Mrs. COS Fawenu — photo 3",
+      "description": "Photograph from the church’s supplied image collection.",
+      "category": "Church leadership",
+      "image": "assets/gallery/mrs-cos-3.webp"
     }
   ],
   "forms": [

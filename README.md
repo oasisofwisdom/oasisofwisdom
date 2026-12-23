@@ -5,13 +5,13 @@ A standalone, mobile-first rebuild of Oasis of Wisdom Bible Church's existing we
 ## Important status
 
 - This is a **deployment package**, not a change to the existing live website. The supplied original code is untouched.
-- The public website uses bundled fallback content or the configured Oasis Digital database. The free Supabase project is now connected, with the schema and 178 public content items plus 13 form templates installed. No real member records are present. Do not collect real personal information until launch approval and acceptance tests.
-- Initial SQL-level checks passed for anonymous access restrictions, required consent, a synthetic first-timer submission, and server-side exam scoring with no answer key returned. Tests were rolled back. An owner account, real browser sign-in and end-to-end tests still need completion before accepting real personal data. No bank details or phone numbers have been verified or published.
+- The public website uses bundled fallback content or the configured Oasis Digital database. The free Supabase project is now connected, with the schema and 231 public content items plus 13 form templates installed. The existing youth register has been imported privately in Supabase; no member records are stored in this public repository. Do not collect new real personal information until launch approval and acceptance tests.
+- Initial SQL-level checks passed for anonymous access restrictions, required consent, a synthetic first-timer submission, and server-side exam scoring with no answer key returned. Tests were rolled back. The designated owner account is assigned. Real browser sign-in and end-to-end tests still need completion before launch.
 - The first BBC weekend is **Friday April 30 to Sunday May 2, 2027**, as confirmed by the church.
 - The 2027 prophetic content is included as preparation for the new year; the church should choose when to publish it publicly.
-- The only local church photographs supplied so far are the original logo and General Overseer's portrait. The gallery also preserves existing external photo links from the June 2025 Mighty Men article; replace or extend with approved optimised photos. The historic article remains available.
-- Potentially sensitive bank and phone details from the old source have been removed from this staging implementation. The giving page intentionally shows no bank details until the church owner confirms and authorises publication.
-- The specified church contact address and service hours are included. The exact church map pin, official WhatsApp contact and external media availability still need confirmation.
+- 53 approved photos from the supplied Google Drive collection are optimised as local WebP assets, including the General Overseer and the two Senior Pastors. The gallery also preserves existing external photo links from the June 2025 Mighty Men article; replace or extend with approved optimised photos. The historic article remains available.
+- Official contact and giving details were provided by the church representative for the staging website. General giving and welfare accounts have separate labels. Visitors must confirm beneficiary name in their banking app. Approved phone and bank details are stored only in the live Supabase settings; the bundled seed and static fallback intentionally omit them. If the backend is unavailable, the giving page prompts visitors to contact the church instead of displaying account numbers.
+- The specified church contact address, two phone numbers, social profiles, podcast RSS, existing podcast platform links and service hours are included. The exact church map pin, official WhatsApp contact and external media availability still need confirmation.
 
 ## Preview before deploying
 
