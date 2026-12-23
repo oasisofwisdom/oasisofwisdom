@@ -36,3 +36,12 @@ self.addEventListener('fetch',event=>{
   }
  })());
 });
+// A device alert opens the secure portal; no member identity or notice body is in the notification.
+self.addEventListener('notificationclick',event=>{
+ event.notification.close();
+ event.waitUntil((async()=>{const url=new URL('member/#notifications',self.registration.scope).href;const all=await self.clients.matchAll({type:'window',includeUncontrolled:true});const existing=all.find(c=>c.url.startsWith(new URL('member/',self.registration.scope).href));if(existing){await existing.navigate(url);await existing.focus()}else await self.clients.openWindow(url)})());
+});
+// Payload-free push; always show a generic alert, never private member details.
+self.addEventListener('push',event=>{
+ event.waitUntil(self.registration.showNotification('My Oasis',{body:'You have a new notice. Sign in to My Oasis to review it.',icon:new URL('assets/icon-192.png',self.registration.scope).href,tag:'oasis-portal-notice',data:{url:'/member/#notifications'}}));
+});

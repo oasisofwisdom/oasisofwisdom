@@ -28,6 +28,9 @@ await ctx.route('**/*',async route=>{const req=route.request(),url=new URL(req.u
  else if(sub==='my_role')out='owner';else if(sub==='content')out=rows;else if(sub==='forms')out=seed.forms;
  else if(sub==='members')out=[member];else if(sub==='submissions'||sub==='exams')out=[];
  else if(sub==='oasis_pending_reviews')out={accounts:1,profile_changes:1};
+ else if(sub==='oasis_connect'){
+  const o={inbox:{unread:0,items:[],preferences:{programmes:false,birthdays:false,bbc:false}},unit_dashboard:{can_manage:true,events:[],announcements:[]},security_status:{staff:1,enrolled:0,current_enrolled:false,require_mfa:false},email_status:{enabled:false,counts:{},today:0,month:0,recent:[]},report:{programmes:[],membership:null}};out=o[payload.action]||{ok:true};
+ }else if(sub==='oasis_push')out={public_key:null,enabled:false};
  else if(sub==='oasis_operations'){
   const a=payload.action,p=payload.payload||{};actions.push(a);
   switch(a){

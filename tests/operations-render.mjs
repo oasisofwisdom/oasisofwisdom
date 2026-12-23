@@ -8,20 +8,20 @@ const p={id:'33333333-3333-4333-8333-333333333333',title:'Example programme',kin
 const account={user_id:userId,display_name:m.full_name,email:'sample@example.invalid',member_id:mid,state:'approved',created_at:'2026-12-23T09:00:00Z'};
 const sample={role:'owner',programmes:[p],accounts:[account],profile_changes:[],templates:[],unit_leaders:[{unit_slug:unit.slug,user_id:userId,display_name:m.full_name}],staff:[{id:userId,role:'owner',email:'sample@example.invalid'}]};
 const home={profile:{full_name:m.full_name,birthday_month_day:'01-02'},changes:[],registrations:[],reading:[],saved:[],care:[],units:[{unit_slug:unit.slug,title:unit.title,status:'active'}],leader_units:[{slug:unit.slug,title:unit.title}],bbc:[]};
-const outputs={staff_home:sample,members_brief:[{id:mid,full_name:m.full_name}],participants:[],followups:[],care_list:[],prayer_tracker:[],unit_roster:[],account:{account,email:account.email},portal_home:home,portal_programmes:[p],audit:[],recovery:[]};
+const outputs={staff_home:sample,members_brief:[{id:mid,full_name:m.full_name}],participants:[],followups:[],care_list:[],prayer_tracker:[],unit_roster:[],account:{account,email:account.email},portal_home:home,portal_programmes:[p],audit:[],recovery:[],inbox:{unread:0,items:[],preferences:{programmes:false,birthdays:false,bbc:false}},unit_dashboard:{can_manage:true,events:[],announcements:[]},security_status:{staff:1,enrolled:0,current_enrolled:false,require_mfa:false},email_status:{enabled:false,counts:{},today:0,month:0,recent:[]},report:{programmes:[],membership:null}};
 const api={rpc:async(_,args)=>outputs[args.action]??{ok:true},loadContent:async()=>({items:seed.content}),configured:true,hasSession:()=>true,needsMfa:async()=>false};
-const c=vm.createContext({document:doc,location:{origin:'https://www.oowbc.com.ng',hash:'',pathname:'/member/',search:''},history:{replaceState(){}},URL,URLSearchParams,Date,Intl,console,JSON,Math,OasisAPI:api,OASIS_CONFIG:{siteUrl:'https://www.oowbc.com.ng'},OASIS_SEED:seed.content,localStorage:{getItem(){return null},setItem(){}},setTimeout(){},navigator:{}});
-c.window=c;for(const s of ['birthday','bible-data','bible','operations-ui','member-picker','operations-admin','member-portal'])vm.runInContext(load(s),c,{filename:s+'.js'});
+const c=vm.createContext({TextEncoder,TextDecoder,document:doc,location:{origin:'https://www.oowbc.com.ng',hash:'',pathname:'/member/',search:''},history:{replaceState(){}},URL,URLSearchParams,Date,Intl,console,JSON,Math,OasisAPI:api,OASIS_CONFIG:{siteUrl:'https://www.oowbc.com.ng'},OASIS_SEED:seed.content,localStorage:{getItem(){return null},setItem(){}},setTimeout(){},navigator:{}});
+c.window=c;for(const s of ['birthday','bible-data','bible','operations-ui','member-picker','backup-crypto','connect-tools','operations-admin','member-portal'])vm.runInContext(load(s),c,{filename:s+'.js'});
 const tick=()=>new Promise(r=>setImmediate(r));await tick();await tick();
 const root=doc.querySelector('#portal'),portalPane=root.querySelector('#portal-pane'),staffEl=make(),staffArea=staffEl.querySelector('[data-ops-area]');
 const press=(el,dataset)=>el.onclick({target:{closest(){return {dataset,disabled:false}}}});
 c.OasisOpsAdmin.show({el:staffEl,role:'owner',cache:{members:[m]},demo:false,onGoto(){}});await tick();await tick();
 assert(staffArea.innerHTML.includes('Quick actions'));
-for(const [pane,label] of [['events','Example programme'],['followups','First-timer follow-up'],['directory','Membership insights'],['accounts','My Oasis account approvals'],['units','Department membership'],['care','Pastoral care'],['comms','Communication centre'],['security','Account security &amp; private recovery']]){
+for(const [pane,label] of [['events','Example programme'],['followups','First-timer follow-up'],['directory','Membership insights'],['reports','Leadership reports'],['accounts','My Oasis account approvals'],['units','Department membership'],['care','Pastoral care'],['comms','Communication centre'],['security','Account security &amp; private recovery']]){
  await press(staffEl,{pane});await tick();assert(staffArea.innerHTML.includes(label)||staffArea.innerHTML.includes(label.replace('&amp;','&')),pane+' not rendered');
 }
 assert(root.innerHTML.includes('Welcome, Example.'));
-for(const [pane,label] of [['profile','My profile'],['events','Example programme'],['word','Bible in a year'],['units','My departments'],['care','Prayer &amp; pastoral care'],['bbc','Practice Bible quiz'],['security','Account security']]){
+for(const [pane,label] of [['notifications','My notifications'],['profile','My profile'],['events','Example programme'],['word','Bible in a year'],['units','My departments'],['care','Prayer &amp; pastoral care'],['bbc','Practice Bible quiz'],['security','Account security']]){
  await press(root,{pane});await tick();assert(portalPane.innerHTML.includes(label)||portalPane.innerHTML.includes(label.replace('&amp;','&')),pane+' not rendered');
 }
 assert(!portalPane.innerHTML.includes('undefined'));
