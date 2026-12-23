@@ -22,3 +22,14 @@
 .connect-bars{display:grid;gap:11px;padding:10px 0}.connect-bars>div{display:grid;grid-template-columns:minmax(92px,130px) 1fr 42px;gap:10px;align-items:center;font-size:.86rem}.connect-bar-track{height:14px;background:#e5ede4;border-radius:20px;overflow:hidden}.connect-bar-track>div{height:100%;background:#277a55;border-radius:20px}.connect-bars strong{text-align:right;font-variant-numeric:tabular-nums}
 .connect-announcement{margin:10px 0;overflow-wrap:anywhere}.connect-announcement p{white-space:pre-line;margin:8px 0}.connect-unread{border-left:4px solid #176345;background:#f6fbf7}.connect-department .ops-top{margin:12px 0}.connect-department .table-scroll{max-height:480px;overflow:auto}.connect-announcement .ops-top{gap:8px}
 @media(max-width:680px){.portal-bar .wrap{align-items:center}.portal-header-actions{gap:8px;flex-wrap:wrap}.portal-header-actions .btn{font-size:.74rem;padding:7px 10px}.portal-content>.ops-navigation{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;position:sticky;top:0;z-index:5;background:#f6f8f4;padding:8px 0;gap:6px}.portal-content>.ops-navigation button{white-space:nowrap;flex-shrink:0;font-size:.86rem}.connect-bars>div{grid-template-columns:84px 1fr 36px}.connect-filter .btn{width:auto}}
+/* Optional, accessible notification setup on the first signed-in dashboard. */
+.notification-invite{margin:0 0 20px;border:1px solid #b8d3be;background:#f5faf4;padding:clamp(18px,3vw,26px);box-shadow:0 8px 26px rgba(22,67,50,.07)}
+.notification-invite h2{color:#153f2d;margin:0 0 8px;font-size:clamp(1.4rem,3vw,1.8rem)}
+.notification-invite p{margin:0 0 12px;line-height:1.55}
+.notification-invite-options{display:grid;gap:10px;margin:14px 0}
+.notification-invite-options .checkbox-row{font-size:1rem;line-height:1.45;align-items:flex-start;gap:10px}
+.notification-invite-options input{width:22px;height:22px;flex:0 0 22px;accent-color:#164332}
+.notification-invite-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.notification-invite-actions .btn{min-height:48px;font-size:1rem;white-space:normal}
+.notification-invite-actions .btn:focus-visible{outline:3px solid #ab732b;outline-offset:2px}
+@media(max-width:600px){.notification-invite-actions{display:grid;grid-template-columns:1fr}.notification-invite-actions .btn{width:100%;text-align:center}.notification-invite{margin-bottom:14px}}
