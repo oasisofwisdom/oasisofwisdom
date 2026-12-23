@@ -70,3 +70,13 @@ for(const v of catalogue.video){
 assert(player.videoThumbnail(carol).includes('assets/sermon-thumbs/sheet-01.webp'));
 assert(css.includes('width:500%;height:300%;left:var(--thumb-x,0%);top:var(--thumb-y,0%)'));
 console.log('All 90 original video thumbnail locations, local sheets, combined audio/video cards and sprite positions verified.');
+
+assert(!media.includes('sermon-count')&&!/tracks\.length\s*\+\s*['"] messages/.test(media));
+const givingFn=site.match(/function givingDetails\(\)\{[^\n]+\}/)[0];
+const givingContext=vm.createContext({settings:{giving_verified:true,giving_account_name:'Test Church',giving_wema:'1111111111',giving_uba:'2222222222',giving_uba_account_name:'Test Welfare'},E:x=>String(x??''),link:()=>''});
+vm.runInContext(givingFn,givingContext);
+const giving=givingContext.givingDetails();
+assert(giving.includes('data-copy="1111111111"')&&giving.includes('data-copy="2222222222"')&&giving.includes('Test Welfare'));
+givingContext.settings.giving_verified=false;
+assert(!givingContext.givingDetails().includes('1111111111'));
+console.log('Sermon counters removed; shared giving cards show only verified details.');
