@@ -1,0 +1,2479 @@
+{
+  "content": [
+    {
+      "kind": "settings",
+      "slug": "church",
+      "title": "Oasis of Wisdom Bible Church",
+      "description": "The Church of the Distinguished Generation",
+      "email": "oasisofwisdomchurch1@gmail.com",
+      "address": "KM 11, Adjacent University of Ilorin Teaching Hospital, Old Jebba Road, Ilorin, Kwara State, Nigeria",
+      "phone": "",
+      "phone2": "",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Oasis+of+Wisdom+Bible+Church+Ilorin",
+      "youtube": "https://www.youtube.com/@oasisofwisdom",
+      "facebook": "https://facebook.com/oasisofwisdom",
+      "instagram": "https://instagram.com/oasisofwisdom",
+      "tiktok": "https://tiktok.com/@oasisofwisdom",
+      "radio": "https://stream.zeno.fm/r3ijk6mzim6uv",
+      "playlist": "PL41j9bWXbj79Xh2Qo7clRQmFyEZoex82R",
+      "channel": "UCmLTO_uXmL0wOZ6HzLxz9zQ",
+      "live_url": "",
+      "live_status": "unknown",
+      "spotify": "https://open.spotify.com/show/0DVWzznTFh7y9y8nB5WiUH",
+      "apple": "https://podcasts.apple.com/us/podcast/wonders-of-wisdom-hour/id1642910204",
+      "whatsapp": "",
+      "giving_wema": "",
+      "giving_uba": "",
+      "giving_account_name": "",
+      "giving_verified": false,
+      "giving_url": ""
+    },
+    {
+      "kind": "prophecy",
+      "slug": "2027",
+      "title": "Boundless Advantages",
+      "description": "2027 is my year of BOUNDLESS ADVANTAGES the Lord will favour and empower me for exploits and I will eat the good of the land in Jesus name.",
+      "scripture": "Genesis 45:17-18, Isaiah 1:19",
+      "year": 2027
+    },
+    {
+      "kind": "monthly",
+      "slug": "2027-01",
+      "title": "Month of Divine Insight",
+      "description": "",
+      "scripture": "Deuteronomy 29:29, Psalms 25:14",
+      "month": 1,
+      "year": 2027
+    },
+    {
+      "kind": "monthly",
+      "slug": "2027-02",
+      "title": "Month of Perfect Arrangement",
+      "description": "",
+      "scripture": "Psalms 119:133",
+      "month": 2,
+      "year": 2027
+    },
+    {
+      "kind": "monthly",
+      "slug": "2027-03",
+      "title": "Month of Divine Settlement",
+      "description": "",
+      "scripture": "Ezekiel 36:11",
+      "month": 3,
+      "year": 2027
+    },
+    {
+      "kind": "monthly",
+      "slug": "2027-04",
+      "title": "Month of Beauty and Splendor",
+      "description": "",
+      "scripture": "Ezekiel 16:14",
+      "month": 4,
+      "year": 2027
+    },
+    {
+      "kind": "monthly",
+      "slug": "2027-05",
+      "title": "Month of All-round Peace and Jubilation",
+      "description": "",
+      "scripture": "Leviticus 26:6",
+      "month": 5,
+      "year": 2027
+    },
+    {
+      "kind": "monthly",
+      "slug": "2027-06",
+      "title": "Month of Fresh Advantage",
+      "description": "",
+      "scripture": "Psalms 92:10",
+      "month": 6,
+      "year": 2027
+    },
+    {
+      "kind": "monthly",
+      "slug": "2027-07",
+      "title": "Month of Unending Joy",
+      "description": "",
+      "scripture": "Psalms 4:7",
+      "month": 7,
+      "year": 2027
+    },
+    {
+      "kind": "monthly",
+      "slug": "2027-08",
+      "title": "Month of Angelic Visitation and Assistance",
+      "description": "",
+      "scripture": "Genesis 21:17",
+      "month": 8,
+      "year": 2027
+    },
+    {
+      "kind": "monthly",
+      "slug": "2027-09",
+      "title": "Month of Great Profits",
+      "description": "",
+      "scripture": "Proverbs 14:23a",
+      "month": 9,
+      "year": 2027
+    },
+    {
+      "kind": "monthly",
+      "slug": "2027-10",
+      "title": "Month of Multiple Goodnews",
+      "description": "",
+      "scripture": "Proverbs 25:25",
+      "month": 10,
+      "year": 2027
+    },
+    {
+      "kind": "monthly",
+      "slug": "2027-11",
+      "title": "Month of Greater Achievement",
+      "description": "",
+      "scripture": "Genesis 26:13",
+      "month": 11,
+      "year": 2027
+    },
+    {
+      "kind": "monthly",
+      "slug": "2027-12",
+      "title": "Month of Counting Blessings",
+      "description": "",
+      "scripture": "Genesis 49:25",
+      "month": 12,
+      "year": 2027
+    },
+    {
+      "kind": "weekly",
+      "slug": "weekly-0",
+      "title": "Leaders Breakfast",
+      "description": "",
+      "day": "Sunday",
+      "time": "07:00",
+      "weekday": 0
+    },
+    {
+      "kind": "weekly",
+      "slug": "weekly-1",
+      "title": "Wonders of Wisdom Service",
+      "description": "",
+      "day": "Sunday",
+      "time": "09:00",
+      "weekday": 0
+    },
+    {
+      "kind": "weekly",
+      "slug": "weekly-2",
+      "title": "Solution Mountain",
+      "description": "",
+      "day": "Tuesday",
+      "time": "10:00",
+      "weekday": 2
+    },
+    {
+      "kind": "weekly",
+      "slug": "weekly-3",
+      "title": "Bible Study",
+      "description": "",
+      "day": "Wednesday",
+      "time": "18:00",
+      "weekday": 3
+    },
+    {
+      "kind": "weekly",
+      "slug": "weekly-4",
+      "title": "Intercessory Hour",
+      "description": "",
+      "day": "Friday",
+      "time": "17:00",
+      "weekday": 5
+    },
+    {
+      "kind": "weekly",
+      "slug": "weekly-5",
+      "title": "Praying Mothers & Other Unit Meetings",
+      "description": "",
+      "day": "Saturday",
+      "time": "16:00",
+      "weekday": 6
+    },
+    {
+      "kind": "weekly",
+      "slug": "weekly-6",
+      "title": "Ministry Corps Koinonia",
+      "description": "",
+      "day": "Saturday",
+      "time": "17:00",
+      "weekday": 6
+    },
+    {
+      "kind": "weekly",
+      "slug": "weekly-7",
+      "title": "Zion @ Oasis Hour",
+      "description": "",
+      "day": "Daily",
+      "time": "05:30",
+      "weekday": -1
+    },
+    {
+      "kind": "recurring",
+      "slug": "recurring-0",
+      "title": "Grace for New Beginning",
+      "description": "First day of every month · 5:30 AM"
+    },
+    {
+      "kind": "recurring",
+      "slug": "recurring-1",
+      "title": "Altar of Miracles and Blessings",
+      "description": "First Tuesday of every month · 10:00 AM"
+    },
+    {
+      "kind": "recurring",
+      "slug": "recurring-2",
+      "title": "Oasis Youth Fellowship",
+      "description": "First and third Sunday of every month"
+    },
+    {
+      "kind": "recurring",
+      "slug": "recurring-3",
+      "title": "Monthly Community Outreach",
+      "description": "Third Saturday of every month"
+    },
+    {
+      "kind": "recurring",
+      "slug": "recurring-4",
+      "title": "Agape Life Family Fellowship",
+      "description": "Second Sunday in February, July and September · 5:00 PM"
+    },
+    {
+      "kind": "recurring",
+      "slug": "recurring-5",
+      "title": "Word Impact Preparatory Classes",
+      "description": "Designated dates in September"
+    },
+    {
+      "kind": "recurring",
+      "slug": "recurring-6",
+      "title": "Leadersguide Bible School",
+      "description": "All weekends in October & November"
+    },
+    {
+      "kind": "recurring",
+      "slug": "recurring-7",
+      "title": "Oasis Christmas School",
+      "description": "Christmas holiday period"
+    },
+    {
+      "kind": "event",
+      "slug": "workers-conference",
+      "title": "Workers Conference & Upper Room Experience Night",
+      "description": "",
+      "start": "2027-01-29",
+      "end": "2027-01-29",
+      "category": "Churchwide",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "valentine",
+      "title": "Youth Destiny Health Seminar / Valentine with Jesus",
+      "description": "",
+      "start": "2027-02-14",
+      "end": "2027-02-14",
+      "category": "Youth",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "thanksgiving",
+      "title": "Annual General Thanksgiving",
+      "description": "",
+      "start": "2027-03-07",
+      "end": "2027-03-07",
+      "category": "Churchwide",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "jesus-on-street",
+      "title": "Jesus on the Street",
+      "description": "",
+      "start": "2027-03-21",
+      "end": "2027-03-21",
+      "category": "Outreach",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "good-friday",
+      "title": "Good Friday",
+      "description": "",
+      "start": "2027-03-26",
+      "end": "2027-03-26",
+      "category": "Churchwide",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "teen-cantata",
+      "title": "Oasis Teenagers Cantata",
+      "description": "",
+      "start": "2027-03-27",
+      "end": "2027-03-27",
+      "category": "Teenagers",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "resurrection",
+      "title": "Resurrection Service",
+      "description": "",
+      "start": "2027-03-28",
+      "end": "2027-03-28",
+      "category": "Churchwide",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "easter-picnic",
+      "title": "Easter Picnic",
+      "description": "",
+      "start": "2027-03-29",
+      "end": "2027-03-29",
+      "category": "Churchwide",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "bbc-weekend-one",
+      "title": "Back to the Bible Challenge (BBC 5.0) — first weekend",
+      "description": "",
+      "start": "2027-04-30",
+      "end": "2027-05-02",
+      "category": "BBC",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "bbc-weekend-two",
+      "title": "Back to the Bible Challenge (BBC 5.0) — second weekend",
+      "description": "",
+      "start": "2027-05-07",
+      "end": "2027-05-09",
+      "category": "BBC",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "mothers-assembly",
+      "title": "Solemn Assembly of Mothers",
+      "description": "",
+      "start": "2027-05-23",
+      "end": "2027-05-25",
+      "category": "Women",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "children-party",
+      "title": "Children Party",
+      "description": "",
+      "start": "2027-05-27",
+      "end": "2027-05-27",
+      "category": "Children",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "youth-connect",
+      "title": "Oasis Youth Connect",
+      "description": "",
+      "start": "2027-06-11",
+      "end": "2027-06-13",
+      "category": "Youth",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "honeymoon",
+      "title": "Honey Moon Conference by Agape Life Fellowship",
+      "description": "",
+      "start": "2027-08-06",
+      "end": "2027-08-08",
+      "category": "Family",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "sure-shelter",
+      "title": "Sure Shelter Prayer Altar",
+      "description": "",
+      "start": "2027-09-01",
+      "end": "2027-09-03",
+      "category": "Prayer",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "word-impact-3",
+      "title": "Word Impact Service",
+      "description": "",
+      "start": "2027-10-03",
+      "end": "2027-10-03",
+      "category": "Churchwide",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "word-impact-10",
+      "title": "Word Impact Service",
+      "description": "",
+      "start": "2027-10-10",
+      "end": "2027-10-10",
+      "category": "Churchwide",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "word-impact-17",
+      "title": "Word Impact Service",
+      "description": "",
+      "start": "2027-10-17",
+      "end": "2027-10-17",
+      "category": "Churchwide",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "word-impact-24",
+      "title": "Word Impact Service",
+      "description": "",
+      "start": "2027-10-24",
+      "end": "2027-10-24",
+      "category": "Churchwide",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "word-impact-31",
+      "title": "Word Impact Service",
+      "description": "",
+      "start": "2027-10-31",
+      "end": "2027-10-31",
+      "category": "Churchwide",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "anniversary",
+      "title": "Bethel Experience Convention & Church Anniversary",
+      "description": "",
+      "start": "2027-11-26",
+      "end": "2027-11-28",
+      "category": "Churchwide",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "children-carol",
+      "title": "Oasis Children Carol",
+      "description": "",
+      "start": "2027-12-19",
+      "end": "2027-12-19",
+      "category": "Children",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "youth-hangout",
+      "title": "Oasis Youth Hangout",
+      "description": "",
+      "start": "2027-12-24",
+      "end": "2027-12-24",
+      "category": "Youth",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "christmas",
+      "title": "Christmas Service",
+      "description": "",
+      "start": "2027-12-25",
+      "end": "2027-12-25",
+      "category": "Churchwide",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "year-end-prayer",
+      "title": "End of the Year Altar of Prayer",
+      "description": "",
+      "start": "2027-12-29",
+      "end": "2027-12-31",
+      "category": "Prayer",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "crossover",
+      "title": "Crossover into 2028 Prophetic Service",
+      "description": "",
+      "start": "2027-12-31",
+      "end": "2027-12-31",
+      "category": "Churchwide",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "grace-01",
+      "title": "Grace for New Beginning",
+      "description": "",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "category": "Prayer",
+      "time": "05:30",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "altar-01",
+      "title": "Altar of Miracles and Blessings",
+      "description": "",
+      "start": "2027-01-05",
+      "end": "2027-01-05",
+      "category": "Prayer",
+      "time": "10:00",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-first-01",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-01-03",
+      "end": "2027-01-03",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-third-01",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-01-17",
+      "end": "2027-01-17",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "outreach-01",
+      "title": "Monthly Community Outreach",
+      "description": "",
+      "start": "2027-01-16",
+      "end": "2027-01-16",
+      "category": "Outreach",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "grace-02",
+      "title": "Grace for New Beginning",
+      "description": "",
+      "start": "2027-02-01",
+      "end": "2027-02-01",
+      "category": "Prayer",
+      "time": "05:30",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "altar-02",
+      "title": "Altar of Miracles and Blessings",
+      "description": "",
+      "start": "2027-02-02",
+      "end": "2027-02-02",
+      "category": "Prayer",
+      "time": "10:00",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-first-02",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-02-07",
+      "end": "2027-02-07",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-third-02",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-02-21",
+      "end": "2027-02-21",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "outreach-02",
+      "title": "Monthly Community Outreach",
+      "description": "",
+      "start": "2027-02-20",
+      "end": "2027-02-20",
+      "category": "Outreach",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "agape-02",
+      "title": "Agape Life Family Fellowship",
+      "description": "",
+      "start": "2027-02-14",
+      "end": "2027-02-14",
+      "category": "Family",
+      "time": "17:00",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "grace-03",
+      "title": "Grace for New Beginning",
+      "description": "",
+      "start": "2027-03-01",
+      "end": "2027-03-01",
+      "category": "Prayer",
+      "time": "05:30",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "altar-03",
+      "title": "Altar of Miracles and Blessings",
+      "description": "",
+      "start": "2027-03-02",
+      "end": "2027-03-02",
+      "category": "Prayer",
+      "time": "10:00",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-first-03",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-03-07",
+      "end": "2027-03-07",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-third-03",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-03-21",
+      "end": "2027-03-21",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "outreach-03",
+      "title": "Monthly Community Outreach",
+      "description": "",
+      "start": "2027-03-20",
+      "end": "2027-03-20",
+      "category": "Outreach",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "grace-04",
+      "title": "Grace for New Beginning",
+      "description": "",
+      "start": "2027-04-01",
+      "end": "2027-04-01",
+      "category": "Prayer",
+      "time": "05:30",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "altar-04",
+      "title": "Altar of Miracles and Blessings",
+      "description": "",
+      "start": "2027-04-06",
+      "end": "2027-04-06",
+      "category": "Prayer",
+      "time": "10:00",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-first-04",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-04-04",
+      "end": "2027-04-04",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-third-04",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-04-18",
+      "end": "2027-04-18",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "outreach-04",
+      "title": "Monthly Community Outreach",
+      "description": "",
+      "start": "2027-04-17",
+      "end": "2027-04-17",
+      "category": "Outreach",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "grace-05",
+      "title": "Grace for New Beginning",
+      "description": "",
+      "start": "2027-05-01",
+      "end": "2027-05-01",
+      "category": "Prayer",
+      "time": "05:30",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "altar-05",
+      "title": "Altar of Miracles and Blessings",
+      "description": "",
+      "start": "2027-05-04",
+      "end": "2027-05-04",
+      "category": "Prayer",
+      "time": "10:00",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-first-05",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-05-02",
+      "end": "2027-05-02",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-third-05",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-05-16",
+      "end": "2027-05-16",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "outreach-05",
+      "title": "Monthly Community Outreach",
+      "description": "",
+      "start": "2027-05-15",
+      "end": "2027-05-15",
+      "category": "Outreach",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "grace-06",
+      "title": "Grace for New Beginning",
+      "description": "",
+      "start": "2027-06-01",
+      "end": "2027-06-01",
+      "category": "Prayer",
+      "time": "05:30",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "altar-06",
+      "title": "Altar of Miracles and Blessings",
+      "description": "",
+      "start": "2027-06-01",
+      "end": "2027-06-01",
+      "category": "Prayer",
+      "time": "10:00",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-first-06",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-06-06",
+      "end": "2027-06-06",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-third-06",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-06-20",
+      "end": "2027-06-20",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "outreach-06",
+      "title": "Monthly Community Outreach",
+      "description": "",
+      "start": "2027-06-19",
+      "end": "2027-06-19",
+      "category": "Outreach",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "grace-07",
+      "title": "Grace for New Beginning",
+      "description": "",
+      "start": "2027-07-01",
+      "end": "2027-07-01",
+      "category": "Prayer",
+      "time": "05:30",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "altar-07",
+      "title": "Altar of Miracles and Blessings",
+      "description": "",
+      "start": "2027-07-06",
+      "end": "2027-07-06",
+      "category": "Prayer",
+      "time": "10:00",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-first-07",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-07-04",
+      "end": "2027-07-04",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-third-07",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-07-18",
+      "end": "2027-07-18",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "outreach-07",
+      "title": "Monthly Community Outreach",
+      "description": "",
+      "start": "2027-07-17",
+      "end": "2027-07-17",
+      "category": "Outreach",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "agape-07",
+      "title": "Agape Life Family Fellowship",
+      "description": "",
+      "start": "2027-07-11",
+      "end": "2027-07-11",
+      "category": "Family",
+      "time": "17:00",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "grace-08",
+      "title": "Grace for New Beginning",
+      "description": "",
+      "start": "2027-08-01",
+      "end": "2027-08-01",
+      "category": "Prayer",
+      "time": "05:30",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "altar-08",
+      "title": "Altar of Miracles and Blessings",
+      "description": "",
+      "start": "2027-08-03",
+      "end": "2027-08-03",
+      "category": "Prayer",
+      "time": "10:00",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-first-08",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-08-01",
+      "end": "2027-08-01",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-third-08",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-08-15",
+      "end": "2027-08-15",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "outreach-08",
+      "title": "Monthly Community Outreach",
+      "description": "",
+      "start": "2027-08-21",
+      "end": "2027-08-21",
+      "category": "Outreach",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "grace-09",
+      "title": "Grace for New Beginning",
+      "description": "",
+      "start": "2027-09-01",
+      "end": "2027-09-01",
+      "category": "Prayer",
+      "time": "05:30",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "altar-09",
+      "title": "Altar of Miracles and Blessings",
+      "description": "",
+      "start": "2027-09-07",
+      "end": "2027-09-07",
+      "category": "Prayer",
+      "time": "10:00",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-first-09",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-09-05",
+      "end": "2027-09-05",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-third-09",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-09-19",
+      "end": "2027-09-19",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "outreach-09",
+      "title": "Monthly Community Outreach",
+      "description": "",
+      "start": "2027-09-18",
+      "end": "2027-09-18",
+      "category": "Outreach",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "agape-09",
+      "title": "Agape Life Family Fellowship",
+      "description": "",
+      "start": "2027-09-12",
+      "end": "2027-09-12",
+      "category": "Family",
+      "time": "17:00",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "grace-10",
+      "title": "Grace for New Beginning",
+      "description": "",
+      "start": "2027-10-01",
+      "end": "2027-10-01",
+      "category": "Prayer",
+      "time": "05:30",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "altar-10",
+      "title": "Altar of Miracles and Blessings",
+      "description": "",
+      "start": "2027-10-05",
+      "end": "2027-10-05",
+      "category": "Prayer",
+      "time": "10:00",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-first-10",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-10-03",
+      "end": "2027-10-03",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-third-10",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-10-17",
+      "end": "2027-10-17",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "outreach-10",
+      "title": "Monthly Community Outreach",
+      "description": "",
+      "start": "2027-10-16",
+      "end": "2027-10-16",
+      "category": "Outreach",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-10-02",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-10-02",
+      "end": "2027-10-02",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-10-03",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-10-03",
+      "end": "2027-10-03",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-10-09",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-10-09",
+      "end": "2027-10-09",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-10-10",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-10-10",
+      "end": "2027-10-10",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-10-16",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-10-16",
+      "end": "2027-10-16",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-10-17",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-10-17",
+      "end": "2027-10-17",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-10-23",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-10-23",
+      "end": "2027-10-23",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-10-24",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-10-24",
+      "end": "2027-10-24",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-10-30",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-10-30",
+      "end": "2027-10-30",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-10-31",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-10-31",
+      "end": "2027-10-31",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "grace-11",
+      "title": "Grace for New Beginning",
+      "description": "",
+      "start": "2027-11-01",
+      "end": "2027-11-01",
+      "category": "Prayer",
+      "time": "05:30",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "altar-11",
+      "title": "Altar of Miracles and Blessings",
+      "description": "",
+      "start": "2027-11-02",
+      "end": "2027-11-02",
+      "category": "Prayer",
+      "time": "10:00",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-first-11",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-11-07",
+      "end": "2027-11-07",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-third-11",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-11-21",
+      "end": "2027-11-21",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "outreach-11",
+      "title": "Monthly Community Outreach",
+      "description": "",
+      "start": "2027-11-20",
+      "end": "2027-11-20",
+      "category": "Outreach",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-11-06",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-11-06",
+      "end": "2027-11-06",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-11-07",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-11-07",
+      "end": "2027-11-07",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-11-13",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-11-13",
+      "end": "2027-11-13",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-11-14",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-11-14",
+      "end": "2027-11-14",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-11-20",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-11-20",
+      "end": "2027-11-20",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-11-21",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-11-21",
+      "end": "2027-11-21",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-11-27",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-11-27",
+      "end": "2027-11-27",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "leadersguide-11-28",
+      "title": "Leadersguide Bible School",
+      "description": "",
+      "start": "2027-11-28",
+      "end": "2027-11-28",
+      "category": "Training",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "grace-12",
+      "title": "Grace for New Beginning",
+      "description": "",
+      "start": "2027-12-01",
+      "end": "2027-12-01",
+      "category": "Prayer",
+      "time": "05:30",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "altar-12",
+      "title": "Altar of Miracles and Blessings",
+      "description": "",
+      "start": "2027-12-07",
+      "end": "2027-12-07",
+      "category": "Prayer",
+      "time": "10:00",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-first-12",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-12-05",
+      "end": "2027-12-05",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "youth-third-12",
+      "title": "Oasis Youth Fellowship",
+      "description": "",
+      "start": "2027-12-19",
+      "end": "2027-12-19",
+      "category": "Youth",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "event",
+      "slug": "outreach-12",
+      "title": "Monthly Community Outreach",
+      "description": "",
+      "start": "2027-12-18",
+      "end": "2027-12-18",
+      "category": "Outreach",
+      "time": "",
+      "recurring": true
+    },
+    {
+      "kind": "ministry",
+      "slug": "choir",
+      "title": "Choir",
+      "description": "Worship and music ministry."
+    },
+    {
+      "kind": "ministry",
+      "slug": "praying-mothers",
+      "title": "Praying Mothers",
+      "description": "Prayer and fellowship for mothers."
+    },
+    {
+      "kind": "ministry",
+      "slug": "youth-fellowship",
+      "title": "Youth Fellowship",
+      "description": "A community of young people growing in Christ, leadership and service."
+    },
+    {
+      "kind": "ministry",
+      "slug": "media-technical",
+      "title": "Media & Technical Unit",
+      "description": "Serving through media production, livestreaming and technical support."
+    },
+    {
+      "kind": "ministry",
+      "slug": "drama",
+      "title": "Drama",
+      "description": "Communicating the gospel through creative ministry."
+    },
+    {
+      "kind": "ministry",
+      "slug": "ushering",
+      "title": "Ushering",
+      "description": "Welcoming and assisting worshippers."
+    },
+    {
+      "kind": "ministry",
+      "slug": "teenagers",
+      "title": "Teenagers",
+      "description": "A space for teenagers to grow in faith and character."
+    },
+    {
+      "kind": "ministry",
+      "slug": "prudent-spinsters",
+      "title": "Prudent Spinsters",
+      "description": "Fellowship for young unmarried women."
+    },
+    {
+      "kind": "ministry",
+      "slug": "mighty-men",
+      "title": "Mighty Men of David",
+      "description": "Men growing in faith, fellowship and service."
+    },
+    {
+      "kind": "ministry",
+      "slug": "men-fellowship",
+      "title": "Men Fellowship",
+      "description": "Fellowship and spiritual growth for men."
+    },
+    {
+      "kind": "news",
+      "slug": "25-years",
+      "title": "25 Years of Preaching Christ to Raise Godly Leaders",
+      "description": "October 7 is here again. Glory to God, the mandate is 25 years today.",
+      "date": "2026-10-07",
+      "author": "Rev. COS Fawenu",
+      "body": "25 years ago, in obedience to the clear instruction of the Holy Spirit, “go into the wilderness, kill the lion and kill the bear, afterward, you will be invited into the city to kill Goliath.”\n\nThis is the divine instruction behind the siting of Oasis of Wisdom Bible Church on the outskirt of Ilorin City.\n\nTo the glory of God’s name from that little corner we have been preaching Christ to raise leaders who will make Godliness a pride in all the sectors of human society.\n\nThe coat of many colours ministry of a pulpit ministry to disciple believers and a public ministry to make Christ count beyond the four walls of the Church building is 25 and still counting.\n\nTo God be the glory.",
+      "image": "assets/rev-fawenu.jpg"
+    },
+    {
+      "kind": "news",
+      "slug": "mighty-men-2025",
+      "title": "Mighty Men of David Convention 2025 | The Making",
+      "description": "A weekend of worship, fellowship and learning, including the web design workshop that launched the church website.",
+      "date": "2025-06-30",
+      "url": "posts/2025-06-mighty-men.html"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-01",
+      "title": "Mighty Men of David Convention 2025 — photo 1",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh7g7fue6gK4Jk3fr6_lfoZHBkM7SxnF23XgL0z_fUKKJOx985MVsR7MD2tLkQv_Dft8YXcIVroNTNpr_yNDo6VSmLLX7lEHRRHSwlgRDltfie0WEdHWuqpXHcwThQx-dgtdljtMclKI9yJ5zRg8Lnwp5njpPcogmtnhsiR5Wdu3VztzH_eB1XtjTCQcZA/w363-h242/522A9540.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-02",
+      "title": "Mighty Men of David Convention 2025 — photo 2",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg8Fgfwo4HtD2PpC5bZEWzKYcam9AdSN91NGNGVnjNEt-5wWEgDyNa9znBM1wyKppjV4BAqPajYBdBLj-K9orDtLsD2Ap6GQWNti58xUC4b3jmScJ6OGTV29sS87gNcBJ12Ek-aqdg8kXdzoR2VO1Vdta2FPZXkqkxy4bgk9LWlarDuLb6yZ9Xaybr8CkI/s320/IMG-20250628-WA0006.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-03",
+      "title": "Mighty Men of David Convention 2025 — photo 3",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhf6b1EY_kgIqmU5g6FQD-chzxMI45nT__ev_lSdOLKMh9B4clBd1BEs3KJdzlibVUVuRRS_7CuysambZM9HiwAiM83Pn-WVlUKNT0KVXG3mBVafuYh4HOeZlBkn2OkKv-B4TYatvd-VEgIqmGSfjqYnaSu4sYyR-z2PpFO8tpSogCBcUNowYVDplcJGfc/s320/IMG-20250628-WA0001.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-04",
+      "title": "Mighty Men of David Convention 2025 — photo 4",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEixDmNkRmaXtVXyhXQBI08rnO6Re9YRpey9KEyoGBOjzCvs6yUFLo7yfNpFEVrytqZIQqcKlplDehEg_tgdT6pbKoHoVIA-VYmL5DRgU6QT2AK4Rv36R5JymMEXsvvCJKOr85dq7zoE8H3Z-II3ShCw6KR-kCpsRzC6y_m7fFE-0Yz_j6iv6i5MmQoi3to/s320/IMG-20250628-WA0002.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-05",
+      "title": "Mighty Men of David Convention 2025 — photo 5",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi6YFDrN-3q_fWND3ty7WvSAd3T0ardd0xcQHsr0GgiI3GmPdwecCgpX-sTnN4VdDs-GzXfb9xkXqZhNiJO08F_bVbHql18ZLt6XZ-jjU1ldeO90sPEHQwlgQxFaYDpS3i4SevVGPJWaZ5ifB4D7shvdp5JYPqNU8k6tP-yUCEc05v65Aplwvxu1N9ccy4/w255-h170/522A9364.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-06",
+      "title": "Mighty Men of David Convention 2025 — photo 6",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgI57jMSrnQ4aFNeJTTQsZnByWerTrzErONftRK3UTHKflrn0zmA1Luvug3wFpU8tr0OnQYQ2S4VbkvaulgFEenOtoN-lDT0BIZtY85U9zKnaHCk2Aj5fniKDEJxqfelkW8syLgyp0sPaRX4_9i0JXKC7mCnvhZTpciz1v1pHljvBHF0SZI7PKDwioaC2k/w294-h196/522A9375.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-07",
+      "title": "Mighty Men of David Convention 2025 — photo 7",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEidJGIWuiFQqZmklkIJvt0UwMNcgOvbxxQke9TZWlrMHA0l42LYwTBBpsFqg-6zl5MGyrW_5LBU1yj2_4-PGwofChPDFLTvBH_GqWWLOzPN26_WV25YyrIH_xBIJm0w4tcGSkwHGTbfNRTKY2qU1MUJeIO6VCWNIR1qULGKLYDWO7xeiJB0KjlroQqAtJw/w234-h155/522A9411.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-08",
+      "title": "Mighty Men of David Convention 2025 — photo 8",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEghkxiWl6SKWaBjvFxNjQAVIQPI6CeDszPF_DII0VeNVG1Zux9sj3Cnk6eYyu6ST_o5hZ-X7su-o5jLF-PZ_ukk1NPLC858cCQUWgj84HW9P6t5RPlLsh1rOiVXtPsU64PhCZhodETGsrwhkGZjlz7L2F4VVqH4XaADhbquBO_7w56Qpoya6BKUG86ESpc/w227-h151/522A9414.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-09",
+      "title": "Mighty Men of David Convention 2025 — photo 9",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhrAk4V8PakfTuypX75Xo5ZsKJqX26oV2cWCYIydO_BbIKcvjsRdpwEF1C1diywy6-APxAegW8YgE8yC_c6TbapBIBvHMSrZUrkkqoZjXhphyphenhyphenEC3kNMW8oFHvfnaOEHtGXeV54EKrs05bwSJS4M0ykTYmB4wvGR_-ShSg8GrnmTwfeq3b1P_LE-UCKjqIY/s320/522A9419.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-10",
+      "title": "Mighty Men of David Convention 2025 — photo 10",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjG6ov_g0CXXt1JNjcd_HiCUHgzwMqgeZmz1BcdGl8wJxbYavIlAmRNnDFD3tqGEpheWRY9NWI3yH4ICC9Y7Wb8w1jTblLJ2gNgVH6nxxRQhPJ_Apr5cV78wF5fESWgJKiFybO9uf8mxfDbmrvpTFXQ2i7w1OEUmmthz78PRDAi-j_DeCzOJ4FltUWwxu4/s320/522A9359.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-11",
+      "title": "Mighty Men of David Convention 2025 — photo 11",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhzI9qUD9O49ELfQ7HdyYFETDw6HKkvwdB8ZDNBG8pVu03IGi5pdLveDm30UXVYexwYs2z0ZbFo8bFoLlL5bUZAGu15dQBnfsOlqLKeWP1oVAw_94BcPlu5y54kiwonX0yweV0hR21lL6hEvblH5R3qn-O0gNw5V4urHSPIdTzgdu3zPlY9v8Ztc8E0mf4/s320/522A9399.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-12",
+      "title": "Mighty Men of David Convention 2025 — photo 12",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhc2C2eNItawL1BZgYuBEjVvR2k7HkP5oEkQiXIuokIMTe6_dh8XyHnzmG49EzxFkdhcpbLVEq4ueZjA9eSJe7cW3ZXFcXOJ31FaL-rjTha8Dnn-RSLrlc-YC2rkH3AOHQxYQD6gmi1ke0Jub932M_OqyMtGly3HgbPGjG8fGR1b5tKqMEM0HorUtDEwt8/s320/522A9367.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-13",
+      "title": "Mighty Men of David Convention 2025 — photo 13",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEilO9Zp1Lpq50y55JQv6Sq-f2w4QVRpKZdtQLap4QHiOjvRp1pEbExWiJrldLXx_mb15h2lPSqr7rcnraMhbT4vX9RTKugFKmDOvE-cTiPjiKySc0SKRE4aKV0sS7NqKp0cPC0I16xvR4_InRExeyRXe2wYPUljn4jTso0dUHNapwe-PFrtRO7Hq1aMtzc/s320/522A9460.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-14",
+      "title": "Mighty Men of David Convention 2025 — photo 14",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhzrDZo3euVdRjUPap1i0B7X-pN3fZDrdMShwaHZ_firB121MvunqR96Au-PMFT2wwkbqCsQEW4vrnrlkPQbxlzEt70sxxHa3tZgg3mqOYct9TPTGyKYXT7Kxuz-o76D-c-DBLSjPIoUm2xIfCLlgnS4TIycDSXjT2NiA6WTw7NVgjqq3ScKPOyXZqx9lg/s320/522A9475.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-15",
+      "title": "Mighty Men of David Convention 2025 — photo 15",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiFRd0hzeXDMDKdImr8mpR_a2n52_w-xXrPFMmmvDuVbMbYH_lK-TrGVCAolI3Ne8idu3M1GZlAO-vcUsQOLZeQnCu15-5SRX55ymfZVuoQBLlQO5y3c_EyTRhpgc_GCwx90Ub9sI-dC82HEaYNfOJ_vSn4sOqajI4GXz_SBBSynEo_94STPptP_ARYNFQ/s320/522A9480.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-16",
+      "title": "Mighty Men of David Convention 2025 — photo 16",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjksN8ahJHhcznh7VHHVfsElq6S5cGNLT3beYGfuSFRzipEd7HPytBrEx_LNXMR2xl7K_RrUTbheiwDHXTiNuTdikEozb1J5fOHDbMZ-l9S9WMmK-MXbNm-DJcWRkS_o1w3BPGsxmWXnVXouQ_yfM48LDmyDNJatWzFsmS7T83wg9uuMNULE6bPbsFrAHg/s320/522A9482.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-17",
+      "title": "Mighty Men of David Convention 2025 — photo 17",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEghFKW7gED5rfNrtPUydqREwepeJbbcUvyxBUq0h6bTsmSxXT3tSMaqk2g39LiFDHJrMnuNqsXP3fbBwWzaFKkOfG2wnUrd-sq33i6AGGKcLNUvcArDslG95B7aSGICuArOZonu19OifHySckmHdDh1S6Efy_zQnb111wvyjgNrPN6yjgnCSESFUO5nLYg/s320/522A9502.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-18",
+      "title": "Mighty Men of David Convention 2025 — photo 18",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh5oHlJFx4gQwV_eBdG6mWCCwxAg2C28ZMp9aJauQonbbGRA4JK4TZg-vPg0Zv33WoaPEB5EpONUrcTedBnOjSLFxRC0tb_5lpFL_4upVdn4XXa1PWkG9EMpWEVuG-R3LZesfyehXtZjtQpQTBll0Sts-Et1M9P4IBu_9pmb2hGcdsa1zd0eRaKF_eHjfc/s320/522A9514.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-19",
+      "title": "Mighty Men of David Convention 2025 — photo 19",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi7pBCh5WtYIHOMKmXGsnKTnIkzFvyPH4PCwKtbRGzFuawUzaRKJToFlRoHEFkZpll5wJxTf6hOySOTMgmr6sSDcMC0oiCJAxd3kzxsadBJ69u3o78CJb_G5RHPnXMV59kw2JOxjTRij8sMsHLFVqjpq281zv8vQsQImw2nxNz7USuNJIqGbxZcyj1YGhQ/s320/522A9515.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-20",
+      "title": "Mighty Men of David Convention 2025 — photo 20",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgHat8T8MBC2c6Fq84N0nugkAZOyhmMdoKJk0ZY1J8wzE_WTto6MUoPd7NRnO6l1HBAbsWx3LyBoXbT04C4jJEl_ocQIOThUoRrdD1ZdIvygNMJLB0_J47F04hJwcsqc75-1KB_BC_skjecxLrdr1tj4k3f5yu7dQTsVboYyDu3Ei8i5yM5WmTJNzh_RdY/s320/522A9518.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-21",
+      "title": "Mighty Men of David Convention 2025 — photo 21",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi1BC1F98ZDNt03p4hYPJvJfnPwTAIJN835kDy6sGf8LJzJzIdn-uPzgYM5giPItl5SS0hShDBslCGCFGRHhmnOpaM2RQj4L-69iB_EaxSlOUlsUL8i6Cf45n_AE1BAb6050evrSchiXE6i4yUVWllx0XodCpeAAs6Ul5kNcLQbccAnpqJ_Csvp4IdUhoQ/s320/522A9535.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-22",
+      "title": "Mighty Men of David Convention 2025 — photo 22",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgyC5WUEHI-p1orkFIzA0S6wI_soStrHVdVKCFasEsbDzPj_g5Wt1r9w6LSxGnqU-qQYssfOVjLmrGW8PpkQmPRq4YrIJF-0Jf-Bu9UWYeo6FCaQucZMEOV55sjeGyA78Yst40AdJKqjhIVFMHo7JgQbfuBIMqCcA-blhy6b2CuqgHY8qqpq_4RKPgKo4g/s320/522A9543.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-23",
+      "title": "Mighty Men of David Convention 2025 — photo 23",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg3tTu_rrv05nBvBLu-ZBigIib8sustz4ghvqdYkd6PrMNRMNx4UBUAbxWAm_fcbp7kmW1FBGH14iY0bnZzcqeQcGlzjlCiVadfEuOfn-i8sB3zZt3qI7XQOzN-z1HWCGGKJXo2CcvbgYUZadza92bg3O2GJYcLj58VM-xL4RUfVqh61vaQ4zpxxMtbswA/s320/522A9545.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-24",
+      "title": "Mighty Men of David Convention 2025 — photo 24",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEisrMDiuepya-ZFqLm0-LhXTXCqqUtSZQvwSP-FgXwyPuRqg5-hLvMkoee_wl5_FZrTW3mSaVjPe6uZ2KnJfuTwB4pPJ8U4ylgf2wWYnq_86RG8jLcdotVgiR2jTE_XvfY8MUPxU5kgcOaaLM2rdYQQ4C8COpwI94woJjVOeIZDP0PwQlEhRveMxpExAVA/s320/522A9555.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-25",
+      "title": "Mighty Men of David Convention 2025 — photo 25",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiIm6NHTJW1Bi5TIQTxV3NEMLxZr0gj_khYWslsEGYcx8Qn_uUqD_X2hYFvPNZKfPestDKeayktGwZGv7wG7IEYsMhxwY-_RDtxtctfva7yulEtFJDMv9kD5tgZJFmGtNgrTYx1a3oqsOrFtkp5F_XnrmNqJqq6GpMQGfGobfgcBAr8UkjG-EJpw6adD14/s320/522A9558.jpg"
+    },
+    {
+      "kind": "gallery",
+      "slug": "mmd-2025-26",
+      "title": "Mighty Men of David Convention 2025 — photo 26",
+      "description": "Historic photo linked from the original Oasis archive.",
+      "date": "2025-06-30",
+      "category": "Mighty Men of David Convention 2025",
+      "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgAMd1nttc7hauqdg9Jky7k_iQHFjNpwB48P504yH_37IlMMrGans_alkTUokADrC_EYQodWUzrt-LKnzz1V0SZoP190-zltei3AEulI2YIT_4P4uuMBq08jFJtTcZAsKuu0fkUxlLYouozZcYFIa8_XrcxqBvHMxWDchY7YwWtm6WzbLgiwuIvCo1BClo/s320/522A9565.jpg"
+    },
+    {
+      "kind": "resource",
+      "slug": "calendar-2027",
+      "title": "Oasis 2027 diary dates",
+      "description": "Download the calendar for your device.",
+      "url": "calendar.html"
+    },
+    {
+      "kind": "resource",
+      "slug": "bible-study",
+      "title": "Bible Study",
+      "description": "Join us on Wednesdays at 6:00 PM.",
+      "url": "calendar.html"
+    },
+    {
+      "kind": "resource",
+      "slug": "bbc",
+      "title": "Back to the Bible Challenge",
+      "description": "Study, practise and register for the competition.",
+      "url": "bbc.html"
+    }
+  ],
+  "forms": [
+    {
+      "slug": "first-timer",
+      "title": "First-time visitor card",
+      "description": "Welcome to Oasis! We are glad you worshipped with us. Share the details you are comfortable providing so the welcome team can follow up.",
+      "category": "visitor",
+      "fields": [
+        {
+          "key": "full_name",
+          "label": "Full name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "phone",
+          "label": "Phone number",
+          "type": "tel",
+          "required": true
+        },
+        {
+          "key": "email",
+          "label": "Email address",
+          "type": "email",
+          "required": false
+        },
+        {
+          "key": "visit_date",
+          "label": "Date of visit",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "area",
+          "label": "Area of residence",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "heard_from",
+          "label": "How did you hear about Oasis?",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Friend or family",
+            "Social media",
+            "Invitation",
+            "Passing by",
+            "Other"
+          ]
+        },
+        {
+          "key": "follow_up",
+          "label": "May we contact you?",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ]
+        }
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "slug": "member-update",
+      "title": "Membership information update",
+      "description": "Please fill this form whenever the church requests an update. Your submitted details will be reviewed by the membership team before the church register changes.",
+      "category": "membership",
+      "fields": [
+        {
+          "key": "full_name",
+          "label": "Full name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "phone",
+          "label": "Phone number",
+          "type": "tel",
+          "required": true
+        },
+        {
+          "key": "email",
+          "label": "Email address",
+          "type": "email",
+          "required": false
+        },
+        {
+          "key": "unit",
+          "label": "Primary ministry or fellowship",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Choir",
+            "Praying Mothers",
+            "Youth Fellowship",
+            "Media & Technical Unit",
+            "Drama",
+            "Ushering",
+            "Teenagers",
+            "Prudent Spinsters",
+            "Mighty Men of David",
+            "Men Fellowship",
+            "Not yet joined",
+            "Other"
+          ]
+        },
+        {
+          "key": "area",
+          "label": "Current area of residence",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "membership_status",
+          "label": "Membership status",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Active",
+            "Temporarily away",
+            "Relocated",
+            "New member",
+            "Other"
+          ]
+        },
+        {
+          "key": "occupation",
+          "label": "Occupation / current activity",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "school",
+          "label": "Institution (if applicable)",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "course",
+          "label": "Course or programme",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "level",
+          "label": "Current level / year",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "student_status",
+          "label": "School status",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Not a student",
+            "Currently studying",
+            "Final year",
+            "Graduated",
+            "Awaiting admission",
+            "Other"
+          ]
+        },
+        {
+          "key": "expected_graduation",
+          "label": "Expected graduation (if known)",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "graduation_date",
+          "label": "Actual graduation date (if applicable)",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "relocation",
+          "label": "Do you expect to leave Ilorin soon?",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Yes",
+            "No",
+            "Unsure"
+          ]
+        },
+        {
+          "key": "relocation_date",
+          "label": "Expected departure date (if known)",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Anything else we should know?",
+          "type": "textarea",
+          "required": false
+        }
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "slug": "youth-update",
+      "title": "Oasis Youth information update",
+      "description": "Help the youth leadership understand your current education, graduation and relocation status.",
+      "category": "membership",
+      "fields": [
+        {
+          "key": "full_name",
+          "label": "Full name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "phone",
+          "label": "Phone number",
+          "type": "tel",
+          "required": true
+        },
+        {
+          "key": "email",
+          "label": "Email address",
+          "type": "email",
+          "required": false
+        },
+        {
+          "key": "unit",
+          "label": "Primary ministry or fellowship",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Choir",
+            "Praying Mothers",
+            "Youth Fellowship",
+            "Media & Technical Unit",
+            "Drama",
+            "Ushering",
+            "Teenagers",
+            "Prudent Spinsters",
+            "Mighty Men of David",
+            "Men Fellowship",
+            "Not yet joined",
+            "Other"
+          ]
+        },
+        {
+          "key": "area",
+          "label": "Current area of residence",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "membership_status",
+          "label": "Membership status",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Active",
+            "Temporarily away",
+            "Relocated",
+            "New member",
+            "Other"
+          ]
+        },
+        {
+          "key": "occupation",
+          "label": "Occupation / current activity",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "school",
+          "label": "Institution (if applicable)",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "course",
+          "label": "Course or programme",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "level",
+          "label": "Current level / year",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "student_status",
+          "label": "School status",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Not a student",
+            "Currently studying",
+            "Final year",
+            "Graduated",
+            "Awaiting admission",
+            "Other"
+          ]
+        },
+        {
+          "key": "expected_graduation",
+          "label": "Expected graduation (if known)",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "graduation_date",
+          "label": "Actual graduation date (if applicable)",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "relocation",
+          "label": "Do you expect to leave Ilorin soon?",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Yes",
+            "No",
+            "Unsure"
+          ]
+        },
+        {
+          "key": "relocation_date",
+          "label": "Expected departure date (if known)",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Anything else we should know?",
+          "type": "textarea",
+          "required": false
+        }
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "slug": "prayer-request",
+      "title": "Confidential prayer request",
+      "description": "Share your request with authorised prayer team members. Do not include details about others without permission.",
+      "category": "prayer",
+      "fields": [
+        {
+          "key": "full_name",
+          "label": "Name (optional)",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "phone",
+          "label": "Phone (optional)",
+          "type": "tel",
+          "required": false
+        },
+        {
+          "key": "email",
+          "label": "Email (optional)",
+          "type": "email",
+          "required": false
+        },
+        {
+          "key": "message",
+          "label": "Prayer request",
+          "type": "textarea",
+          "required": true
+        }
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "slug": "testimony",
+      "title": "Share a testimony",
+      "description": "All testimonies are reviewed before publication.",
+      "category": "testimony",
+      "fields": [
+        {
+          "key": "full_name",
+          "label": "Full name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "phone",
+          "label": "Phone number",
+          "type": "tel",
+          "required": true
+        },
+        {
+          "key": "message",
+          "label": "Your testimony",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "key": "publish_ok",
+          "label": "May the church publish your testimony?",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ]
+        }
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "slug": "feedback",
+      "title": "Suggestion box",
+      "description": "Share an idea or concern with the church. You may remain anonymous.",
+      "category": "feedback",
+      "fields": [
+        {
+          "key": "full_name",
+          "label": "Name (optional)",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "message",
+          "label": "Your suggestion",
+          "type": "textarea",
+          "required": true
+        }
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "slug": "join-unit",
+      "title": "Join a ministry",
+      "description": "Let us know which unit you would like to serve in.",
+      "category": "membership",
+      "fields": [
+        {
+          "key": "full_name",
+          "label": "Full name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "phone",
+          "label": "Phone number",
+          "type": "tel",
+          "required": true
+        },
+        {
+          "key": "email",
+          "label": "Email address",
+          "type": "email",
+          "required": false
+        },
+        {
+          "key": "unit",
+          "label": "Ministry",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Choir",
+            "Praying Mothers",
+            "Youth Fellowship",
+            "Media & Technical Unit",
+            "Drama",
+            "Ushering",
+            "Teenagers",
+            "Prudent Spinsters",
+            "Mighty Men of David",
+            "Men Fellowship",
+            "Not yet joined",
+            "Other"
+          ]
+        },
+        {
+          "key": "notes",
+          "label": "Tell us about yourself",
+          "type": "textarea",
+          "required": false
+        }
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "slug": "event-registration",
+      "title": "Event registration",
+      "description": "Register your interest in an upcoming programme. Confirmation is subject to the organisers.",
+      "category": "event",
+      "fields": [
+        {
+          "key": "full_name",
+          "label": "Full name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "phone",
+          "label": "Phone number",
+          "type": "tel",
+          "required": true
+        },
+        {
+          "key": "email",
+          "label": "Email address",
+          "type": "email",
+          "required": false
+        },
+        {
+          "key": "event",
+          "label": "Programme",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "notes",
+          "label": "Additional information",
+          "type": "textarea",
+          "required": false
+        }
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "slug": "counselling",
+      "title": "Request pastoral counselling",
+      "description": "Send a confidential appointment request.",
+      "category": "prayer",
+      "fields": [
+        {
+          "key": "full_name",
+          "label": "Full name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "phone",
+          "label": "Phone number",
+          "type": "tel",
+          "required": true
+        },
+        {
+          "key": "preferred_date",
+          "label": "Preferred date",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "message",
+          "label": "What would you like to discuss?",
+          "type": "textarea",
+          "required": false
+        }
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "slug": "new-convert",
+      "title": "New believer / baptism class",
+      "description": "Connect with the church for discipleship or baptism preparation.",
+      "category": "membership",
+      "fields": [
+        {
+          "key": "full_name",
+          "label": "Full name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "phone",
+          "label": "Phone number",
+          "type": "tel",
+          "required": true
+        },
+        {
+          "key": "email",
+          "label": "Email address",
+          "type": "email",
+          "required": false
+        },
+        {
+          "key": "interest",
+          "label": "Interested in",
+          "type": "select",
+          "required": true,
+          "options": [
+            "New believer follow-up",
+            "Baptism class",
+            "Membership class"
+          ]
+        }
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "slug": "bbc-registration",
+      "title": "BBC registration",
+      "description": "Register your interest in Back to the Bible Challenge. The examination organiser will confirm your participation and issue access details.",
+      "category": "event",
+      "fields": [
+        {
+          "key": "full_name",
+          "label": "Full name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "phone",
+          "label": "Phone number",
+          "type": "tel",
+          "required": true
+        },
+        {
+          "key": "email",
+          "label": "Email address",
+          "type": "email",
+          "required": false
+        },
+        {
+          "key": "school",
+          "label": "Institution",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "fellowship",
+          "label": "Fellowship",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "slug": "milestone",
+      "title": "Birthday or anniversary submission",
+      "description": "Submit your upcoming milestone for the church to review.",
+      "category": "event",
+      "fields": [
+        {
+          "key": "full_name",
+          "label": "Full name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "phone",
+          "label": "Phone number",
+          "type": "tel",
+          "required": true
+        },
+        {
+          "key": "occasion",
+          "label": "Occasion",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Birthday",
+            "Wedding anniversary",
+            "Other"
+          ]
+        },
+        {
+          "key": "occasion_date",
+          "label": "Date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "notes",
+          "label": "Other information",
+          "type": "textarea",
+          "required": false
+        }
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "slug": "attendance",
+      "title": "Event check-in",
+      "description": "Record your attendance at a programme.",
+      "category": "event",
+      "fields": [
+        {
+          "key": "full_name",
+          "label": "Full name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "phone",
+          "label": "Phone number",
+          "type": "tel",
+          "required": true
+        },
+        {
+          "key": "event",
+          "label": "Programme",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "active": true,
+      "version": 1
+    }
+  ]
+}
