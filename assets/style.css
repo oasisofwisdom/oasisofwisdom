@@ -7,3 +7,77 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 @media print{.header,.topbar,.footer,.no-print,.admin-sidebar,.controls,button{display:none!important}.print-only{display:block}.admin-shell{display:block}.admin-content,.section{padding:0}.card,.banner{box-shadow:none;background:white;color:black;border:1px solid #aaa}.banner p,.banner .eyebrow{color:black}.wrap{width:100%}}
 [data-theme=dark]{--paper:#17251e;--white:#203329;--ink:#e9f3e9;--muted:#b5cabb;--line:#3e5a47;--sage:#284b36;--green:#b8d6bb;--forest:#255b3e}.dark-theme input,.dark-theme textarea,.dark-theme select,.dark-theme .table-scroll{background:#21372b;color:#fff}.dark-theme .empty,.dark-theme .calendar{background:#263c30}.dark-theme .calendar .pad{background:#233629}.dark-theme .notice{color:#3a2e0e}.dark-theme .qr-box{color:#1d3027}.dark-theme .qr-box p{color:#5d6d61}
+
+/* Gallery: a consistent, responsive visual grid (including small phone screens). */
+.gallery-tools,.media-library-tools{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin:0 0 18px}
+.filter-chips{display:flex;flex-wrap:wrap;gap:8px}
+.filter-chips button{border:1px solid var(--line);background:var(--white);color:var(--ink);padding:9px 15px;border-radius:999px;font-size:.9rem;line-height:1.25;white-space:normal;font-weight:600}
+.filter-chips button:hover,.filter-chips button:focus-visible{border-color:var(--green)}
+.filter-chips button[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:#fff}
+.gallery-search-wrap{flex:0 1 290px;min-width:180px}
+.gallery-summary,.media-library-summary{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:space-between;margin-bottom:17px;color:var(--muted);font-size:.9rem}
+.photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.photo-tile{display:block;position:relative;isolation:isolate;border:0;border-radius:13px;padding:0;overflow:hidden;aspect-ratio:4/3;background:var(--sage);color:white;text-align:left;min-width:0}
+.photo-tile img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.photo-tile:hover img,.photo-tile:focus-visible img{transform:scale(1.05)}
+.photo-hover{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:27px 12px 10px;background:linear-gradient(transparent,#071e17d9);font-size:.78rem;font-weight:600;line-height:1.3;opacity:0;transition:opacity .2s ease}
+.photo-tile:hover .photo-hover,.photo-tile:focus-visible .photo-hover{opacity:1}
+.photo-tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.center-action{display:flex;justify-content:center;margin-top:25px}
+.photo-grid>.empty,.sermon-grid>.empty{grid-column:1/-1}
+.photo-lightbox{max-width:min(1100px,calc(100vw - 24px));padding:15px;background:#10251c;color:white;border-radius:16px;width:100%;max-height:95vh}
+.photo-lightbox::backdrop,.video-modal::backdrop{background:#081711d9}
+.lightbox-bar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:0 0 10px;font-size:.9rem}
+.photo-lightbox .iconbutton,.video-modal .iconbutton{color:inherit;background:transparent;font-size:1.7rem;border:1px solid currentColor}
+.lightbox-stage{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:8px;align-items:center}
+.lightbox-stage img{width:100%;height:min(70vh,700px);max-height:70vh;object-fit:contain;background:#081711;border-radius:9px}
+.lightbox-arrow{background:#ffffff18;border:0;color:white;border-radius:50%;font-size:32px;line-height:1;width:42px;height:42px;padding:0}
+.lightbox-arrow:hover{background:#ffffff30}
+.lightbox-caption{padding:12px 6px 2px;text-align:center}
+.lightbox-caption h3{font:600 1.05rem/1.3 var(--font)}
+.lightbox-caption p{color:#c4d4ca;font-size:.85rem;margin-top:4px}
+/* Media centre */
+.media-intro{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:stretch}
+.radio-panel{background:linear-gradient(145deg,#123d2b,#0a261c);color:#fff;border-radius:20px;padding:28px;box-shadow:var(--shadow)}
+.radio-panel>h2,.podcast-panel h2{font-size:clamp(1.65rem,3vw,2.25rem);margin:8px 0 10px}
+.radio-panel>p{color:#dfe9de;max-width:56ch;font-size:.95rem}
+.media-label,.media-kicker{font-size:.72rem;letter-spacing:.12em;font-weight:800;color:var(--gold)}
+.radio-cover{display:flex;gap:16px;align-items:center;margin:22px 0 16px;min-width:0}
+.radio-cover img{width:84px;height:84px;object-fit:contain;border-radius:12px;background:#fff;padding:4px;flex:none}
+.radio-cover>div{min-width:0}
+.radio-cover h3{font-family:var(--font);font-size:1.12rem;line-height:1.35;margin:4px 0;color:inherit;overflow-wrap:anywhere}
+.radio-cover p{font-size:.85rem;line-height:1.35;color:#dfe9de;overflow-wrap:anywhere}
+.sermon-audio{display:block;width:100%;height:52px;border-radius:12px;margin:8px 0 14px}
+.radio-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.radio-autonext{display:flex;align-items:center;gap:8px;color:#dae5d8;font-size:.88rem;margin-top:14px}
+.radio-autonext input{accent-color:var(--gold)}
+.media-status{font-size:.82rem;line-height:1.4;color:inherit;opacity:.8;margin:11px 0 13px}
+.podcast-panel{padding:26px;background:var(--white);border:1px solid var(--line);border-radius:20px;display:flex;align-items:flex-start;flex-direction:column;gap:9px}
+.podcast-panel h2{margin:0}
+.podcast-panel p{font-size:.94rem;color:var(--muted)}
+.podcast-logo{width:70px;height:70px;object-fit:contain;border-radius:10px}
+.platform-links{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 7px}
+.platform-link{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 11px;font-size:.84rem;font-weight:650}
+.platform-link:hover{border-color:var(--green);color:var(--green)}
+.media-library-tools input{flex:1 1 250px;max-width:420px}
+.sermon-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.sermon-card{display:flex;flex-direction:column;overflow:hidden;background:var(--white);border:1px solid var(--line);border-radius:15px;min-width:0}
+.sermon-thumb{height:145px;position:relative;background:var(--forest);overflow:hidden;display:grid;place-items:center}
+.sermon-thumb img{width:auto;height:100%;max-width:100%;object-fit:contain}
+.sermon-thumb.is-video img{width:100%;object-fit:cover}
+.sermon-thumb>span{position:absolute;top:9px;left:9px;color:#fff;background:#092d20c9;border-radius:6px;padding:4px 8px;font-size:.72rem;font-weight:650}
+.sermon-placeholder{color:#c9d6cd;font-weight:750;letter-spacing:.16em}
+.sermon-info{padding:15px;display:flex;flex-direction:column;flex:1;gap:10px}
+.sermon-info h3{font:700 1.02rem/1.38 var(--font);overflow-wrap:anywhere}
+.sermon-meta{color:var(--muted);font-size:.81rem;line-height:1.5}
+.sermon-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.video-modal{max-width:min(940px,calc(100vw - 18px));width:100%;padding:16px}
+.video-frame{aspect-ratio:16/9;background:#0b1710;border-radius:10px;overflow:hidden;margin-bottom:12px}
+.video-frame iframe{width:100%;height:100%;border:0}
+.media-gallery-preview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.media-gallery-preview a{display:block;overflow:hidden;border-radius:10px;aspect-ratio:4/3}
+.media-gallery-preview img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:950px){.photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.sermon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.media-intro{grid-template-columns:1.2fr 1fr}}
+@media(max-width:700px){.media-intro{grid-template-columns:1fr}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.media-gallery-preview{grid-template-columns:repeat(2,minmax(0,1fr))}.photo-tile{border-radius:9px}.gallery-summary{font-size:.82rem}.gallery-search-wrap{flex:1 1 100%}.radio-panel,.podcast-panel{padding:19px}.lightbox-stage{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px}.lightbox-arrow{width:32px;height:32px;font-size:25px}.lightbox-stage img{height:min(58vh,600px)}.media-library-tools input{max-width:none}.sermon-thumb{height:120px}}
+@media(max-width:480px){.sermon-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.sermon-thumb{height:95px}.sermon-info{padding:10px;gap:7px}.sermon-info h3{font-size:.9rem}.sermon-meta{font-size:.75rem}.sermon-buttons{gap:5px}.sermon-buttons .btn{padding:7px 8px;font-size:.76rem}.filter-chips{gap:6px}.filter-chips button{padding:7px 10px;font-size:.78rem}.radio-cover img{width:65px;height:65px}.photo-hover{display:none}}
+@media(prefers-reduced-motion:reduce){.photo-tile img,.photo-hover{transition:none}}
