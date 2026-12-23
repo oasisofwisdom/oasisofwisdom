@@ -21,7 +21,7 @@ for(const page of pages){
  for(const s of scripts){vm.runInContext(fs.readFileSync(path.join(dir,'assets',s+'.js'),'utf8'),c,{filename:s+'.js'});if(s==='config'){c.OASIS_CONFIG.supabaseUrl='';c.OASIS_CONFIG.supabaseAnonKey='';}}
  await new Promise(r=>setImmediate(r));
  const html=fake('#main').innerHTML;assert(html.includes('<h1>'),page+' missing heading');assert(!html.includes('undefined'),page+' unexpected undefined');
- if(page==='home')assert(html.includes('id="next-programme"')&&html.includes('id="service-countdown"')&&html.includes('View full calendar'), 'Home countdown missing');
+ if(page==='home')assert(html.includes('id="next-programme"')&&html.includes('id="service-countdown"')&&html.includes('View full calendar')&&!html.includes('Time to be confirmed'), 'Home countdown missing or displaying unconfirmed times');
  if(page==='home')assert(html.includes('id="giving"')&&html.includes('Giving page')&&html.includes('verified giving details'), 'Home giving section missing');
  if(page==='media'||page==='live')assert(!html.includes('sermon-count')&&html.includes('id="sermon-more"')&&html.includes('id="refresh-episodes"'),page+' sermon library controls');
  if(page==='visitor'||page==='member'||page==='form')assert(html.includes('Preview only')&&html.includes('disabled'),page+' lacks form safety');
