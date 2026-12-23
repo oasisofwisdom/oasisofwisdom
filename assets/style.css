@@ -283,3 +283,6 @@
 
 /* Shared giving details on the homepage and giving page. */
 .giving-account .giving-number{font-size:clamp(1.6rem,4vw,2rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:12px 0 4px;letter-spacing:.025em}.giving-note{color:var(--muted);font-size:.9rem;margin:18px 0 0;max-width:760px}.media-library-summary{justify-content:flex-end}
+
+/* Next church programme, inclusive of the published calendar. */
+.next-programme-title{min-width:0}.next-programme-title h3{margin:6px 0 0;overflow-wrap:anywhere}.next-programme-title h3 a{color:inherit;text-decoration:none}.next-programme-ties{display:block;margin-top:6px;color:var(--muted);line-height:1.45}.next-calendar-link{display:block;margin-top:7px;font-size:.82rem;font-weight:650}.next-date-programmes{grid-column:1/-1;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px;font-size:.87rem;line-height:1.65}.next-date-programmes .eyebrow{margin:0;flex-shrink:0}.next-date-programmes a{font-weight:650}.date-programme-meta{color:var(--muted)}.date-programme-separator{padding:0 8px;color:var(--muted)}#service-countdown{font-variant-numeric:tabular-nums;font-weight:650}

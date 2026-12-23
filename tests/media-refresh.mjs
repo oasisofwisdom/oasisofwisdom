@@ -2,22 +2,43 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const site=fs.readFileSync(new URL('../assets/site.js',import.meta.url),'utf8'),css=fs.readFileSync(new URL('../assets/style.css',import.meta.url),'utf8'),sw=fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8');
-const fn=site.match(/function nextSundayService\(now,clock='07:00'\)\{[^\n]+\}/)[0];
+const fn=site.slice(site.indexOf('const WAT_DAY='),site.indexOf('function programmeDateLabel'));
 const c=vm.createContext({Date,Intl});vm.runInContext(fn,c);
-for(const [now,expect] of [
- ['2026-12-27T05:59:00Z','2026-12-27T06:00:00Z'],
- ['2026-12-27T06:00:00Z','2026-12-27T06:00:00Z'],
- ['2026-12-27T06:01:00Z','2027-01-03T06:00:00Z'],
- ['2026-12-26T20:00:00Z','2026-12-27T06:00:00Z'],
- ['2026-12-25T20:00:00Z','2026-12-27T06:00:00Z']])
- assert.equal(new Date(c.nextSundayService(new Date(now))).toISOString(),new Date(expect).toISOString(),now);
+const seed=JSON.parse(fs.readFileSync(new URL('../db/seed.json',import.meta.url),'utf8')).content;
+const weekly=seed.filter(x=>x.kind==='weekly'),events=seed.filter(x=>x.kind==='event');
+const next=(now,w=weekly,e=events)=>c.nextChurchProgrammes(new Date(now),w,e);
+for(const [now,title,expect] of [
+ ['2026-12-23T03:00:00Z','Zion @ Oasis Hour','2026-12-23T04:30:00Z'],
+ ['2026-12-23T05:00:00Z','Bible Study','2026-12-23T17:00:00Z'],
+ ['2026-12-23T17:00:00Z','Bible Study','2026-12-23T17:00:00Z'],
+ ['2026-12-23T17:00:01Z','Zion @ Oasis Hour','2026-12-24T04:30:00Z'],
+ ['2026-12-26T15:00:01Z','Ministry Corps Koinonia','2026-12-26T16:00:00Z'],
+ ['2026-12-27T05:59:00Z','Wonders of Wisdom Service','2026-12-27T06:00:00Z'],
+ ['2026-12-27T06:00:01Z','Zion @ Oasis Hour','2026-12-28T04:30:00Z'],
+ ['2026-12-31T23:00:00Z','Grace for New Beginning','2027-01-01T04:30:00Z'],
+ ['2027-01-05T08:59:00Z','Altar of Miracles and Blessings','2027-01-05T09:00:00Z'],
+ ['2027-02-14T15:59:00Z','Agape Life Family Fellowship','2027-02-14T16:00:00Z']]){
+ const result=next(now);assert.equal(result.next.title,title,now);assert.equal(result.next.at,Date.parse(expect),now);
+}
+assert(next('2026-12-27T05:59:00Z').simultaneous.some(x=>x.title==='Leaders Breakfast'));
+assert(next('2027-01-05T08:59:00Z').simultaneous.some(x=>x.title==='Solution Mountain'));
+assert(next('2026-12-24T07:00:00Z').dateOnly.some(x=>x.title==='Oasis Youth Hangout'));
+assert(next('2026-12-23T05:00:00Z').dateOnly.some(x=>x.title==='Oasis Christmas School'));
+const special={title:'Special Service',slug:'test',start:'2027-01-05',end:'2027-01-05',time:'08:30'};
+assert.equal(next('2027-01-05T06:00:00Z',weekly,[special]).next.title,special.title);
+assert.equal(next('2027-01-05T06:00:00Z',[],[{...special,time:''}]).next,null);
+assert.equal(next('2027-01-05T06:00:00Z',[],[{...special,time:''}]).dateOnly[0].title,special.title);
+assert.equal(next('2027-01-06T06:00:00Z',[],[special]).next,null);
+assert.equal(next('2027-01-05T06:00:00Z',[],[{...special,time:'invalid'}]).dateOnly[0].title,special.title);
+assert.equal(next('2027-01-05T06:00:00Z',[],[{...special,start:'2027-02-30'}]).next,null);
+assert(site.includes('id="next-programme"')&&!site.includes('Join us this Sunday'));
 assert(site.includes('https://open.spotify.com/embed/show/0DVWzznTFh7y9y8nB5WiUH'));
 assert(site.includes('https://embed.podcasts.apple.com/us/podcast/wonders-of-wisdom-hour/id1642910204'));
 assert(site.includes('https://widget.deezer.com/widget/auto/show/4553217'));
 assert(css.includes('columns:2;column-gap:8px'));
 assert(sw.includes("cache:isPage?'no-store':'no-cache'"));
 assert(sw.includes('Promise.allSettled'));
-console.log('Sunday 7am (Lagos) countdown, three podcast embeds, mobile gallery and service worker checks passed.');
+console.log('Calendar-aware next-programme countdown (Lagos), three podcast embeds, mobile gallery and service worker checks passed.');
 const media=fs.readFileSync(new URL('../assets/media.js',import.meta.url),'utf8');
 const ctx=vm.createContext({window:{},URL,Date,Intl,console});vm.runInContext(media,ctx);
 const player=ctx.window.OasisMedia, mockAudio={};

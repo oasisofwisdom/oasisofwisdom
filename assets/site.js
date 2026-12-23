@@ -32,11 +32,57 @@ function qrUrl(slug){return (C.siteUrl||location.origin).replace(/\/$/,'')+'/'+(
 function bindQR(){document.querySelectorAll('[data-qr]').forEach(el=>{el.replaceChildren(qrCanvas(qrUrl(el.dataset.qr)))})}
 function printQR(slug){const c=qrCanvas(qrUrl(slug)),a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='oasis-'+slug+'-qr.png';a.click()}
 let countdownTimer;
-function nextSundayService(now,clock='07:00'){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now),day=['year','month','day'].map(k=>parts.find(v=>v.type===k).value).join('-'),weekday=new Date(day+'T00:00:00Z').getUTCDay(),[h,m]=clock.split(':').map(Number);let target=new Date(day+'T00:00:00+01:00').getTime()+((7-weekday)%7)*86400000+(h*60+m)*60000;if(target<now.getTime())target+=7*86400000;return target}
-function bindCountdown(){if(countdownTimer)clearInterval(countdownTimer);if(!$('#service-countdown'))return;const paint=()=>{const el=$('#service-countdown');if(!el)return;const now=new Date(),mins=Math.max(0,Math.ceil((nextSundayService(now,sundayService().time||'07:00')-now.getTime())/60000));el.textContent='Next service in '+Math.floor(mins/1440)+'d '+Math.floor(mins%1440/60)+'h '+mins%60+'m'};paint();countdownTimer=setInterval(paint,15000)}
+const WAT_DAY=86400000;
+function watDate(now){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);return ['year','month','day'].map(k=>parts.find(v=>v.type===k).value).join('-')}
+function addCalendarDays(day,n){return new Date(Date.parse(day+'T00:00:00Z')+n*WAT_DAY).toISOString().slice(0,10)}
+function validCalendarDate(day){return typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(Date.parse(day+'T00:00:00Z'))&&addCalendarDays(day,0)===day}
+function validProgrammeTime(clock){return typeof clock==='string'&&/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(clock)}
+function programmeTimestamp(day,clock){return Date.parse(day+'T'+clock+(clock.length===5?':00':'')+'+01:00')}
+function nextChurchProgrammes(now,weekly,events){
+ const today=watDate(now),stamp=now.getTime(),weekday=new Date(today+'T00:00:00Z').getUTCDay();
+ const timed=[],undated=[];
+ for(const item of weekly){
+  if(item.weekday==null||item.weekday===''||!validProgrammeTime(item.time))continue;
+  const w=Number(item.weekday);if(!Number.isInteger(w)||w< -1||w>6)continue;
+  let day=addCalendarDays(today,w===-1?0:(w-weekday+7)%7),at=programmeTimestamp(day,item.time);
+  if(at<stamp){day=addCalendarDays(day,w===-1?1:7);at=programmeTimestamp(day,item.time)}
+  timed.push({...item,day,at,source:'weekly'});
+ }
+ for(const item of events){
+  if(!validCalendarDate(item.start))continue;
+  const end=validCalendarDate(item.end)&&item.end>=item.start?item.end:item.start;
+  if(end<today)continue;
+  if(validProgrammeTime(item.time)){
+   const at=programmeTimestamp(item.start,item.time);
+   if(at>=stamp)timed.push({...item,day:item.start,at,source:'calendar'});
+  }else undated.push({...item,day:item.start<today?today:item.start,end,source:'calendar'});
+ }
+ // Specific dated programmes take precedence over routine activities at the same time.
+ // Keep all simultaneous activities visible; put the main Sunday service first among weekly ties.
+ timed.sort((a,b)=>a.at-b.at||Number(b.source==='calendar')-Number(a.source==='calendar')||Number(/Wonders of Wisdom Service/i.test(b.title))-Number(/Wonders of Wisdom Service/i.test(a.title))||String(a.title).localeCompare(String(b.title)));
+ undated.sort((a,b)=>a.day.localeCompare(b.day)||a.start.localeCompare(b.start)||String(a.title).localeCompare(String(b.title)));
+ const first=timed[0],nextDate=undated[0]?.day;
+ const simultaneous=first?timed.filter(x=>x.at===first.at&&x.title!==first.title):[];
+ return {today,next:first||null,simultaneous,dateOnly:nextDate?undated.filter(x=>x.day===nextDate):[]};
+}
+function programmeDateLabel(day,today){return (day===today?'Today · ':day===addCalendarDays(today,1)?'Tomorrow · ':'')+fmt(day,{weekday:'short',month:'short',day:'numeric'})}
+function dateOnlyLabel(day,today){const days=Math.round((Date.parse(day+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/WAT_DAY);return (days>1?'In '+days+' days · ':'')+programmeDateLabel(day,today)}
+function programmeTimeLabel(clock){return time(clock.slice(0,5))}
+function programmeHref(item){return item?.source==='calendar'?'calendar.html?event='+encodeURIComponent(item.slug):'calendar.html'}
+function nextProgrammeView(now){
+ const schedule=nextChurchProgrammes(now,by('weekly'),eventList()),next=schedule.next,dates=schedule.dateOnly;
+ const dateRow=dates.length?'<div class="next-date-programmes"><span class="eyebrow">Also on the calendar</span><div>'+dates.map(item=>'<a href="'+E(url(programmeHref(item)))+'">'+E(item.title)+'</a><span class="date-programme-meta"> '+E(dateOnlyLabel(item.day,schedule.today))+(item.end>item.day?' – '+E(fmt(item.end,{month:'short',day:'numeric'})):'')+' · Time to be confirmed</span>').join('<span class="date-programme-separator"> · </span>')+'</div></div>':'';
+ const title=next?next.title:dates[0]?.title||'Explore our church calendar';
+ const date=next?programmeDateLabel(next.day,schedule.today)+' · '+programmeTimeLabel(next.time)+' WAT':dates.length?programmeDateLabel(dates[0].day,schedule.today)+' · Time to be confirmed':'Upcoming dates will appear here';
+ const seconds=next?Math.max(0,Math.ceil((next.at-now.getTime())/1000)):0;
+ const count=next?'Starts in '+(seconds>=86400?Math.floor(seconds/86400)+'d ':'')+Math.floor(seconds%86400/3600)+'h '+Math.floor(seconds%3600/60)+'m '+seconds%60+'s':dates.length?(dates[0].day===schedule.today?'Scheduled for today':dates[0].day===addCalendarDays(schedule.today,1)?'Scheduled for tomorrow':'Scheduled in '+Math.round((Date.parse(dates[0].day+'T00:00:00Z')-Date.parse(schedule.today+'T00:00:00Z'))/WAT_DAY)+' days'):'View the calendar for details';
+ const ties=schedule.simultaneous.length?'<small class="next-programme-ties">Also at this time: '+schedule.simultaneous.map(item=>'<a href="'+E(url(programmeHref(item)))+'">'+E(item.title)+'</a>').join(' · ')+'</small>':'';
+ return {key:[next?.slug,next?.day,next?.time,...schedule.simultaneous.map(x=>x.slug),...dates.map(x=>x.slug+':'+x.day),schedule.today].join('|'),count,html:'<div class="next-programme-title"><div class="eyebrow" style="margin:0">'+(next?'Next church programme':dates.length?'Next calendar date':'Church calendar')+'</div><h3><a href="'+E(url(programmeHref(next||dates[0])))+'">'+E(title)+'</a></h3>'+ties+'</div><div class="strip-item"><strong>'+E(date)+'</strong><small id="service-countdown">'+E(count)+'</small></div><div class="strip-item"><strong>KM 11, adjacent UITH</strong><small>Old Jebba Road, Ilorin, Kwara State</small><a class="next-calendar-link" href="'+root+'calendar.html">View full calendar ↗</a></div>'+(next?dateRow:'')};
+}
+function bindCountdown(){if(countdownTimer)clearInterval(countdownTimer);const host=$('#next-programme');if(!host)return;let previous='';const paint=()=>{const view=nextProgrammeView(new Date());if(previous!==view.key){host.innerHTML=view.html;previous=view.key}const el=$('#service-countdown');if(el)el.textContent=view.count};paint();countdownTimer=setInterval(paint,1000)}
 function home(){const next=eventList().filter(x=>!x.recurring&&x.end>=today()).slice(0,3),news=by('news').sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,3);
-let sunday=sundayService();let announcements=by('announcement').filter(x=>!x.end||x.end>=today());
-return (announcements.length?'<div class="service-strip"><div class="wrap" style="display:block;padding:10px 0"><strong>'+E(announcements[0].title)+'</strong> — '+E(announcements[0].description)+'</div></div>':'')+'<section class="hero"><div class="wrap"><div class="hero-copy"><div class="eyebrow">Welcome to Oasis of Wisdom Bible Church</div><h1>Raising a <em>distinguished</em> generation.</h1><p>Called to raise leaders and to make godliness a pride in all spheres of leadership. Worship with us, grow in Christ, and find your place in the Oasis family.</p><div class="flex">'+link('first-timer.html','Plan your visit →','btn gold')+link('watch-live.html','Watch online','btn light')+'</div></div><div class="hero-graphic hero-community"><div class="hero-photo-community"><img src="'+root+'assets/gallery/church-39.webp" alt="The Oasis church family gathered for worship" fetchpriority="high"></div><div class="hero-community-secondary"><img src="'+root+'assets/gallery/church-19.webp" alt="Worship and praise at Oasis" loading="lazy"></div></div></div></section><div class="service-strip"><div class="wrap"><div><div class="eyebrow" style="margin:0">Join us this Sunday</div><h3>'+E(sunday.title)+'</h3></div><div class="strip-item"><strong>'+E(time(sunday.time))+'</strong><small id="service-countdown">Every Sunday · Lagos time</small></div><div class="strip-item"><strong>KM 11, adjacent UITH</strong><small>Old Jebba Road, Ilorin, Kwara State</small></div></div></div>'+
+let announcements=by('announcement').filter(x=>!x.end||x.end>=today());
+return (announcements.length?'<div class="service-strip"><div class="wrap" style="display:block;padding:10px 0"><strong>'+E(announcements[0].title)+'</strong> — '+E(announcements[0].description)+'</div></div>':'')+'<section class="hero"><div class="wrap"><div class="hero-copy"><div class="eyebrow">Welcome to Oasis of Wisdom Bible Church</div><h1>Raising a <em>distinguished</em> generation.</h1><p>Called to raise leaders and to make godliness a pride in all spheres of leadership. Worship with us, grow in Christ, and find your place in the Oasis family.</p><div class="flex">'+link('first-timer.html','Plan your visit →','btn gold')+link('watch-live.html','Watch online','btn light')+'</div></div><div class="hero-graphic hero-community"><div class="hero-photo-community"><img src="'+root+'assets/gallery/church-39.webp" alt="The Oasis church family gathered for worship" fetchpriority="high"></div><div class="hero-community-secondary"><img src="'+root+'assets/gallery/church-19.webp" alt="Worship and praise at Oasis" loading="lazy"></div></div></div></section><div class="service-strip"><div class="wrap" id="next-programme">'+nextProgrammeView(new Date()).html+'</div></div>'+
 section(homeProphecies(),'compact')+
 section('<div class="bible-home-strip"><div><h2>Read the Bible in a year.</h2><p>365 days through all 66 books. Follow the daily plan and read directly on the website.</p></div><div class="flex">'+link('bible-plan.html','Start the plan','btn')+link('bible.html','Open Bible','btn outline')+'</div></div>','compact')+
 section(secHead('There is a place for you','Connect with God and the Oasis family.',link('connect.html','Explore all ways to connect','btn outline'))+'<div class="grid four">'+card('First-time visitors','We would love to welcome you.','first-timer.html','Plan your visit')+card('Prayer and care','Share a confidential prayer request.',fLink('prayer-request'),'Request prayer')+card('Find your ministry','Grow, serve and belong.','ministries.html','Our ministries')+card('Membership updates','Keep your church information current.','member-update.html','Update your details')+'</div>','white')+
