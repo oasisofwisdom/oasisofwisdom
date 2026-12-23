@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const ctx=vm.createContext({window:{}});for(const f of ['birthday','member-review'])vm.runInContext(read('assets/'+f+'.js'),ctx);
+const B=ctx.window.OasisBirthday,M=ctx.window.OasisMemberReview;
+assert(B.valid('02-29'));assert(B.valid('12-31'));for(const v of ['02-30','04-31','13-01','00-01','2026-12-23','12-00','2-4',''])assert(!B.valid(v),v);
+assert.equal(B.label('02-29'),'29 February');
+assert(B.monthMatch('12-31','12'));assert(!B.monthMatch('12-31','01'));assert(B.monthMatch('','__unset'));
+const markup=B.html({id:'fake-bday',name:'birthday_month_day',label:'Birthday',value:'12-31'});
+assert(markup.includes('data-birthday-day')&&markup.includes('data-birthday-month')&&markup.includes('value="12-31"'));assert(!markup.includes('type="date"')&&!markup.includes('2026'));
+const p={id:'fiction',full_name:'Example Person',phone:'08012345678',details:{birthday_month_day:'12-31',gender:'Male'}};
+const sub={category:'visitor',status:'new',data:{full_name:'Example Person',phone:'+2348012345678',birthday_month_day:'02-29',marital_status:'Single',visit_date:'2026-12-23',born_again:'Yes',follow_up:'Yes'}};
+assert.equal(M.matchType(sub,[p]),'contact_name');
+assert.equal(M.matchType(sub,[]),'visitor_new');
+assert.equal(M.matchType({...sub,status:'merged',duplicate_submission:true},[p]),'repeat');
+const compare=Object.fromEntries(M.rows(M.profileData(sub),p).map(r=>[r.key,r.kind]));
+assert.equal(compare.birthday_month_day,'changed');assert.equal(compare.marital_status,'new');assert.equal(compare.phone,'same');assert.equal(compare.visit_date,undefined);assert.equal(compare.born_again,undefined);assert.equal(compare.follow_up,undefined);
+const seed=JSON.parse(read('db/seed.json'));
+for(const slug of ['first-timer','member-update','youth-update']){const b=seed.forms.find(f=>f.slug===slug).fields.find(x=>x.key==='birthday_month_day');assert.equal(b.type,'birthday');assert.equal(b.required,false)}
+const sql=read('db/birthday-visitor-review.sql'),admin=read('assets/admin.js');
+for(const token of ["new.category in ('membership','visitor')","where category='visitor' and status<>'merged'","Visitor-only answers stay","no year is needed","valid_birthday"])assert(sql.includes(token),token);
+for(const token of ["matchBadge(x,k)","BD.monthMatch","BD.label(m.details?.birthday_month_day)","MR.profileData(x)","memberExportRow(m)","mode==='duplicates'?['membership','visitor']"])assert(admin.includes(token),token);
+console.log('Birthday day/month validation, birthday filters, new visitor matches, cross-form duplicate flag and selective visitor review verified.');

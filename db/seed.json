@@ -2339,6 +2339,12 @@
           "required": true
         },
         {
+          "key": "birthday_month_day",
+          "label": "Date of birth (day and month only)",
+          "type": "birthday",
+          "required": false
+        },
+        {
           "key": "phone",
           "label": "Call number",
           "type": "tel",
@@ -2475,7 +2481,7 @@
         }
       ],
       "active": true,
-      "version": 2
+      "version": 3
     },
     {
       "slug": "member-update",
@@ -2526,6 +2532,12 @@
           "required": true
         },
         {
+          "key": "birthday_month_day",
+          "label": "Date of birth (day and month only)",
+          "type": "birthday",
+          "required": false
+        },
+        {
           "key": "phone",
           "label": "Call number",
           "type": "tel",
@@ -2727,7 +2739,7 @@
         }
       ],
       "active": true,
-      "version": 2
+      "version": 3
     },
     {
       "slug": "youth-update",
@@ -2778,6 +2790,12 @@
           "required": true
         },
         {
+          "key": "birthday_month_day",
+          "label": "Date of birth (day and month only)",
+          "type": "birthday",
+          "required": false
+        },
+        {
           "key": "phone",
           "label": "Call number",
           "type": "tel",
@@ -2979,7 +2997,7 @@
         }
       ],
       "active": true,
-      "version": 2
+      "version": 3
     },
     {
       "slug": "prayer-request",

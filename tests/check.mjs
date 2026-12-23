@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const dir=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
-const scripts=['config','data','qr','api','bible-data','bible','site'];
+const scripts=['config','data','qr','api','bible-data','bible','birthday','site'];
 const es=new Map();
 function fake(selector){
  if(!es.has(selector))es.set(selector,{innerHTML:'',textContent:'',value:selector==='#evmonth'?'0':selector==='#evtype'?'annual':'',hidden:false,disabled:false,dataset:{},classList:{toggle:()=>false},addEventListener(){},setAttribute(){},append(){},replaceChildren(){},scrollIntoView(){},remove(){},querySelectorAll:()=>[],querySelector:()=>fake('nested'),showModal(){},close(){}});

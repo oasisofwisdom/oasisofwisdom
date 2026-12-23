@@ -347,3 +347,10 @@
 .intake-filters .field{margin:0}.intake-filters select{width:100%;min-width:0}
 .contact-lines{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:520px){.intake-section .form-grid{gap:4px}.intake-section .field{margin-bottom:10px}.intake-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Day and month only: no year input; fits narrow mobile forms. */
+.birthday-field{min-width:0;border:0;padding:0;margin:0 0 10px}.birthday-field legend{font-weight:600;font-size:.92rem;padding:0;margin-bottom:6px}
+.birthday-pair{display:grid;grid-template-columns:minmax(80px,1fr) minmax(130px,1.5fr);gap:8px}
+.birthday-pair label{font-size:.77rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.birthday-pair select{width:100%;min-width:0}
+.match-summary{display:block;margin-top:3px;white-space:normal;font-size:.75rem;color:var(--muted)}
