@@ -44,7 +44,8 @@
       "title": "Boundless Advantages",
       "description": "2027 is my year of BOUNDLESS ADVANTAGES the Lord will favour and empower me for exploits and I will eat the good of the land in Jesus name.",
       "scripture": "Genesis 45:17-18, Isaiah 1:19",
-      "year": 2027
+      "year": 2027,
+      "scripture_text": "Genesis 45:17 — And Pharaoh said unto Joseph, Say unto thy brethren, This do ye; lade your beasts, and go, get you unto the land of Canaan;\nGenesis 45:18 — And take your father and your households, and come unto me: and I will give you the good of the land of Egypt, and ye shall eat the fat of the land.\nIsaiah 1:19 — If ye be willing and obedient, ye shall eat the good of the land:"
     },
     {
       "kind": "monthly",
@@ -53,7 +54,8 @@
       "description": "",
       "scripture": "Deuteronomy 29:29, Psalms 25:14",
       "month": 1,
-      "year": 2027
+      "year": 2027,
+      "scripture_text": "Deuteronomy 29:29 — The secret things belong unto the LORD our God: but those things which are revealed belong unto us and to our children for ever, that we may do all the words of this law.\nPsalms 25:14 — The secret of the LORD is with them that fear him; and he will shew them his covenant."
     },
     {
       "kind": "monthly",
@@ -62,7 +64,8 @@
       "description": "",
       "scripture": "Psalms 119:133",
       "month": 2,
-      "year": 2027
+      "year": 2027,
+      "scripture_text": "Psalms 119:133 — Order my steps in thy word: and let not any iniquity have dominion over me."
     },
     {
       "kind": "monthly",
@@ -71,7 +74,8 @@
       "description": "",
       "scripture": "Ezekiel 36:11",
       "month": 3,
-      "year": 2027
+      "year": 2027,
+      "scripture_text": "Ezekiel 36:11 — And I will multiply upon you man and beast; and they shall increase and bring fruit: and I will settle you after your old estates, and will do better unto you than at your beginnings: and ye shall know that I am the LORD."
     },
     {
       "kind": "monthly",
@@ -80,7 +84,8 @@
       "description": "",
       "scripture": "Ezekiel 16:14",
       "month": 4,
-      "year": 2027
+      "year": 2027,
+      "scripture_text": "Ezekiel 16:14 — And thy renown went forth among the heathen for thy beauty: for it was perfect through my comeliness, which I had put upon thee, saith the Lord GOD."
     },
     {
       "kind": "monthly",
@@ -89,7 +94,8 @@
       "description": "",
       "scripture": "Leviticus 26:6",
       "month": 5,
-      "year": 2027
+      "year": 2027,
+      "scripture_text": "Leviticus 26:6 — And I will give peace in the land, and ye shall lie down, and none shall make you afraid: and I will rid evil beasts out of the land, neither shall the sword go through your land."
     },
     {
       "kind": "monthly",
@@ -98,7 +104,8 @@
       "description": "",
       "scripture": "Psalms 92:10",
       "month": 6,
-      "year": 2027
+      "year": 2027,
+      "scripture_text": "Psalms 92:10 — But my horn shalt thou exalt like the horn of an unicorn: I shall be anointed with fresh oil."
     },
     {
       "kind": "monthly",
@@ -107,7 +114,8 @@
       "description": "",
       "scripture": "Psalms 4:7",
       "month": 7,
-      "year": 2027
+      "year": 2027,
+      "scripture_text": "Psalms 4:7 — Thou hast put gladness in my heart, more than in the time that their corn and their wine increased."
     },
     {
       "kind": "monthly",
@@ -116,7 +124,8 @@
       "description": "",
       "scripture": "Genesis 21:17",
       "month": 8,
-      "year": 2027
+      "year": 2027,
+      "scripture_text": "Genesis 21:17 — And God heard the voice of the lad; and the angel of God called Hagar out of heaven, and said unto her, What aileth thee, Hagar? fear not; for God hath heard the voice of the lad where he is."
     },
     {
       "kind": "monthly",
@@ -125,7 +134,8 @@
       "description": "",
       "scripture": "Proverbs 14:23a",
       "month": 9,
-      "year": 2027
+      "year": 2027,
+      "scripture_text": "Proverbs 14:23 — In all labour there is profit: but the talk of the lips tendeth only to penury."
     },
     {
       "kind": "monthly",
@@ -134,7 +144,8 @@
       "description": "",
       "scripture": "Proverbs 25:25",
       "month": 10,
-      "year": 2027
+      "year": 2027,
+      "scripture_text": "Proverbs 25:25 — As cold waters to a thirsty soul, so is good news from a far country."
     },
     {
       "kind": "monthly",
@@ -143,7 +154,8 @@
       "description": "",
       "scripture": "Genesis 26:13",
       "month": 11,
-      "year": 2027
+      "year": 2027,
+      "scripture_text": "Genesis 26:13 — And the man waxed great, and went forward, and grew until he became very great:"
     },
     {
       "kind": "monthly",
@@ -152,7 +164,8 @@
       "description": "",
       "scripture": "Genesis 49:25",
       "month": 12,
-      "year": 2027
+      "year": 2027,
+      "scripture_text": "Genesis 49:25 — Even by the God of thy father, who shall help thee; and by the Almighty, who shall bless thee with blessings of heaven above, blessings of the deep that lieth under, blessings of the breasts, and of the womb:"
     },
     {
       "kind": "weekly",
@@ -2189,6 +2202,91 @@
       "description": "Photograph from the church’s supplied image collection.",
       "category": "Church leadership",
       "image": "assets/gallery/mrs-cos-3.webp"
+    },
+    {
+      "kind": "prophecy",
+      "slug": "2026",
+      "title": "Unstoppable Blessings",
+      "description": "This is my year of unstoppable blessings.\nMy seed will grow well;\nMy vine will yield its fruits;\nMy ground will produce its crops;\nThe heavens will drop their dew upon my garden, in Jesus’ name.",
+      "year": 2026,
+      "scripture": "Zechariah 8:12",
+      "scripture_text": "Zechariah 8:12 — For the seed shall be prosperous; the vine shall give her fruit, and the ground shall give her increase, and the heavens shall give their dew; and I will cause the remnant of this people to possess all these things."
+    },
+    {
+      "kind": "monthly",
+      "slug": "2026-12",
+      "title": "Month of Crowning Glory",
+      "description": "",
+      "year": 2026,
+      "month": 12,
+      "scripture": "Psalms 65:11",
+      "scripture_text": "Psalms 65:11 — Thou crownest the year with thy goodness; and thy paths drop fatness."
+    },
+    {
+      "kind": "event",
+      "slug": "2026-children-carol",
+      "title": "Oasis Children Carol",
+      "description": "",
+      "start": "2026-12-20",
+      "end": "2026-12-20",
+      "category": "Children",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "2026-youth-hangout",
+      "title": "Oasis Youth Hangout",
+      "description": "",
+      "start": "2026-12-24",
+      "end": "2026-12-24",
+      "category": "Youth",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "2026-christmas",
+      "title": "Christmas Service",
+      "description": "",
+      "start": "2026-12-25",
+      "end": "2026-12-25",
+      "category": "Churchwide",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "2026-year-end-prayer",
+      "title": "End of the Year Altar of Prayer",
+      "description": "",
+      "start": "2026-12-29",
+      "end": "2026-12-31",
+      "category": "Prayer",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "2026-crossover",
+      "title": "Crossover into 2027 Prophetic Service",
+      "description": "",
+      "start": "2026-12-31",
+      "end": "2026-12-31",
+      "category": "Churchwide",
+      "registration": "",
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "slug": "2026-christmas-school",
+      "title": "Oasis Christmas School",
+      "description": "Christmas holiday learning and fellowship for children and teenagers.",
+      "start": "2026-12-20",
+      "end": "2026-12-23",
+      "category": "Children",
+      "registration": "",
+      "note": ""
     }
   ],
   "forms": [

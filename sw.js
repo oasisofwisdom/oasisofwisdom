@@ -1,6 +1,6 @@
 // Public content only. Never intercept form, admin, API, third-party or exam traffic.
-const VERSION='20261223r3',CACHE='oasis-public-'+VERSION;
-const HTML=['index.html','about.html','ministries.html','calendar.html','programs.html','media.html','watch-live.html','gallery.html','news.html','updates.html','prophecy.html','resources.html','connect.html','giving.html','privacy.html','search.html','radio-player.html'];
+const VERSION='20261223r4',CACHE='oasis-public-'+VERSION;
+const HTML=['index.html','about.html','ministries.html','calendar.html','programs.html','media.html','watch-live.html','gallery.html','news.html','updates.html','prophecy.html','prayer.html','resources.html','connect.html','giving.html','privacy.html','search.html','radio-player.html'];
 const ASSETS=['assets/style.css','assets/config.js','assets/data.js','assets/api.js','assets/site.js','assets/media.js','assets/sermon-catalog.json','assets/qr.js','assets/logo.png','assets/rev-fawenu.jpg','assets/favicon.png','assets/icon-192.png','assets/icon-512.png','manifest.webmanifest'];
 const critical=['index.html','gallery.html','media.html','watch-live.html','radio-player.html',...ASSETS];
 const assetUrl=p=>new URL(p+(/\.(?:js|css)$/.test(p)?'?v='+VERSION:''),self.registration.scope).href;

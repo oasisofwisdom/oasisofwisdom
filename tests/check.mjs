@@ -32,7 +32,9 @@ for(const page of pages){
  }
 }
 const seed=JSON.parse(fs.readFileSync(path.join(dir,'db/seed.json'),'utf8'));
-assert.equal(seed.content.filter(x=>x.kind==='monthly').length,12);
+assert.equal(seed.content.filter(x=>x.kind==='monthly'&&x.year===2027).length,12);
+assert.equal(seed.content.filter(x=>x.kind==='monthly').length,13);
+assert(seed.content.filter(x=>['monthly','prophecy'].includes(x.kind)).every(x=>x.scripture_text&&x.scripture_text.includes(' — ')));
 assert.equal(seed.content.find(x=>x.slug==='bbc-weekend-one').end,'2027-05-02');
 assert(seed.forms.find(x=>x.slug==='youth-update').fields.some(x=>x.key==='expected_graduation'));
 assert(seed.forms.find(x=>x.slug==='youth-update').fields.some(x=>x.key==='relocation_date'));
