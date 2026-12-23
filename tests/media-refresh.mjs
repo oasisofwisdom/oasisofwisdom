@@ -43,3 +43,19 @@ for(const file of ['media.html','watch-live.html']){
  assert(page.includes('id="refresh-episodes"')&&page.includes('https://www.youtube.com/@oasisofwisdom/live'));
 }
 console.log('Playback speed options, manual RSS refresh, specific live video URL parsing, image selections and live channel fallback passed.');
+const catalogue=JSON.parse(fs.readFileSync(new URL('../assets/sermon-catalog.json',import.meta.url),'utf8'));
+assert.equal(catalogue.video_source,'https://www.youtube.com/@oasisofwisdom/streams');
+assert.equal(catalogue.video.length,90);
+assert(catalogue.video.every(v=>v.source==='youtube-live'));
+assert.equal(catalogue.video[0].videoId,'kawhR3pe8Ao');
+assert.equal(catalogue.video[1].videoId,'3i1H1fe8NhI');
+assert.equal(catalogue.podcast.length,274);
+const merged=player.combine(catalogue.podcast,catalogue.video);
+const carol=merged.find(r=>r.videoId==='kawhR3pe8Ao');
+assert(carol?.audio,'Christmas Carol should offer both actual recorded video and podcast audio');
+assert(merged.some(r=>r.videoId==='3i1H1fe8NhI'&&r.audio));
+assert(!merged.some(r=>r.videoId==='tIYzWIS-dP0'||r.videoId==='v8swp5-2zK8'));
+assert.equal(player.combine(catalogue.podcast,[{videoId:'tIYzWIS-dP0',title:carol.title}]).filter(r=>r.videoId).length,0);
+assert(site.includes('id="recent-stream-player"')&&site.includes("const streamArchive=channel+'/streams'"));
+assert(!site.includes('playlistSource'));
+console.log('Verified Live archive IDs, correct audio/video pairings, and removal of podcast video duplicates.');
