@@ -354,3 +354,7 @@
 .birthday-pair label{font-size:.77rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 .birthday-pair select{width:100%;min-width:0}
 .match-summary{display:block;margin-top:3px;white-space:normal;font-size:.75rem;color:var(--muted)}
+
+/* The My Oasis destination needs room alongside the public navigation. */
+@media(min-width:801px) and (max-width:1190px){.header .navrow{gap:12px;min-height:70px}.header .navlinks{display:none;position:absolute;top:100%;left:0;right:0;background:var(--white);border-bottom:1px solid var(--line);padding:15px 20px;flex-direction:column;align-items:stretch;gap:0}.header .navlinks.open{display:flex}.header .navlinks a{border-bottom:1px solid var(--line);padding:13px 7px}.header .menu-toggle{display:block}}
+@media(min-width:1191px) and (max-width:1430px){.header .navrow{gap:14px}.header .navlinks{gap:12px}.header .navlinks a{font-size:.83rem}}
