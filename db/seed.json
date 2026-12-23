@@ -378,7 +378,7 @@
     {
       "kind": "event",
       "slug": "bbc-weekend-one",
-      "title": "Back to the Bible Challenge (BBC 5.0) — first weekend",
+      "title": "Back to the Bible Challenge (BBC 8.0) — first weekend",
       "description": "",
       "start": "2027-04-30",
       "end": "2027-05-02",
@@ -389,7 +389,7 @@
     {
       "kind": "event",
       "slug": "bbc-weekend-two",
-      "title": "Back to the Bible Challenge (BBC 5.0) — second weekend",
+      "title": "Back to the Bible Challenge (BBC 8.0) — second weekend",
       "description": "",
       "start": "2027-05-07",
       "end": "2027-05-09",
@@ -2896,7 +2896,7 @@
     },
     {
       "slug": "bbc-registration",
-      "title": "BBC registration",
+      "title": "BBC 8.0 registration",
       "description": "Register your interest in Back to the Bible Challenge. The examination organiser will confirm your participation and issue access details.",
       "category": "event",
       "fields": [
