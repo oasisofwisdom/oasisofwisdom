@@ -30,7 +30,7 @@ The site is a set of static HTML files, CSS and vanilla JavaScript. There is no 
 The existing project is configured. Steps 1–2 and 5 are completed; do not rerun them on the production database. Complete step 3–4 and launch acceptance tests.
 
 1. Create a **Free** Supabase project under an account owned by the church. Do not share the account password or service-role/secret key.
-2. In SQL Editor, open and run `db/schema.sql` once in a new project. Then run `db/policy-refinement.sql`, `db/seed.sql`, `db/bbc-upgrade.sql`, `db/bbc-review.sql` and `db/membership-review.sql` in that order. The BBC and membership review migrations are already installed on the live project.
+2. In SQL Editor, open and run `db/schema.sql` once in a new project. Then run `db/policy-refinement.sql`, `db/seed.sql`, `db/bbc-upgrade.sql`, `db/bbc-review.sql`, `db/membership-review.sql` and `db/intake-upgrade.sql` in that order. These migrations are already installed on the live project.
 3. Disable public authentication sign-ups in the project's authentication settings; staff accounts should be created by the church owner. Create an administrator user with a strong password and verified email in Authentication > Users.
 4. Copy that user's ID from the Supabase Authentication dashboard. Assign the owner role in SQL Editor:
    ```sql
@@ -84,7 +84,7 @@ After setup visit **/admin/**. Sign in, then:
 
 ### Visitor and QR system
 
-- `first-timer.html`: first-time visitor card; requires name, phone, date, follow-up choice and form consent.
+- `first-timer.html`: first-time visitor card; requires name, call number, date, follow-up choice and form consent. Optional fields include title, WhatsApp number, gender, marital and work/study status, ministry interest and born-again status.
 - `member-update.html`: general membership update.
 - `form.html?f=youth-update`: youth information update.
 - `qr-cards.html`: print-ready first-timer, membership and youth posters.
@@ -155,3 +155,10 @@ Video cards display the actual 320×180 YouTube broadcast thumbnails, cached as 
 
 ### Additional Bible translations
 The on-site Bible reader and reading plan offer three complete public-domain translations: KJV, Berean Standard Bible (BSB), and World English Bible Protestant Edition (WEB). The two added translations are from eBible.org's official public-domain verse-per-line exports: https://ebible.org/details.php?id=engbsb and https://ebible.org/details.php?id=engwebp. Both cover all 66 books and 1,189 chapters. The WEB source includes five empty verse records, omitted from visible text, and the BSB source has intentionally skipped verse numbers; the reader preserves each edition's actual numbering. The preferred translation is saved locally in the browser; chapter/day navigation carries it forward, and switching translations does not reset progress. NIV, NKJV, NLT and AMP are available as clearly labeled links to the corresponding readings on Bible Gateway, rather than unlicensed full-text copies. In total the complete reader datasets are compressed and loaded on demand.
+
+### Expanded intake and prayer routing
+
+- The First-time Visitors admin section filters by title, gender, marital status, work/study, ministry interest and born-again status. Member Register has corresponding profile filters; both exports include distinct call and WhatsApp numbers.
+- Member/youth update forms retain their education and relocation fields. The existing `phone` key remains the call number, while `whatsapp_phone` is optional and participates in duplicate detection (including cross-matches against call or alternate numbers). No existing contact numbers are copied or inferred.
+- Both standard intake forms include an optional prayer request and separate permission to share contact details with the prayer team. The server routes the prayer text to `prayer-request` under the private prayer category, and removes the prayer fields from the original visitor/member submission before storage. Prayer and counselling staff see requests in Prayer Requests; membership-only staff do not see prayer text. Prayer submissions without opt-in omit identity/contact fields.
+- Published ministry titles automatically synchronize the standard ministry and preferred-department dropdowns. Selecting a ministry links to its existing public details page. Changes to the published list update the form version.

@@ -333,3 +333,17 @@
 .member-approval.verify{display:flex;align-items:flex-start;white-space:normal;padding:14px 0;font-size:.95rem}
 .member-approval input{width:18px;height:18px;flex-shrink:0}.member-review-panel td{overflow-wrap:anywhere}
 @media(max-width:600px){.member-review-summary{gap:6px}.member-review-summary>div{padding:9px}.member-review-summary strong{font-size:1.45rem}.member-review-summary span{font-size:.72rem}.member-review-panel{padding:10px}}
+
+/* Welcome and membership intake: clear groups, compact labels and easy phone reuse. */
+.intake-section{padding:18px 0 9px;border-top:1px solid var(--line)}
+.intake-section:first-of-type{border-top:0;padding-top:6px}
+.intake-section h3{font-size:1.12rem;margin:0 0 12px;color:var(--ink)}
+.intake-section .form-grid{gap:12px 18px}.intake-section .field{margin:0 0 10px}
+.form-inline-link{display:inline-block;align-self:flex-start;padding:0;margin:4px 0 0;color:var(--ink);background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:.82rem}
+[data-intake-field][hidden]{display:none!important}
+.intake-section .checkbox-row{align-items:flex-start}.intake-section .checkbox-row input{flex-shrink:0;margin:3px 0 0}
+.intake-section small{color:var(--muted);line-height:1.45}
+.intake-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 12px;margin:14px 0}
+.intake-filters .field{margin:0}.intake-filters select{width:100%;min-width:0}
+.contact-lines{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:520px){.intake-section .form-grid{gap:4px}.intake-section .field{margin-bottom:10px}.intake-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}

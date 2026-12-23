@@ -2297,6 +2297,42 @@
       "category": "visitor",
       "fields": [
         {
+          "key": "preferred_title",
+          "label": "How should we address you?",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Mr.",
+            "Miss",
+            "Mrs.",
+            "Ms.",
+            "Master",
+            "Chief",
+            "Dr.",
+            "Prof.",
+            "Hon. (Honourable)",
+            "Rev.",
+            "Rev. Dr.",
+            "Pastor",
+            "Deacon",
+            "Deaconess",
+            "Elder",
+            "Evangelist",
+            "Bishop",
+            "Apostle",
+            "Engr.",
+            "Barr.",
+            "Other",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "key": "other_title",
+          "label": "Other title (if selected)",
+          "type": "text",
+          "required": false
+        },
+        {
           "key": "full_name",
           "label": "Full name",
           "type": "text",
@@ -2304,15 +2340,58 @@
         },
         {
           "key": "phone",
-          "label": "Phone number",
+          "label": "Call number",
           "type": "tel",
           "required": true
+        },
+        {
+          "key": "whatsapp_phone",
+          "label": "WhatsApp number (if applicable)",
+          "type": "tel",
+          "required": false
         },
         {
           "key": "email",
           "label": "Email address",
           "type": "email",
           "required": false
+        },
+        {
+          "key": "gender",
+          "label": "Gender",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Male",
+            "Female",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "key": "marital_status",
+          "label": "Marital status",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Single",
+            "Married",
+            "Widowed",
+            "Divorced / separated",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "key": "work_study_status",
+          "label": "Study / work status",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Student",
+            "Working class",
+            "Both (studying and working)",
+            "Neither / other",
+            "Prefer not to say"
+          ]
         },
         {
           "key": "visit_date",
@@ -2348,10 +2427,55 @@
             "Yes",
             "No"
           ]
+        },
+        {
+          "key": "interested_unit",
+          "label": "Department / unit you would like to serve in",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Choir",
+            "Drama",
+            "Media & Technical Unit",
+            "Men Fellowship",
+            "Mighty Men of David",
+            "Praying Mothers",
+            "Prudent Spinsters",
+            "Teenagers",
+            "Ushering",
+            "Youth Fellowship",
+            "Not sure yet",
+            "Not at this time",
+            "Other"
+          ]
+        },
+        {
+          "key": "born_again",
+          "label": "Have you given your life to Jesus Christ (born again)?",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Yes",
+            "No",
+            "Not sure / would like to learn",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "key": "prayer_request",
+          "label": "Prayer request (confidential)",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "prayer_contact",
+          "label": "Allow the prayer team to contact me about this request",
+          "type": "checkbox",
+          "required": false
         }
       ],
       "active": true,
-      "version": 1
+      "version": 2
     },
     {
       "slug": "member-update",
@@ -2360,6 +2484,42 @@
       "category": "membership",
       "fields": [
         {
+          "key": "preferred_title",
+          "label": "How should we address you?",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Mr.",
+            "Miss",
+            "Mrs.",
+            "Ms.",
+            "Master",
+            "Chief",
+            "Dr.",
+            "Prof.",
+            "Hon. (Honourable)",
+            "Rev.",
+            "Rev. Dr.",
+            "Pastor",
+            "Deacon",
+            "Deaconess",
+            "Elder",
+            "Evangelist",
+            "Bishop",
+            "Apostle",
+            "Engr.",
+            "Barr.",
+            "Other",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "key": "other_title",
+          "label": "Other title (if selected)",
+          "type": "text",
+          "required": false
+        },
+        {
           "key": "full_name",
           "label": "Full name",
           "type": "text",
@@ -2367,9 +2527,15 @@
         },
         {
           "key": "phone",
-          "label": "Phone number",
+          "label": "Call number",
           "type": "tel",
           "required": true
+        },
+        {
+          "key": "whatsapp_phone",
+          "label": "WhatsApp number (if applicable)",
+          "type": "tel",
+          "required": false
         },
         {
           "key": "email",
@@ -2384,16 +2550,37 @@
           "required": true,
           "options": [
             "Choir",
-            "Praying Mothers",
-            "Youth Fellowship",
-            "Media & Technical Unit",
             "Drama",
-            "Ushering",
-            "Teenagers",
-            "Prudent Spinsters",
-            "Mighty Men of David",
+            "Media & Technical Unit",
             "Men Fellowship",
+            "Mighty Men of David",
+            "Praying Mothers",
+            "Prudent Spinsters",
+            "Teenagers",
+            "Ushering",
+            "Youth Fellowship",
             "Not yet joined",
+            "Other"
+          ]
+        },
+        {
+          "key": "interested_unit",
+          "label": "Department / unit you would like to serve in",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Choir",
+            "Drama",
+            "Media & Technical Unit",
+            "Men Fellowship",
+            "Mighty Men of David",
+            "Praying Mothers",
+            "Prudent Spinsters",
+            "Teenagers",
+            "Ushering",
+            "Youth Fellowship",
+            "Not sure yet",
+            "Not at this time",
             "Other"
           ]
         },
@@ -2414,6 +2601,43 @@
             "Relocated",
             "New member",
             "Other"
+          ]
+        },
+        {
+          "key": "gender",
+          "label": "Gender",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Male",
+            "Female",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "key": "marital_status",
+          "label": "Marital status",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Single",
+            "Married",
+            "Widowed",
+            "Divorced / separated",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "key": "work_study_status",
+          "label": "Study / work status",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Student",
+            "Working class",
+            "Both (studying and working)",
+            "Neither / other",
+            "Prefer not to say"
           ]
         },
         {
@@ -2488,10 +2712,22 @@
           "label": "Anything else we should know?",
           "type": "textarea",
           "required": false
+        },
+        {
+          "key": "prayer_request",
+          "label": "Prayer request (confidential)",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "prayer_contact",
+          "label": "Allow the prayer team to contact me about this request",
+          "type": "checkbox",
+          "required": false
         }
       ],
       "active": true,
-      "version": 1
+      "version": 2
     },
     {
       "slug": "youth-update",
@@ -2500,6 +2736,42 @@
       "category": "membership",
       "fields": [
         {
+          "key": "preferred_title",
+          "label": "How should we address you?",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Mr.",
+            "Miss",
+            "Mrs.",
+            "Ms.",
+            "Master",
+            "Chief",
+            "Dr.",
+            "Prof.",
+            "Hon. (Honourable)",
+            "Rev.",
+            "Rev. Dr.",
+            "Pastor",
+            "Deacon",
+            "Deaconess",
+            "Elder",
+            "Evangelist",
+            "Bishop",
+            "Apostle",
+            "Engr.",
+            "Barr.",
+            "Other",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "key": "other_title",
+          "label": "Other title (if selected)",
+          "type": "text",
+          "required": false
+        },
+        {
           "key": "full_name",
           "label": "Full name",
           "type": "text",
@@ -2507,9 +2779,15 @@
         },
         {
           "key": "phone",
-          "label": "Phone number",
+          "label": "Call number",
           "type": "tel",
           "required": true
+        },
+        {
+          "key": "whatsapp_phone",
+          "label": "WhatsApp number (if applicable)",
+          "type": "tel",
+          "required": false
         },
         {
           "key": "email",
@@ -2524,16 +2802,37 @@
           "required": true,
           "options": [
             "Choir",
-            "Praying Mothers",
-            "Youth Fellowship",
-            "Media & Technical Unit",
             "Drama",
-            "Ushering",
-            "Teenagers",
-            "Prudent Spinsters",
-            "Mighty Men of David",
+            "Media & Technical Unit",
             "Men Fellowship",
+            "Mighty Men of David",
+            "Praying Mothers",
+            "Prudent Spinsters",
+            "Teenagers",
+            "Ushering",
+            "Youth Fellowship",
             "Not yet joined",
+            "Other"
+          ]
+        },
+        {
+          "key": "interested_unit",
+          "label": "Department / unit you would like to serve in",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Choir",
+            "Drama",
+            "Media & Technical Unit",
+            "Men Fellowship",
+            "Mighty Men of David",
+            "Praying Mothers",
+            "Prudent Spinsters",
+            "Teenagers",
+            "Ushering",
+            "Youth Fellowship",
+            "Not sure yet",
+            "Not at this time",
             "Other"
           ]
         },
@@ -2554,6 +2853,43 @@
             "Relocated",
             "New member",
             "Other"
+          ]
+        },
+        {
+          "key": "gender",
+          "label": "Gender",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Male",
+            "Female",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "key": "marital_status",
+          "label": "Marital status",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Single",
+            "Married",
+            "Widowed",
+            "Divorced / separated",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "key": "work_study_status",
+          "label": "Study / work status",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Student",
+            "Working class",
+            "Both (studying and working)",
+            "Neither / other",
+            "Prefer not to say"
           ]
         },
         {
@@ -2628,10 +2964,22 @@
           "label": "Anything else we should know?",
           "type": "textarea",
           "required": false
+        },
+        {
+          "key": "prayer_request",
+          "label": "Prayer request (confidential)",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "prayer_contact",
+          "label": "Allow the prayer team to contact me about this request",
+          "type": "checkbox",
+          "required": false
         }
       ],
       "active": true,
-      "version": 1
+      "version": 2
     },
     {
       "slug": "prayer-request",
@@ -2647,7 +2995,13 @@
         },
         {
           "key": "phone",
-          "label": "Phone (optional)",
+          "label": "Call number (optional)",
+          "type": "tel",
+          "required": false
+        },
+        {
+          "key": "whatsapp_phone",
+          "label": "WhatsApp number (if applicable)",
           "type": "tel",
           "required": false
         },
@@ -2665,7 +3019,7 @@
         }
       ],
       "active": true,
-      "version": 1
+      "version": 2
     },
     {
       "slug": "testimony",
@@ -2741,9 +3095,15 @@
         },
         {
           "key": "phone",
-          "label": "Phone number",
+          "label": "Call number",
           "type": "tel",
           "required": true
+        },
+        {
+          "key": "whatsapp_phone",
+          "label": "WhatsApp number (if applicable)",
+          "type": "tel",
+          "required": false
         },
         {
           "key": "email",
@@ -2758,15 +3118,15 @@
           "required": true,
           "options": [
             "Choir",
-            "Praying Mothers",
-            "Youth Fellowship",
-            "Media & Technical Unit",
             "Drama",
-            "Ushering",
-            "Teenagers",
-            "Prudent Spinsters",
-            "Mighty Men of David",
+            "Media & Technical Unit",
             "Men Fellowship",
+            "Mighty Men of David",
+            "Praying Mothers",
+            "Prudent Spinsters",
+            "Teenagers",
+            "Ushering",
+            "Youth Fellowship",
             "Not yet joined",
             "Other"
           ]
@@ -2779,7 +3139,7 @@
         }
       ],
       "active": true,
-      "version": 1
+      "version": 2
     },
     {
       "slug": "event-registration",
@@ -2869,9 +3229,15 @@
         },
         {
           "key": "phone",
-          "label": "Phone number",
+          "label": "Call number",
           "type": "tel",
           "required": true
+        },
+        {
+          "key": "whatsapp_phone",
+          "label": "WhatsApp number (if applicable)",
+          "type": "tel",
+          "required": false
         },
         {
           "key": "email",
@@ -2892,7 +3258,7 @@
         }
       ],
       "active": true,
-      "version": 1
+      "version": 2
     },
     {
       "slug": "bbc-registration",
