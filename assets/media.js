@@ -34,7 +34,7 @@ function normalizeVideo(arr){return (Array.isArray(arr)?arr:[]).filter(x=>x&&x.s
 function combine(podcast,video,manual=[]){
  const rows=[],match=new Map();
  for(const a of normalizePodcast(podcast)){const k=normal(a.title);const r={...a,key:'a:'+a.id};rows.push(r);if(!match.has(k))match.set(k,r)}
- for(const v of normalizeVideo(video)){const k=normal(v.audioTitle||v.title);let r=match.get(k);if(r&&!r.videoId){Object.assign(r,{videoId:v.videoId,thumbnail:v.thumbnail,streamOrder:v.streamOrder,videoTitle:v.title})}else if(!r||r.videoId!==v.videoId){r={...v,key:'v:'+v.videoId};rows.push(r)}}
+ for(const v of normalizeVideo(video)){const k=normal(v.audioTitle||v.title);let r=match.get(k);if(r&&!r.videoId){Object.assign(r,{videoId:v.videoId,thumbnail:v.thumbnail,thumbSheet:v.thumbSheet,thumbCol:v.thumbCol,thumbRow:v.thumbRow,streamOrder:v.streamOrder,videoTitle:v.title})}else if(!r||r.videoId!==v.videoId){r={...v,key:'v:'+v.videoId};rows.push(r)}}
  for(const m of manual||[]){const k=normal(m.title),r=match.get(k);if(r)continue;let u=https(m.url);if(!u)continue;let id='';try{const parsed=new URL(u);if(['youtube.com','www.youtube.com','m.youtube.com'].includes(parsed.hostname))id=parsed.searchParams.get('v')||'';else if(parsed.hostname==='youtu.be')id=parsed.pathname.slice(1)}catch{}
   if(id&&!/^[A-Za-z0-9_-]{11}$/.test(id))id='';
   const existing=rows.find(x=>id&&x.videoId===id);if(existing)continue;
@@ -61,15 +61,25 @@ function createRadio(el,root){
 function openVideo(row,radio){if(!row.videoId)return;radio?.pause();let old=document.getElementById('sermon-video-dialog');old?.remove();
  let d=document.createElement('dialog');d.className='modal video-modal';d.id='sermon-video-dialog';d.innerHTML='<div class="lightbox-bar"><strong>'+esc(row.title)+'</strong><button type="button" class="iconbutton" aria-label="Close video">×</button></div><div class="video-frame"><iframe title="'+esc(row.title)+'" src="https://www.youtube-nocookie.com/embed/'+esc(row.videoId)+'?autoplay=1" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share; autoplay" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="linktext" href="https://www.youtube.com/watch?v='+esc(row.videoId)+'" target="_blank" rel="noopener">Open on YouTube</a>';document.body.append(d);d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());d.showModal();
 }
-function createLibrary(radio,manual){
+function videoThumbnail(row,root=''){
+ if(!row.videoId)return '';
+ const remote=https(row.thumbnail)||'https://i.ytimg.com/vi/'+row.videoId+'/mqdefault.jpg';
+ // Fixed 5x3 contact sheets contain the actual YouTube thumbnails at their native 16:9 aspect.
+ if(/^sheet-\d{2}\.webp$/.test(row.thumbSheet||'')&&Number.isInteger(row.thumbCol)&&row.thumbCol>=0&&row.thumbCol<5&&Number.isInteger(row.thumbRow)&&row.thumbRow>=0&&row.thumbRow<3){
+  return '<img class="sermon-video-sprite" loading="lazy" decoding="async" alt="" src="'+esc(root+'assets/sermon-thumbs/'+row.thumbSheet)+'" data-thumb-fallback="'+esc(remote)+'" style="--thumb-x:'+(-row.thumbCol*100)+'%;--thumb-y:'+(-row.thumbRow*100)+'%">';
+ }
+ return '<img class="sermon-video-image" loading="lazy" decoding="async" alt="" src="'+esc(remote)+'">';
+}
+function createLibrary(radio,manual,root=''){
  const grid=$('#sermon-list'),search=$('#sermon-search'),filters=$('#sermon-filters'),count=$('#sermon-count'),more=$('#sermon-more'),status=$('#catalog-status');if(!grid||!search||!filters||!count||!more)return null;
  let rows=[],shown=12,type='all',art='';
  const matches=r=>type==='all'||type==='both'&&r.audio&&r.videoId||type==='audio'&&r.audio||type==='video'&&r.videoId;
  function paint(){let q=normal(search.value),list=rows.filter(r=>matches(r)&&(!q||normal([r.title,r.preacher,r.description,r.date].join(' ')).includes(q)));if(type==='video'||type==='both')list.sort((a,b)=>(a.streamOrder??Infinity)-(b.streamOrder??Infinity));count.textContent=list.length+' '+(list.length===1?'message':'messages');more.hidden=list.length<=shown;
  grid.innerHTML=list.length?list.slice(0,shown).map(r=>{
-  const p=titleParts(r.title),thumb=r.videoId?https(r.thumbnail):'';const category=r.audio&&r.videoId?'Video & audio':r.videoId?'Service video':'Audio';return '<article class="sermon-card"><div class="sermon-thumb '+(r.videoId?'is-video':'')+'">'+(thumb?'<img loading="lazy" alt="" src="'+esc(thumb)+'">':'<div class="audio-emblem" aria-hidden="true">♫</div><div class="audio-emblem-label">Sermon audio</div>')+'<span>'+esc(category)+'</span></div><div class="sermon-info"><h3>'+esc(p.name===p.name.toUpperCase()?p.name.toLowerCase().replace(/(^|[\s(:])([a-z])/g,(_,prefix,letter)=>prefix+letter.toUpperCase()):p.name)+'</h3><p class="sermon-meta">'+esc([p.speaker||r.preacher,dateLabel(r.date),durationLabel(r.duration)].filter(Boolean).join(' · '))+'</p><div class="sermon-buttons">'+(r.videoId?'<button class="btn small" data-watch="'+esc(r.key)+'">▶ Watch</button>':'')+(r.audio?'<button class="btn outline small" data-listen="'+esc(r.key)+'">♫ Listen</button>':'')+(!r.audio&&!r.videoId&&r.external?'<a class="btn outline small" href="'+esc(r.external)+'" target="_blank" rel="noopener">Open sermon</a>':'')+'</div></div></article>';
+  const p=titleParts(r.title),thumb=videoThumbnail(r,root);const category=r.audio&&r.videoId?'Video & audio':r.videoId?'Service video':'Audio';return '<article class="sermon-card"><div class="sermon-thumb '+(r.videoId?'is-video':'')+'">'+(thumb?thumb:'<div class="audio-emblem" aria-hidden="true">♫</div><div class="audio-emblem-label">Sermon audio</div>')+'<span>'+esc(category)+'</span></div><div class="sermon-info"><h3>'+esc(p.name===p.name.toUpperCase()?p.name.toLowerCase().replace(/(^|[\s(:])([a-z])/g,(_,prefix,letter)=>prefix+letter.toUpperCase()):p.name)+'</h3><p class="sermon-meta">'+esc([p.speaker||r.preacher,dateLabel(r.date),durationLabel(r.duration)].filter(Boolean).join(' · '))+'</p><div class="sermon-buttons">'+(r.videoId?'<button class="btn small" data-watch="'+esc(r.key)+'">▶ Watch</button>':'')+(r.audio?'<button class="btn outline small" data-listen="'+esc(r.key)+'">♫ Listen</button>':'')+(!r.audio&&!r.videoId&&r.external?'<a class="btn outline small" href="'+esc(r.external)+'" target="_blank" rel="noopener">Open sermon</a>':'')+'</div></div></article>';
  }).join(''):'<div class="empty">No messages match your search. Try another title or filter.</div>';
  }
+ grid.addEventListener('error',e=>{const img=e.target;if(img?.dataset?.thumbFallback){const fallback=img.dataset.thumbFallback;delete img.dataset.thumbFallback;img.className='sermon-video-image';img.removeAttribute('style');img.src=fallback}},true);
  search.addEventListener('input',()=>{shown=12;paint()});filters.addEventListener('click',e=>{const b=e.target.closest('[data-sermon-filter]');if(!b)return;type=b.dataset.sermonFilter;shown=12;filters.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));paint()});more.onclick=()=>{shown+=12;paint()};
  grid.addEventListener('click',e=>{const b=e.target.closest('[data-watch],[data-listen]');if(!b)return;const r=rows.find(x=>x.key===(b.dataset.watch||b.dataset.listen));if(!r)return;if(b.dataset.watch)openVideo(r,radio);else{radio?.play(r);document.getElementById('radio')?.scrollIntoView({behavior:'smooth',block:'nearest'})}});
  return {set(podcast,video,artwork,updated){rows=combine(podcast,video,manual);art=artwork;paint();if(status)status.textContent=updated?'Podcast feed refreshed':'Saved message catalogue'},status(message){if(status)status.textContent=message}};
@@ -85,7 +95,7 @@ function setRecentStream(video){
 }
 async function mount(settings={},opts={}){
  const root=opts.root||'',el=document.getElementById('radio-player-host');if(!el)return;
- const radio=createRadio(el,root),library=createLibrary(radio,opts.manual||[]),refreshButton=document.getElementById('refresh-episodes');
+ const radio=createRadio(el,root),library=createLibrary(radio,opts.manual||[],root),refreshButton=document.getElementById('refresh-episodes');
  let data={podcast:[],video:[],artwork:''},cache=getCache(),lastAttempt=cache?.saved||0,inFlight=false;
  try{data=await snapshot(root)}catch{}
  setRecentStream(data.video);
@@ -107,5 +117,5 @@ async function mount(settings={},opts={}){
  global.addEventListener('pageshow',event=>{if(event.persisted)refresh(true)});
  await refresh();
 }
-global.OasisMedia={mount,combine,parseRSS,normal,durationLabel,radioMarkup,applyPlaybackRate,setRecentStream};
+global.OasisMedia={mount,combine,parseRSS,normal,durationLabel,radioMarkup,applyPlaybackRate,setRecentStream,videoThumbnail};
 })(window);

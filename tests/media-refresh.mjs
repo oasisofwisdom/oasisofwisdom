@@ -59,3 +59,14 @@ assert.equal(player.combine(catalogue.podcast,[{videoId:'tIYzWIS-dP0',title:caro
 assert(site.includes('id="recent-stream-player"')&&site.includes("const streamArchive=channel+'/streams'"));
 assert(!site.includes('playlistSource'));
 console.log('Verified Live archive IDs, correct audio/video pairings, and removal of podcast video duplicates.');
+for(const v of catalogue.video){
+ assert(/^sheet-\d{2}\.webp$/.test(v.thumbSheet));
+ assert(fs.statSync(new URL('../assets/sermon-thumbs/'+v.thumbSheet,import.meta.url)).size>10000);
+ assert(v.thumbCol>=0&&v.thumbCol<5&&v.thumbRow>=0&&v.thumbRow<3);
+ const thumbnail=player.videoThumbnail(v);
+ assert(thumbnail.includes('sermon-video-sprite')&&thumbnail.includes('assets/sermon-thumbs/'+v.thumbSheet));
+ assert(thumbnail.includes('--thumb-x:'+(-v.thumbCol*100)+'%')&&thumbnail.includes('--thumb-y:'+(-v.thumbRow*100)+'%'));
+}
+assert(player.videoThumbnail(carol).includes('assets/sermon-thumbs/sheet-01.webp'));
+assert(css.includes('width:500%;height:300%;left:var(--thumb-x,0%);top:var(--thumb-y,0%)'));
+console.log('All 90 original video thumbnail locations, local sheets, combined audio/video cards and sprite positions verified.');

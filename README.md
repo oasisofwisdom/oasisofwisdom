@@ -143,3 +143,6 @@ YouTube's permanent channel-live embed is not a reliable supported integration. 
 
 ### Video archive (YouTube Live tab)
 The video portion of the sermon catalogue uses verified recordings listed in the church's YouTube Live tab, not its podcast playlist. The December 23, 2026 snapshot includes 90 broadcasts. The Recent messages card plays the first (latest) verified broadcast, with a link to the entire current Live archive. The podcast RSS still refreshes automatically; the saved video catalogue requires an update for newly streamed recordings (the Live tab link always shows the channel's current archive). Update the video array with verified video IDs, titles, `source: "youtube-live"` and chronological `streamOrder`. Titles matching the podcast feed share Watch and Listen controls.
+
+### Original YouTube video thumbnails
+Video cards display the actual 320×180 YouTube broadcast thumbnails, cached as six optimized local WebP contact sheets. The catalogue records each thumbnail's sheet and zero-based column/row (5 columns × 3 rows). Media cards use 16:9 thumbnails on both desktop and mobile, and use the original YouTube thumbnail URL as a fallback if a local sheet fails. Newly added recordings without sheet coordinates use their original YouTube thumbnail directly.
