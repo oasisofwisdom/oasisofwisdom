@@ -11,7 +11,7 @@ const home={profile:{full_name:m.full_name,birthday_month_day:'01-02'},changes:[
 const outputs={staff_home:sample,members_brief:[{id:mid,full_name:m.full_name}],participants:[],followups:[],care_list:[],prayer_tracker:[],unit_roster:[],account:{account,email:account.email},portal_home:home,portal_programmes:[p],audit:[],recovery:[]};
 const api={rpc:async(_,args)=>outputs[args.action]??{ok:true},loadContent:async()=>({items:seed.content}),configured:true,hasSession:()=>true,needsMfa:async()=>false};
 const c=vm.createContext({document:doc,location:{origin:'https://www.oowbc.com.ng',hash:'',pathname:'/member/',search:''},history:{replaceState(){}},URL,URLSearchParams,Date,Intl,console,JSON,Math,OasisAPI:api,OASIS_CONFIG:{siteUrl:'https://www.oowbc.com.ng'},OASIS_SEED:seed.content,localStorage:{getItem(){return null},setItem(){}},setTimeout(){},navigator:{}});
-c.window=c;for(const s of ['birthday','bible-data','bible','operations-ui','operations-admin','member-portal'])vm.runInContext(load(s),c,{filename:s+'.js'});
+c.window=c;for(const s of ['birthday','bible-data','bible','operations-ui','member-picker','operations-admin','member-portal'])vm.runInContext(load(s),c,{filename:s+'.js'});
 const tick=()=>new Promise(r=>setImmediate(r));await tick();await tick();
 const root=doc.querySelector('#portal'),portalPane=root.querySelector('#portal-pane'),staffEl=make(),staffArea=staffEl.querySelector('[data-ops-area]');
 const press=(el,dataset)=>el.onclick({target:{closest(){return {dataset,disabled:false}}}});

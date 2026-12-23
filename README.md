@@ -170,9 +170,9 @@ The on-site Bible reader and reading plan offer three complete public-domain tra
 - Every visitor or membership submission is compared privately with the register immediately. Existing visitor responses were backfilled without altering their content or review status. A strong match shows additions and changes in the response list and appears in Duplicate Submissions. A visitor can be linked to an existing profile by an administrator, but cannot create a new member automatically. Visit date, referral, follow-up permission and born-again status stay on the original visitor card. Prayer content continues to route to the confidential prayer inbox.
 
 
-## Church Operations & My Oasis (release r18)
+## Church Operations & My Oasis (release r19)
 
-The public website remains on GitHub Pages; member and admin personal data remain in Supabase. Apply `db/operations.sql` then `db/operations-hardening.sql` after the previous membership review migrations on a fresh project. These migrations are already applied to the live church database. New private tables have RLS and deny direct client access: the authenticated invoker RPC validates account ownership, staff role, unit assignment and enrolled authenticator assurance. Never upload exported member or operational records to this repository.
+The public website remains on GitHub Pages; member and admin personal data remain in Supabase. Apply `db/operations.sql` then `db/operations-hardening.sql` and `db/operations-notifications.sql` after the previous membership review migrations on a fresh project. These migrations are already applied to the live church database. New private tables have RLS and deny direct client access: the authenticated invoker RPC validates account ownership, staff role, unit assignment and enrolled authenticator assurance. Never upload exported member or operational records to this repository.
 
 ### Staff workflow
 - Admin → Church Operations: create a service/programme/class (or select a diary event and confirm time), publish it, open registration or check-in, share its QR, verify individual passes or manually check in a registered member or walk-in guest. Self QR entries are self-reported and visibly different from staff-verified entries. Close the session and mark attendance complete only after usher reconciliation. The recent-attendance report uses the last three completed service sessions and makes no claim that unrecorded members were actually absent.
@@ -188,3 +188,7 @@ Visit `/member/`. Email confirmation is required. Public sign-up uses Supabase's
 
 ### Verification
 `node tests/operations-render.mjs` exercises staff and member screen rendering and role/caching structure. Existing Node test suites remain in `tests/`. `node tests/operations-browser.mjs` is an optional real-browser test using only synthetic API fixtures; install a working Chromium/Playwright environment or set CHROMIUM_PATH. Database checks use synthetic transactions rolled back after testing, never real congregation entries.
+
+### My Oasis review inbox (r19)
+
+Owner and membership staff see account and profile-update counts on the admin home and header. Counts refresh every 30 seconds while the dashboard is visible, on return to the tab and after reviews; this is an in-dashboard notice, not an SMS, email or push service. The inbox opens directly to My Oasis accounts and profile changes. Member selectors search the authorised register by name, call number, WhatsApp or email; event-only staff may search names from their restricted directory. Staff still independently confirm identity before linking. Install `db/operations-notifications.sql` on a new backend after operations hardening.

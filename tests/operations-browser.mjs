@@ -27,6 +27,7 @@ await ctx.route('**/*',async route=>{const req=route.request(),url=new URL(req.u
  else if(sub==='user')out={id:account.user_id,email:account.email,factors:[]};
  else if(sub==='my_role')out='owner';else if(sub==='content')out=rows;else if(sub==='forms')out=seed.forms;
  else if(sub==='members')out=[member];else if(sub==='submissions'||sub==='exams')out=[];
+ else if(sub==='oasis_pending_reviews')out={accounts:1,profile_changes:1};
  else if(sub==='oasis_operations'){
   const a=payload.action,p=payload.payload||{};actions.push(a);
   switch(a){
