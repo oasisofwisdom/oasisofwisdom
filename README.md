@@ -1,0 +1,128 @@
+# Oasis Digital — 2027 website and admin portal
+
+A standalone, mobile-first rebuild of Oasis of Wisdom Bible Church's existing website. It is designed for free static hosting (GitHub Pages) and a separately managed Supabase backend. No framework installation is required to preview the public website.
+
+## Important status
+
+- This is a **deployment package**, not a change to the existing live website. The supplied original code is untouched.
+- The public website uses bundled fallback content or the configured Oasis Digital database. The free Supabase project is now connected, with the schema and 231 public content items plus 13 form templates installed. The existing youth register has been imported privately in Supabase; no member records are stored in this public repository. Do not collect new real personal information until launch approval and acceptance tests.
+- Initial SQL-level checks passed for anonymous access restrictions, required consent, a synthetic first-timer submission, and server-side exam scoring with no answer key returned. Tests were rolled back. The designated owner account is assigned. Real browser sign-in and end-to-end tests still need completion before launch.
+- The first BBC weekend is **Friday April 30 to Sunday May 2, 2027**, as confirmed by the church.
+- The 2027 prophetic content is included as preparation for the new year; the church should choose when to publish it publicly.
+- 53 approved photos from the supplied Google Drive collection are optimised as local WebP assets, including the General Overseer and the two Senior Pastors. The gallery also preserves existing external photo links from the June 2025 Mighty Men article; replace or extend with approved optimised photos. The historic article remains available.
+- Official contact and giving details were provided by the church representative for the staging website. General giving and welfare accounts have separate labels. Visitors must confirm beneficiary name in their banking app. Approved phone and bank details are stored only in the live Supabase settings; the bundled seed and static fallback intentionally omit them. If the backend is unavailable, the giving page prompts visitors to contact the church instead of displaying account numbers.
+- The specified church contact address, two phone numbers, social profiles, podcast RSS, existing podcast platform links and service hours are included. The exact church map pin, official WhatsApp contact and external media availability still need confirmation.
+
+## Preview before deploying
+
+Extract this ZIP to a folder. Double-click `index.html` (public content is bundled), or preferably serve the folder locally:
+
+```
+python -m http.server 8000
+```
+
+Open http://localhost:8000 in Chrome or Edge. Visit `/admin/`. Once an authorised owner has a Supabase authentication account and assigned role, sign in to the connected admin dashboard. Use fictional test data only until launch approval. If configuration is removed for an offline demo, the dashboard offers a preview. To see the printable registration posters, open `qr-cards.html`.
+
+The site is a set of static HTML files, CSS and vanilla JavaScript. There is no build step and no paid framework. Important public content is bundled as a fallback and prerendered on key pages; the client then loads current published content from Supabase when connected.
+
+## Supabase setup (already installed for Oasis Digital)
+
+The existing project is configured. Steps 1–2 and 5 are completed; do not rerun them on the production database. Complete step 3–4 and launch acceptance tests.
+
+1. Create a **Free** Supabase project under an account owned by the church. Do not share the account password or service-role/secret key.
+2. In SQL Editor, open and run `db/schema.sql` once in a new project. Then run `db/policy-refinement.sql` and `db/seed.sql` to install the refined access policies and populate public content and 13 form definitions.
+3. Disable public authentication sign-ups in the project's authentication settings; staff accounts should be created by the church owner. Create an administrator user with a strong password and verified email in Authentication > Users.
+4. Copy that user's ID from the Supabase Authentication dashboard. Assign the owner role in SQL Editor:
+   ```sql
+   insert into public.admin_roles (user_id, role)
+   values ('REPLACE-WITH-OWNER-USER-UUID', 'owner');
+   ```
+   Repeat for each authorised staff member using role `editor`, `membership`, `prayer`, `events` or `bbc`; each has one role. Owner is the only role authorised to modify official bank/contact settings or delete member records. Do not give every staff member owner access.
+5. Copy the project HTTPS URL and **publishable/anon** key; they are intended for browser use. **Never copy a service-role key, database password, JWT signing secret, or any credential giving elevated access.** In `assets/config.js` replace the two empty strings:
+   ```js
+   supabaseUrl: "https://YOUR-PROJECT-REF.supabase.co",
+   supabaseAnonKey: "YOUR-PUBLIC-PUBLISHABLE-OR-LEGACY-ANON-KEY",
+   ```
+   Set `siteUrl` to the canonical production website URL, and ensure analytics and channel details are correct.
+6. Run the launch tests below using test-only data. Do not turn on public access to membership tables, submissions, exam questions, or exam attempts. Row-level security is intentional.
+7. Before collecting real data, approve a church privacy/retention policy and staff-access procedures. The privacy page is a starting draft, not a legal compliance certification. Decide consent rules for children and sensitive pastoral data, secure backups and data deletion requests. Set a sustainable process for spam review. Public submission currently uses server-side field validation, honeypot, size bounds and duplicate throttling; this is **not** a full CAPTCHA/rate-limiting service. If needed, add a server-verified CAPTCHA or edge protection before opening forms widely. Never place real confidential data into GitHub.
+
+The Supabase free tier can pause inactive projects and has usage/storage limits; review current plan limits from the provider dashboard. Static public pages remain available if the database is unavailable. Live submissions, live edits and exam grading require database availability. Deleting a public entry in the database does not erase its original bundled fallback; refresh the static seed assets before changing critical cached information.
+
+## Owner and permissions
+
+| Role | Permissions |
+|---|---|
+| owner | All management tools and assigning roles through the Supabase dashboard/SQL |
+| editor | Church content, events, ministries, news, media, gallery and public resources (not official account/contact settings) |
+| membership | Visitor, membership and feedback forms and responses, roster import/update/export |
+| prayer | Confidential prayer/counselling and testimony forms/responses |
+| events | Event forms, private event registrations and check-ins |
+| bbc | Examination schedules/questions/candidate codes/results |
+
+Public visitors never read private records, access codes or answer keys. The public file storage buckets are ONLY for photographs and PDFs explicitly approved for publication.
+
+## Admin workflow
+
+After setup visit **/admin/**. Sign in, then:
+
+- **Website Content:** select a category, search, edit, draft or publish. Content entries cover calendar, services, annual prophecy, monthly declarations, events, ministries, announcements, news, sermons, galleries, devotions, prayer and resources. Upload public JPG/PNG/WebP/GIF photos (3 MB limit) or approved PDFs (6 MB limit) for resources, notes and bulletins.
+- **Form Builder:** create a new form or edit an existing one. Add, remove, reorder and rename questions, choose answer type, add select options separated with `|`, set required fields and open/close forms. A QR code and fixed sharing URL are provided for each form. The server increments form version and stores a copy of the questions with each submission.
+- **Form Responses:** select a specific form, filter and export CSV. Review and archive responses. Testimonies are never automatically published: obtain explicit permission and redact private details before creating a public testimony entry.
+- **Member Register:** import the existing Excel sheet as UTF-8 CSV; map full name, phone and email. Other columns are retained as profile fields. Export filtered lists, add/edit a person, search by name or school, filter final-year/current students/graduates, forthcoming graduation, planned departure or relocated status. The roster and response client currently loads up to 1,000 rows per dataset; extend pagination if the church grows beyond that.
+- **BBC:** create exam as draft, add official questions with 2–6 options, designate correct answer, publish only after review, issue unique access codes privately to validated candidates, view server-graded attempts and download results/leaderboard CSV. A participation certificate can be previewed and printed by an authorised organiser after verification. Practice quiz is clearly unofficial and separate. The competition does not require camera or microphone permissions. For a high-stakes exam, conduct a full rehearsal including slow connections and a documented resit process; current timing uses a server deadline and one final submission, not background autosave.
+- **Settings & Backup:** download public content/definitions, or authorised private export to a secure encrypted location. Keep backups outside the public source repository.
+
+### Youth register example
+
+1. Export the church's existing youth Excel workbook to CSV. For best results name columns `full_name`, `phone`, `email`, `unit`, `school`, `course`, `level`, `student_status`, `expected_graduation`, `graduation_date`, `membership_status`, `area`, `relocation`, `relocation_date`.
+2. In Member Register -> Import CSV, choose the file and map name/phone/email. Review the number of duplicate or incomplete records skipped before confirming. Do not delete the original workbook.
+3. Use Form Builder -> Oasis Youth information update -> QR/link. Edit questions and keep stable identifiers (keys) such as `student_status`. Copy the link or download the QR code; share to the youth group.
+4. Responses appear in Form Responses. Choose the youth form; click **Review**. A matching phone/email suggests an existing record. Verify the individual (shared numbers and changed contacts may need manual matching). Compare submitted values against the record, then select and confirm a merge. Blank answers do not erase existing fields.
+5. Export filtered CSV or use the member register's dashboard. A final-year student can later update to Graduated; a relocating youth can give the expected departure date. Submitted updates preserve a source response and do not silently overwrite the register.
+6. A completely new set of questions can be created for a new data collection campaign with its own QR link, while preserving the existing register. Keep `full_name`, `phone` and/or `email` for safe identity review. Membership-category forms permit merging; event/prayer/visitor forms intentionally do not merge into membership by default.
+
+### Visitor and QR system
+
+- `first-timer.html`: first-time visitor card; requires name, phone, date, follow-up choice and form consent.
+- `member-update.html`: general membership update.
+- `form.html?f=youth-update`: youth information update.
+- `qr-cards.html`: print-ready first-timer, membership and youth posters.
+- `assets/qr-first-timer.png`, `assets/qr-member-update.png`, `assets/qr-youth-update.png`: individual codes for slides and signage.
+
+These codes intentionally point to the existing official domain. They should only be displayed after the corresponding new live pages and backend have passed the launch tests. Each future form gets an individually generated QR code. For attendance, create a dedicated event-category form or share the check-in link on an event detail. Codes are not proof of physical presence; review attendance/registration as necessary.
+
+## GitHub Pages deployment
+
+1. Back up the existing repository and live ZIP. Do not overwrite the live site while testing.
+2. Extract the package and commit its contents at the repository root (the directory with index.html). Preserve the original `CNAME` and `.nojekyll`.
+3. Work on a staging branch or separate preview repository first. The public Git repository must NEVER contain private member exports, real submissions, administrator passwords, secret keys or confidential pastoral data. The bundled database SQL contains only public content, definitions and schema.
+4. Once approved, publish from the existing GitHub Pages source branch/root and keep the existing custom domain. Verify HTTPS and DNS as required by GitHub Pages. The previous site's common URLs (programs.html, prayer.html, updates.html, bbc-quiz.html, watch-live.html, news.html) remain available.
+5. Test the domain and old URL routes. Submit the valid sitemap in Search Console if the church controls it. The old Analytics ID is included; optional analytics is not loaded on sensitive form/exam pages and only starts following a visitor's opt-in using the footer control.
+6. Store the project URL and browser key in the public configuration only, and review quotas. Never publish private exports.
+7. After go-live, scan QR posters from a different phone, test submission end to end and verify that only approved roles can see the responses.
+
+## Launch acceptance tests (do before using real data)
+
+- Desktop/tablet/mobile: navigation, links, readable layouts, keyboard navigation, search, event filtering/calendar download and dark mode.
+- Media: verify YouTube livestream and playlist, ZenoFM stream, Spotify and Apple links. LIVE status is administrator-managed; avoid overstating automatic live detection. Radio can be opened in a separate listening window to continue while navigating.
+- Check proxy/image/file links and church map pin. Verify actual offering details and consent policy.
+- Public browser without admin session: published content is readable; no access to `members`, `submissions`, unpublished entries, `admin_roles`, `exam_questions`, `exam_codes`, `exam_attempts`. Test direct REST requests using only the public key and confirm access denied/empty results. Verify roles cannot cross categories or edit owner-only settings.
+- Visitor form: check required consent, submit a fictional test visitor, confirm admin can review, then remove the test record. Try closing form; check old and stale form versions cannot submit.
+- Membership: import dummy CSV, open youth form, submit fictional updates, compare and merge, check matching and the old schema snapshot. Verify blank replies do not clear existing info. Remove fake records.
+- BBC: create a test exam with sample questions; check that no correct answers appear in browser responses and no camera/mic is requested. Verify deadline and unique access codes, scoring and result CSV. Ensure code reuse only resumes an unsubmitted, unexpired attempt. Review the integrity model and authorise certificates only after validation.
+- Verify backup and restoration procedure; do not publish exports. Check optional analytics, offline public pages, install prompt and calendar imports.
+- PWA is designed to cache selected public informational pages only, not administrative content, private forms or examination traffic. Calendar .ics files include reminders where supported by the visitor's calendar app. Background push, automated email/SMS and WhatsApp bulk messages need additional provider setup. Keep those disabled until separately approved.
+
+## Remaining content and connections
+
+To complete the full digital ministry roll-out: supply approved church photo albums/flyers, an exact map location, verified contact/giving details, ministry details and leadership, church history, statement of faith, sermon catalogue, weekly devotionals and official BBC question bank. Send an existing youth/member Excel file when ready; never post that file in the public repository.
+
+## Files and tests
+
+- `index.html` and linked pages: public website; `admin/index.html`: staff dashboard.
+- `assets/config.js`: public-only connection settings. `assets/data.js`: bundled approved 2027 seed content and forms. `assets/api.js`: Supabase REST/Auth integration. `assets/site.js`: public interactions; `assets/admin.js`: administration.
+- `db/schema.sql`, `db/policy-refinement.sql`, `db/seed.sql`: backend setup scripts; `db/seed.json`: portable data.
+- `tests/check.mjs`: offline source-level render and data integrity smoke tests. Run `node tests/check.mjs`.
+- `assets/QR-LICENSE.txt`: MIT QR generator licence.
+- Browser and full Supabase end-to-end testing with authorised roles remain required, especially before accepting real personal data or running an official competition.
