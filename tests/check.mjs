@@ -4,13 +4,13 @@ import path from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const dir=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
-const scripts=['config','data','qr','api','site'];
+const scripts=['config','data','qr','api','bible-data','bible','site'];
 const es=new Map();
 function fake(selector){
  if(!es.has(selector))es.set(selector,{innerHTML:'',textContent:'',value:selector==='#evmonth'?'0':selector==='#evtype'?'annual':'',hidden:false,disabled:false,dataset:{},classList:{toggle:()=>false},addEventListener(){},setAttribute(){},append(){},replaceChildren(){},scrollIntoView(){},remove(){},querySelectorAll:()=>[],querySelector:()=>fake('nested'),showModal(){},close(){}});
  return es.get(selector);
 }
-const pages=['home','about','ministries','calendar','media','live','gallery','news','prophecy','resources','connect','visitor','member','form','giving','bbc','privacy','search','404','thanks'];
+const pages=['home','about','ministries','calendar','media','live','gallery','news','prophecy','resources','bible-plan','bible','connect','visitor','member','form','giving','bbc','privacy','search','404','thanks'];
 for(const page of pages){
  es.clear();
  const logs=[];
@@ -25,7 +25,7 @@ for(const page of pages){
  console.log('Rendered',page,html.length,'chars');
  // Flag for static prerender of public pages: use source HTML except private forms and admin.
  if(process.argv.includes('--prerender')&&!['visitor','member','form','bbc','404','thanks'].includes(page)){
-  const map={home:['index.html'],calendar:['calendar.html','programs.html'],prophecy:['prophecy.html','prayer.html'],news:['news.html','updates.html'],about:['about.html'],ministries:['ministries.html'],media:['media.html'],live:['watch-live.html'],gallery:['gallery.html'],resources:['resources.html'],connect:['connect.html'],giving:['giving.html'],privacy:['privacy.html'],search:['search.html']};
+  const map={home:['index.html'],calendar:['calendar.html','programs.html'],prophecy:['prophecy.html','prayer.html'],news:['news.html','updates.html'],about:['about.html'],ministries:['ministries.html'],media:['media.html'],live:['watch-live.html'],gallery:['gallery.html'],resources:['resources.html'],'bible-plan':['bible-plan.html'],bible:['bible.html'],connect:['connect.html'],giving:['giving.html'],privacy:['privacy.html'],search:['search.html']};
   for(const f of map[page]||[]){
    const fp=path.join(dir,f);let t=fs.readFileSync(fp,'utf8');t=t.replace(/<main id="main">[\s\S]*?<\/main>/,'<main id="main">'+html+'<noscript><p class="wrap notice">Enable JavaScript for interactive features, forms and live updates.</p></noscript></main>');t=t.replace(/<div id="site-header">[\s\S]*?<\/div>(?=<main id="main">)/,'<div id="site-header">'+fake('#site-header').innerHTML+'</div>');t=t.replace(/<div id="site-footer">[\s\S]*?<\/div>(?=<script src=)/,'<div id="site-footer">'+fake('#site-footer').innerHTML+'</div>');fs.writeFileSync(fp,t);
   }

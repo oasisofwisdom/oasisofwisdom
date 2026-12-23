@@ -146,3 +146,9 @@ The video portion of the sermon catalogue uses verified recordings listed in the
 
 ### Original YouTube video thumbnails
 Video cards display the actual 320×180 YouTube broadcast thumbnails, cached as six optimized local WebP contact sheets. The catalogue records each thumbnail's sheet and zero-based column/row (5 columns × 3 rows). Media cards use 16:9 thumbnails on both desktop and mobile, and use the original YouTube thumbnail URL as a fallback if a local sheet fails. Newly added recordings without sheet coordinates use their original YouTube thumbnail directly.
+
+### Bible in a year and KJV reader
+- `bible-plan.html` is a 365-day reading schedule: 929 Old Testament chapters and 260 New Testament chapters, in canonical order within each testament (Genesis–Malachi and Matthew–Revelation). The default is 1 January 2027 for the upcoming church year, or January 1 of the current year for later first-time visitors. Readers can set a personal start date. Progress, settings and completion marks live only in their browser's local storage, not the church database.
+- Each day's Read all passages control opens `bible.html?day=N` with its actual chapters. The standalone reader can select any book/chapter, change text size, and navigate forward/back. It supports downloading the complete schedule as CSV.
+- The KJV text is the standardized public-domain 1769 text courtesy of eBible.org and the CrossWire Bible Society, sourced from https://ebible.org/details.php?id=engkjv (https://ebible.org/Scriptures/eng-kjv2006_vpl.zip). All 66 books, 1,189 chapters and 31,102 verses are preserved in eleven compressed local datasets (`assets/bible/`, loaded as needed). For a browser that cannot decompress them, the reader has an online KJV API fallback. Previously fetched blocks can be served from the public site cache offline.
+- `node tests/bible-plan.mjs` validates the entire corpus, unique complete plan coverage, date handling, and actual local decompression.

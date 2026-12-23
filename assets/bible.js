@@ -1,0 +1,116 @@
+/* Oasis Bible in a Year — public-domain KJV, original 365-day schedule. */
+(function(global){
+'use strict';
+const books=global.OASIS_BIBLE_BOOKS||[],byCode=new Map(books.map(b=>[b.code,b]));
+const $=s=>document.querySelector(s),E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayMS=86400000,planKey='oasis-bible-plan-v1',fontKey='oasis-bible-font-v1';
+const flat=(a,b)=>books.slice(a,b).flatMap(book=>Array.from({length:book.chapters},(_,i)=>({book:book.code,chapter:i+1})));
+const old=flat(0,39),modern=flat(39,66),canon=[...old,...modern];
+function schedule(){
+ const days=Array.from({length:365},(_,i)=>({day:i+1,old:old.slice(Math.ceil(i*old.length/365),Math.ceil((i+1)*old.length/365)),next:[]}));
+ // Evenly distribute all 260 NT chapters, including the first and last days.
+ modern.forEach((chapter,i)=>days[Math.round(i*364/(modern.length-1))].next.push(chapter));
+ return days;
+}
+const plan=schedule();
+function isoToday(now=new Date()){
+ const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+ return ['year','month','day'].map(k=>p.find(x=>x.type===k).value).join('-');
+}
+function isDate(v){return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v}
+const addDays=(date,n)=>new Date(Date.parse(date+'T00:00:00Z')+n*dayMS).toISOString().slice(0,10);
+const defaultStart=now=>Math.max(2027,Number(now.slice(0,4)))+'-01-01';
+const clampDay=n=>Math.max(1,Math.min(365,Number.isFinite(Number(n))?Math.floor(Number(n)):1));
+const dayAt=(start,now=isoToday())=>clampDay(Math.floor((Date.parse(now+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/dayMS)+1);
+const dateLabel=(date,full=false)=>new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...(full?{weekday:'long'}:{}),day:'numeric',month:full?'long':'short',year:'numeric'}).format(new Date(date+'T00:00:00Z'));
+const monthLabel=date=>new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(date+'-01T00:00:00Z'));
+function readState(now=isoToday()){
+ let s={};try{s=JSON.parse(localStorage.getItem(planKey)||'{}')||{}}catch{}
+ return {start:isDate(s.start)?s.start:defaultStart(now),done:[...new Set((Array.isArray(s.done)?s.done:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=365))].sort((a,b)=>a-b)};
+}
+function saveState(s){try{localStorage.setItem(planKey,JSON.stringify(s));return true}catch{return false}}
+function setDone(s,n,done=!s.done.includes(n)){return {...s,done:done?[...new Set([...s.done,n])].sort((a,b)=>a-b):s.done.filter(i=>i!==n)}}
+function refs(chapters){
+ const groups=[];for(const c of chapters){const last=groups.at(-1);if(last&&last.book===c.book&&last.end+1===c.chapter)last.end=c.chapter;else groups.push({book:c.book,start:c.chapter,end:c.chapter})}
+ return groups.map(g=>({label:byCode.get(g.book).name+' '+g.start+(g.start!==g.end?'–'+g.end:''),anchor:g.book+'-'+g.start}));
+}
+const label=chapters=>refs(chapters).map(x=>x.label).join('; ');
+const chaptersFor=n=>[...plan[clampDay(n)-1].old,...plan[clampDay(n)-1].next];
+function readerURL(n,anchor=''){return 'bible.html?day='+clampDay(n)+(anchor?'#'+encodeURIComponent(anchor):'')}
+const dayLink=(n,anchor)=>readerURL(n,anchor);
+function monthGroups(start){const groups=new Map();for(let d=1;d<=365;d++){const date=addDays(start,d-1),k=date.slice(0,7);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(d)}return groups}
+function planMarkup(){return '<section class="bible-plan-hero"><div class="wrap bible-hero-layout"><div><p class="bible-eyebrow">OASIS BIBLE READING PLAN</p><h1>The Bible in a year.</h1><p>Journey through every book of the Bible in 365 days. Read the scheduled chapters in the King James Version, and build a daily habit of spending time in the Word.</p><a class="btn gold" href="#daily-plan">Start reading</a> <a class="btn light" href="bible.html">Open the Bible</a></div><div class="bible-hero-metrics"><div><strong>365</strong><span>Days</span></div><div><strong>66</strong><span>Books</span></div><div><strong>1,189</strong><span>Chapters</span></div></div></div></section><section class="section bible-plan-section" id="daily-plan"><div class="wrap" id="plan-body">'+planContent(readState(),dayAt(readState().start),null)+'</div></section>'}
+function planContent(s,n,selectedMonth){
+ const current=dayAt(s.start),day=plan[n-1],date=addDays(s.start,n-1),groups=monthGroups(s.start),month=groups.has(selectedMonth)?selectedMonth:date.slice(0,7),count=s.done.length,percent=Math.round(count*100/365),completed=s.done.includes(n),until=addDays(s.start,364);
+ let status=completed?'Completed':n===current&&isoToday()>=s.start&&isoToday()<=until?'Today':n===1&&isoToday()<s.start?'Starts '+dateLabel(s.start):'';
+ const passage=(title,arr)=>arr.length?'<div class="bible-passage"><div><small>'+title+'</small><strong>'+E(label(arr))+'</strong></div><a class="btn outline small" href="'+dayLink(n,refs(arr)[0].anchor)+'">Read ↗</a></div>':'<div class="bible-passage"><div><small>'+title+'</small><strong>Rest & reflect</strong></div></div>';
+ return '<div class="bible-plan-grid"><aside class="card bible-progress-card"><div class="bible-progress-top"><div><h2>Your progress</h2><p>Every day in the Word counts.</p></div><strong class="bible-progress-number">'+percent+'%</strong></div><progress class="bible-progress" value="'+count+'" max="365" aria-label="Bible reading progress"></progress><p><strong>'+count+' of 365 days</strong> completed</p><div class="bible-date-settings"><label for="plan-start">Start date</label><input id="plan-start" type="date" min="1900-01-01" max="9998-12-31" value="'+E(s.start)+'"><small>Finish: '+E(dateLabel(until))+'</small><button class="btn outline small" data-plan-action="start-today">Start from today</button></div><p class="bible-small">Progress is saved in this browser. You do not need an account.</p><p id="plan-save-status" class="bible-small" role="status"></p></aside><article class="card bible-daily-card"><div class="bible-day-header"><div><div class="eyebrow">DAY '+n+' / 365</div><h2>'+E(dateLabel(date,true))+'</h2></div>'+(status?'<span class="bible-day-status">'+E(status)+'</span>':'')+'</div>'+passage('Old Testament',day.old)+passage('New Testament',day.next)+'<div class="bible-day-actions"><a class="btn" href="'+readerURL(n)+'">Read all passages</a><button class="btn outline" data-plan-action="toggle">'+(completed?'Mark as unread':'Mark day complete')+'</button></div><div class="bible-day-nav"><button class="btn outline small" data-plan-action="prev" '+(n===1?'disabled':'')+'>← Previous</button><label class="bible-day-jump">Day <input id="plan-jump" type="number" min="1" max="365" value="'+n+'" aria-label="Go to day"></label><button class="btn outline small" data-plan-action="next" '+(n===365?'disabled':'')+'>Next →</button></div><div class="bible-plan-shortcuts"><button type="button" class="linktext" data-plan-action="today">Go to today</button><button type="button" class="linktext" data-plan-action="continue">Continue unread</button></div></article></div><div class="bible-schedule-head"><div><h2>Full reading schedule</h2><p>Choose a month, then select a day to read its passages.</p></div><div class="bible-schedule-controls"><label for="plan-month">Month</label><select id="plan-month">'+[...groups.keys()].map(k=>'<option value="'+k+'"'+(k===month?' selected':'')+'>'+E(monthLabel(k))+'</option>').join('')+'</select><button type="button" class="btn outline small" data-plan-action="csv">Download plan (CSV)</button></div></div><div class="bible-schedule-table" role="list">'+groups.get(month).map(i=>{const d=plan[i-1],done=s.done.includes(i);return '<div class="bible-schedule-row '+(i===n?'current':'')+'" role="listitem"><button class="bible-row-date" data-plan-day="'+i+'"'+(i===n?' aria-current="true"':'')+'><strong>'+E(dateLabel(addDays(s.start,i-1)).split(' ').slice(0,2).join(' '))+'</strong><small>Day '+i+'</small></button><div class="bible-row-passage"><strong>'+E(label(d.old))+'</strong>'+(d.next.length?'<span>'+E(label(d.next))+'</span>':'')+'</div><div class="bible-row-actions"><a href="'+readerURL(i)+'" class="btn outline small">Read</a><button class="bible-check '+(done?'done':'')+'" data-plan-check="'+i+'" aria-pressed="'+done+'" aria-label="'+(done?'Mark day '+i+' unread':'Mark day '+i+' complete')+'" title="'+(done?'Completed':'Mark complete')+'">'+(done?'✓':'○')+'</button></div></div>'}).join('')+'</div>';
+}
+function csvPlan(start){
+ const quote=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ return ['Day,Date,Old Testament,New Testament',...plan.map(d=>[d.day,addDays(start,d.day-1),quote(label(d.old)),quote(label(d.next))].join(','))].join('\r\n');
+}
+function bindPlan(){
+ const host=$('#plan-body');if(!host)return;let s=readState(),query=new URLSearchParams(location.search),n=query.has('day')?clampDay(query.get('day')):dayAt(s.start),month=null,persist=true;
+ const paint=()=>{host.innerHTML=planContent(s,n,month);if(!persist){const x=$('#plan-save-status');if(x)x.textContent='Your browser cannot save progress. Changes will only last until you leave this page.'}};
+ const selectDay=(d,scroll=false)=>{n=clampDay(d);month=null;paint();if(scroll)$('#daily-plan')?.scrollIntoView({behavior:'smooth',block:'start'})};
+ const save=()=>{persist=saveState(s);paint()};paint();
+ host.addEventListener('change',e=>{const t=e.target;if(t.id==='plan-start'&&isDate(t.value)){s={...s,start:t.value};n=dayAt(s.start);month=null;save()}else if(t.id==='plan-month'){month=t.value;paint()}else if(t.id==='plan-jump')selectDay(t.value)});
+ host.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.planDay){selectDay(b.dataset.planDay,true);return}
+  if(b.dataset.planCheck){s=setDone(s,Number(b.dataset.planCheck));save();return}
+  switch(b.dataset.planAction){
+   case 'prev': selectDay(n-1);break;case 'next':selectDay(n+1);break;case 'today':selectDay(dayAt(s.start));break;
+   case 'continue':selectDay(plan.find(d=>!s.done.includes(d.day))?.day||365);break;
+   case 'toggle':s=setDone(s,n);save();break;
+   case 'start-today':s={...s,start:isoToday()};n=1;month=null;save();break;
+   case 'csv':{const a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+csvPlan(s.start)],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='oasis-bible-reading-plan-'+s.start+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);break}
+  }
+ });
+}
+const chunks=new Map();
+async function loadChunk(file,root=''){
+ if(chunks.has(file))return chunks.get(file);
+ const pending=(async()=>{const response=await fetch(root+'assets/bible/'+file,{cache:'force-cache'});if(!response.ok)throw Error('Bible text unavailable');const buf=await response.arrayBuffer(),bytes=new Uint8Array(buf);let json;
+  if(bytes[0]===31&&bytes[1]===139){if(typeof DecompressionStream!=='function')throw Error('Compressed reader not supported');json=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+  else json=new TextDecoder().decode(buf);
+  return JSON.parse(json)})();
+ chunks.set(file,pending);pending.catch(()=>chunks.delete(file));return pending;
+}
+async function loadChapter(book,chapter,root=''){
+ const b=byCode.get(book);if(!b||!Number.isInteger(chapter)||chapter<1||chapter>b.chapters)throw Error('Invalid chapter');
+ try{const data=await loadChunk(b.file,root),verses=data[book]?.[chapter-1];if(!Array.isArray(verses)||!verses.length)throw Error('Chapter missing');return verses}
+ catch{ // Online fallback for browsers lacking gzip support or temporary local asset errors.
+  const r=await fetch('https://bible-api.com/'+encodeURIComponent(b.name+' '+chapter)+'?translation=kjv',{cache:'no-cache',credentials:'omit'});if(!r.ok)throw Error('Bible text could not load');
+  const json=await r.json();if(json.translation_id!=='kjv'||!Array.isArray(json.verses)||!json.verses.length)throw Error('Bible text unavailable');return json.verses.map(v=>String(v.text||'').trim());
+ }
+}
+function readQuery(search=''){
+ const params=new URLSearchParams(search);
+ if(params.has('day')){const day=clampDay(params.get('day')),list=chaptersFor(day);return {day,list,book:list[0].book,chapter:list[0].chapter}}
+ const book=byCode.has(params.get('book'))?params.get('book'):'GEN',b=byCode.get(book),raw=Number(params.get('chapter')||1),chapter=Math.max(1,Math.min(b.chapters,Number.isFinite(raw)?Math.floor(raw):1));return {day:null,list:[{book,chapter}],book,chapter};
+}
+const browseURL=(c)=>'bible.html?book='+encodeURIComponent(c.book)+'&chapter='+c.chapter;
+function readerMarkup(){
+ const q=readQuery(location.search),s=readState(),book=byCode.get(q.book),title=q.day?'Day '+q.day+' — Bible reading':book.name+' '+q.chapter;
+ const prev=q.day?(q.day>1?readerURL(q.day-1):''):(canon.findIndex(c=>c.book===q.book&&c.chapter===q.chapter)>0?browseURL(canon[canon.findIndex(c=>c.book===q.book&&c.chapter===q.chapter)-1]):'');
+ const index=canon.findIndex(c=>c.book===q.book&&c.chapter===q.chapter);
+ const next=q.day?(q.day<365?readerURL(q.day+1):''):(index<canon.length-1?browseURL(canon[index+1]):'');
+ return '<section class="bible-reader-hero"><div class="wrap"><div class="bible-reader-top"><div><p class="bible-eyebrow">KING JAMES VERSION</p><h1>'+E(title)+'</h1><p>'+E(q.day?dateLabel(addDays(s.start,q.day-1),true)+' · '+label(q.list):'Read the Holy Bible, chapter by chapter.')+'</p></div><a class="btn light" href="bible-plan.html'+(q.day?'?day='+q.day:'')+'">365-day reading plan ↗</a></div></div></section><section class="section bible-reader-section"><div class="wrap bible-reader-wrap"><div class="card bible-reader-tools"><form id="bible-chapter-form"><label for="bible-book">Book</label><select id="bible-book">'+books.map(b=>'<option value="'+b.code+'"'+(q.book===b.code?' selected':'')+'>'+E(b.name)+'</option>').join('')+'</select><label for="bible-chapter">Chapter</label><select id="bible-chapter">'+Array.from({length:book.chapters},(_,i)=>'<option value="'+(i+1)+'"'+(i+1===q.chapter?' selected':'')+'>'+(i+1)+'</option>').join('')+'</select><button class="btn small" type="submit">Read chapter</button></form><div class="bible-font-controls" aria-label="Text size"><span>Text size</span><button type="button" class="btn outline small" data-bible-font="-1" aria-label="Decrease text size">A−</button><button type="button" class="btn outline small" data-bible-font="1" aria-label="Increase text size">A+</button></div></div>'+(q.day?'<div class="bible-reading-nav"><strong>Today’s passages</strong><div>'+q.list.map(c=>'<a href="#'+c.book+'-'+c.chapter+'">'+E(byCode.get(c.book).name+' '+c.chapter)+'</a>').join('')+'</div></div>':'')+'<article class="card bible-text-article" id="bible-text" aria-busy="true"><p role="status">Loading the KJV Bible…</p></article><div class="bible-reader-bottom"><div class="bible-reader-pagination">'+(prev?'<a class="btn outline" href="'+prev+'">← Previous '+(q.day?'day':'chapter')+'</a>':'')+(next?'<a class="btn outline" href="'+next+'">Next '+(q.day?'day':'chapter')+' →</a>':'')+'</div>'+(q.day?'<button class="btn" id="bible-day-complete" disabled>'+(s.done.includes(q.day)?'Completed — back to plan':'Mark day complete & return')+'</button><a class="linktext" href="bible-plan.html?day='+q.day+'">Back to reading plan</a>':'<a class="btn" href="bible-plan.html">Start the 365-day plan</a>')+'</div><p class="bible-source">King James Version (1769) · Public-domain Bible text courtesy of <a href="https://ebible.org/details.php?id=engkjv" target="_blank" rel="noopener">eBible.org</a> and the CrossWire Bible Society.</p></div></section>';
+}
+async function bindReader(root=''){
+ const q=readQuery(location.search),form=$('#bible-chapter-form'),select=$('#bible-book'),chapter=$('#bible-chapter'),text=$('#bible-text');if(!form||!text)return;
+ select.addEventListener('change',()=>{const b=byCode.get(select.value);if(b)chapter.innerHTML=Array.from({length:b.chapters},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('')});
+ form.addEventListener('submit',e=>{e.preventDefault();const b=byCode.get(select.value);if(b)location.href=browseURL({book:b.code,chapter:Math.max(1,Math.min(b.chapters,Number(chapter.value)||1))})});
+ let font=19;try{font=Math.max(16,Math.min(28,Number(localStorage.getItem(fontKey))||19))}catch{}
+ const setFont=()=>{if(text.style)text.style.setProperty('--bible-text-size',font+'px')};setFont();
+ document.querySelectorAll('[data-bible-font]').forEach(b=>b.addEventListener('click',()=>{font=Math.max(16,Math.min(28,font+Number(b.dataset.bibleFont)));setFont();try{localStorage.setItem(fontKey,String(font))}catch{}}));
+ try{const results=await Promise.all(q.list.map(async c=>({...c,verses:await loadChapter(c.book,c.chapter,root)})));
+  text.innerHTML=results.map(c=>'<section class="bible-chapter-text" id="'+c.book+'-'+c.chapter+'"><h2>'+E(byCode.get(c.book).name+' '+c.chapter)+'</h2>'+c.verses.map((v,i)=>'<p class="bible-verse" id="'+c.book+'-'+c.chapter+'-'+(i+1)+'"><sup>'+(i+1)+'</sup> '+E(v)+'</p>').join('')+'</section>').join('');
+  const complete=$('#bible-day-complete');if(q.day&&complete){complete.disabled=false;complete.onclick=()=>{const state=setDone(readState(),q.day,true);if(saveState(state))location.href='bible-plan.html?day='+q.day;else{complete.textContent='Unable to save progress on this device';complete.disabled=true}}}
+  if(location.hash){const anchor=location.hash.slice(1);if(/^[A-Z0-9]{3}-\d+(?:-\d+)?$/.test(anchor))document.getElementById(anchor)?.scrollIntoView({block:'start'})}
+ }catch{const b=byCode.get(q.book);text.innerHTML='<div class="empty"><h2>Unable to load this passage</h2><p>Please check your connection and try again.</p><a class="btn outline small" href="'+E(q.day?readerURL(q.day):browseURL(q))+'">Retry</a><p><a href="https://www.biblegateway.com/passage/?search='+encodeURIComponent(b.name+' '+q.chapter)+'&version=KJV" target="_blank" rel="noopener">Read this chapter on Bible Gateway ↗</a></p></div>'}
+ finally{text.setAttribute('aria-busy','false')}
+}
+global.OasisBible={books,plan,chaptersFor,refs,label,readState,setDone,dayAt,isoToday,addDays,monthGroups,csvPlan,readQuery,loadChapter,planMarkup,readerMarkup,bindPlan,bindReader};
+})(window);
