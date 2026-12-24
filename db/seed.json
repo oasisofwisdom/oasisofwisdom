@@ -1507,6 +1507,24 @@
       "description": "Fellowship and spiritual growth for men."
     },
     {
+      "kind": "ministry",
+      "slug": "sanctuary-keepers",
+      "title": "Sanctuary Keepers",
+      "description": "Keeping the church sanctuary clean, orderly and welcoming."
+    },
+    {
+      "kind": "ministry",
+      "slug": "miriams",
+      "title": "Miriams",
+      "description": "A ministry for fellowship and service in the church."
+    },
+    {
+      "kind": "ministry",
+      "slug": "prayer-warriors",
+      "title": "Prayer Warriors",
+      "description": "Serving the church through prayer and intercession."
+    },
+    {
       "kind": "news",
       "slug": "25-years",
       "title": "25 Years of Preaching Christ to Raise Godly Leaders",
@@ -2445,8 +2463,11 @@
             "Media & Technical Unit",
             "Men Fellowship",
             "Mighty Men of David",
+            "Miriams",
+            "Prayer Warriors",
             "Praying Mothers",
             "Prudent Spinsters",
+            "Sanctuary Keepers",
             "Teenagers",
             "Ushering",
             "Youth Fellowship",
@@ -2481,7 +2502,7 @@
         }
       ],
       "active": true,
-      "version": 3
+      "version": 4
     },
     {
       "slug": "member-update",
@@ -2566,8 +2587,11 @@
             "Media & Technical Unit",
             "Men Fellowship",
             "Mighty Men of David",
+            "Miriams",
+            "Prayer Warriors",
             "Praying Mothers",
             "Prudent Spinsters",
+            "Sanctuary Keepers",
             "Teenagers",
             "Ushering",
             "Youth Fellowship",
@@ -2586,8 +2610,11 @@
             "Media & Technical Unit",
             "Men Fellowship",
             "Mighty Men of David",
+            "Miriams",
+            "Prayer Warriors",
             "Praying Mothers",
             "Prudent Spinsters",
+            "Sanctuary Keepers",
             "Teenagers",
             "Ushering",
             "Youth Fellowship",
@@ -2739,7 +2766,7 @@
         }
       ],
       "active": true,
-      "version": 3
+      "version": 4
     },
     {
       "slug": "youth-update",
@@ -2824,8 +2851,11 @@
             "Media & Technical Unit",
             "Men Fellowship",
             "Mighty Men of David",
+            "Miriams",
+            "Prayer Warriors",
             "Praying Mothers",
             "Prudent Spinsters",
+            "Sanctuary Keepers",
             "Teenagers",
             "Ushering",
             "Youth Fellowship",
@@ -2844,8 +2874,11 @@
             "Media & Technical Unit",
             "Men Fellowship",
             "Mighty Men of David",
+            "Miriams",
+            "Prayer Warriors",
             "Praying Mothers",
             "Prudent Spinsters",
+            "Sanctuary Keepers",
             "Teenagers",
             "Ushering",
             "Youth Fellowship",
@@ -2997,7 +3030,7 @@
         }
       ],
       "active": true,
-      "version": 3
+      "version": 4
     },
     {
       "slug": "prayer-request",
@@ -3140,8 +3173,11 @@
             "Media & Technical Unit",
             "Men Fellowship",
             "Mighty Men of David",
+            "Miriams",
+            "Prayer Warriors",
             "Praying Mothers",
             "Prudent Spinsters",
+            "Sanctuary Keepers",
             "Teenagers",
             "Ushering",
             "Youth Fellowship",
@@ -3157,7 +3193,7 @@
         }
       ],
       "active": true,
-      "version": 2
+      "version": 3
     },
     {
       "slug": "event-registration",
