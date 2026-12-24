@@ -33,3 +33,16 @@
 .notification-invite-actions .btn{min-height:48px;font-size:1rem;white-space:normal}
 .notification-invite-actions .btn:focus-visible{outline:3px solid #ab732b;outline-offset:2px}
 @media(max-width:600px){.notification-invite-actions{display:grid;grid-template-columns:1fr}.notification-invite-actions .btn{width:100%;text-align:center}.notification-invite{margin-bottom:14px}}
+
+/* Make member actions discoverable without horizontally scrolling a hidden menu. */
+.ops-portal .portal-auth .portal-password-toggle{min-height:44px;margin:0 0 14px}
+.ops-portal .portal-auth input{font-size:1rem}
+.ops-portal .ops-navigation button,.ops-portal .portal-header-actions .btn{min-height:44px}
+.ops-portal :is(button,a,input,select,textarea):focus-visible{outline:3px solid #b47722;outline-offset:3px}
+@media(max-width:680px){
+ .ops-portal .portal-content>.ops-navigation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:static;overflow:visible;gap:8px}
+ .ops-portal .portal-content>.ops-navigation button{white-space:normal;min-width:0;font-size:.94rem;line-height:1.25;padding:10px 8px}
+ .ops-portal .portal-header-actions .btn{font-size:.9rem}
+ .ops-portal .ops-panel .btn{min-height:44px;white-space:normal}
+ .ops-portal .portal-auth button[type=submit]{width:100%;min-height:48px}
+}
