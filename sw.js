@@ -1,9 +1,10 @@
 // Public content only. Never intercept form, admin, API, third-party or exam traffic.
-const VERSION='20261223r18',CACHE='oasis-public-'+VERSION;
+const VERSION='20261224perf1',CACHE='oasis-public-'+VERSION;
+const assetVersion=p=>p==='assets/site.js'?'20261224perf1':'20261223r18';
 const HTML=['index.html','about.html','ministries.html','calendar.html','programs.html','media.html','watch-live.html','gallery.html','news.html','updates.html','prophecy.html','prayer.html','resources.html','bible-plan.html','bible.html','connect.html','giving.html','privacy.html','search.html','radio-player.html'];
-const ASSETS=['assets/style.css','assets/config.js','assets/data.js','assets/api.js','assets/site.js','assets/birthday.js','assets/media.js','assets/sermon-catalog.json','assets/qr.js','assets/bible-data.js','assets/bible.js','assets/logo.png','assets/rev-fawenu.jpg','assets/favicon.png','assets/icon-192.png','assets/icon-512.png','manifest.webmanifest'];
-const critical=['index.html','gallery.html','media.html','watch-live.html','radio-player.html',...ASSETS];
-const assetUrl=p=>new URL(p+(/\.(?:js|css)$/.test(p)?'?v='+VERSION:''),self.registration.scope).href;
+const ASSETS=['assets/style.css','assets/config.js','assets/data.js','assets/api.js','assets/site.js','assets/birthday.js','assets/media.js','assets/sermon-catalog.json','assets/qr.js','assets/bible-data.js','assets/bible.js','assets/logo.png','assets/logo-small.webp','assets/gallery/church-39-640.webp','assets/rev-fawenu.jpg','assets/favicon.png','assets/icon-192.png','assets/icon-512.png','manifest.webmanifest'];
+const critical=['index.html','gallery.html','media.html','watch-live.html','radio-player.html','assets/style.css','assets/config.js','assets/data.js','assets/api.js','assets/site.js','assets/birthday.js','assets/qr.js','assets/logo-small.webp','assets/favicon.png','manifest.webmanifest'];
+const assetUrl=p=>new URL(p+(/\.(?:js|css)$/.test(p)?'?v='+assetVersion(p):''),self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  // Use the new release URLs and don't fail the entire update if a noncritical request is unavailable.
@@ -19,14 +20,14 @@ self.addEventListener('fetch',event=>{
  if(r.method!=='GET'||u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return;
  const path=u.pathname.slice(base.pathname.length)||'index.html';
  const isPage=HTML.includes(path)&&r.mode==='navigate';
- const isAsset=(ASSETS.includes(path)||/^assets\/sermon-thumbs\/sheet-\d{2}\.webp$/.test(path)||/^assets\/bible\/(?:kjv|bsb|web)-\d{2}\.json\.gz$/.test(path))&&(!u.search||u.searchParams.get('v')===VERSION);
+ const isAsset=(ASSETS.includes(path)||/^assets\/sermon-thumbs\/sheet-\d{2}\.webp$/.test(path)||/^assets\/bible\/(?:kjv|bsb|web)-\d{2}\.json\.gz$/.test(path))&&(!u.search||u.searchParams.get('v')===assetVersion(path));
  if(!isPage&&!isAsset)return;
  // Online visits always refresh. Versioned CSS/JS prevents stale mobile assets mixing with new HTML.
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
   try{
    const res=await fetch(r,{cache:isPage?'no-store':'no-cache'});
-   if(res.ok&&!u.searchParams.has('f')){const key=isPage?new URL(path,base).href:r;await cache.put(key,res.clone());}
+   if(res.ok&&(!isPage||!u.search)){const key=isPage?new URL(path,base).href:r;await cache.put(key,res.clone());}
    return res;
   }catch(error){
    const saved=await cache.match(isPage?new URL(path,base).href:r);
