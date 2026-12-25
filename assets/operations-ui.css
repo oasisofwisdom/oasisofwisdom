@@ -46,3 +46,9 @@
  .ops-portal .ops-panel .btn{min-height:44px;white-space:normal}
  .ops-portal .portal-auth button[type=submit]{width:100%;min-height:48px}
 }
+
+.targeted-composer .targeted-channels{display:grid;gap:9px;margin:12px 0}
+.targeted-recipients{max-height:320px;overflow:auto;display:grid;gap:7px;margin:12px 0;border:1px solid var(--line,#d8e3d9);padding:8px;border-radius:10px}
+.targeted-recipient{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line,#d8e3d9);border-radius:8px;cursor:pointer;min-height:48px;background:var(--paper,#fff)}
+.targeted-recipient:has(input:checked){border-color:#397a53;background:#edf6ee;color:#173b2a}
+.targeted-recipient small{display:block;overflow-wrap:anywhere}.targeted-recipient input{flex:0 0 auto;width:18px;height:18px}
