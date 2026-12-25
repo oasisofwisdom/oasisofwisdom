@@ -1,5 +1,5 @@
 // Public content only. Never intercept form, admin, API, third-party or exam traffic.
-const VERSION='20261225alerts2',CACHE='oasis-public-'+VERSION;
+const VERSION='20261225offlinefix1',CACHE='oasis-public-'+VERSION;
 const assetVersion=p=>['assets/site.js','assets/style.css'].includes(p)?'20261225bbc2':p==='assets/api.js'?'20261225mobile1':['assets/bible.js','assets/data.js'].includes(p)?'20261225urls1':'20261223r18';
 const LEGACY_HTML=['index.html','about.html','ministries.html','calendar.html','programs.html','media.html','watch-live.html','gallery.html','news.html','updates.html','prophecy.html','prayer.html','resources.html','bible-plan.html','bible.html','connect.html','giving.html','privacy.html','search.html','radio-player.html'];
 const HTML=[...LEGACY_HTML,...LEGACY_HTML.filter(p=>p!=='index.html').flatMap(p=>[p.replace(/\.html$/,'/'),p.replace(/\.html$/,'/index.html')])];
@@ -7,13 +7,13 @@ const ASSETS=['assets/style.css','assets/config.js','assets/data.js','assets/api
 const critical=['index.html','gallery/','media/','watch-live/','radio-player/','assets/style.css','assets/config.js','assets/data.js','assets/api.js','assets/site.js','assets/birthday.js','assets/qr.js','assets/logo-small.webp','assets/favicon.png','manifest.webmanifest'];
 const assetUrl=p=>new URL(p+(/\.(?:js|css)$/.test(p)?'?v='+assetVersion(p):''),self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
- const cache=await caches.open(CACHE);
+ const cache=await caches.open(CACHE).catch(()=>null);
  // Use the new release URLs and don't fail the entire update if a noncritical request is unavailable.
- await Promise.allSettled(critical.map(async p=>{const u=assetUrl(p);const r=await fetch(u,{cache:'reload'});if(r.ok)await cache.put(u,r)}));
+ await Promise.allSettled(critical.map(async p=>{const u=assetUrl(p);const r=await fetch(u,{cache:'reload'});if(r.ok&&cache)await cache.put(u,r)}));
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
- const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('oasis-public-')&&k!==CACHE).map(k=>caches.delete(k)));
+ // Retain older public caches as recovery sources; never block activation on cache storage.
  await self.clients.claim();
 })()));
 self.addEventListener('fetch',event=>{
@@ -25,14 +25,18 @@ self.addEventListener('fetch',event=>{
  if(!isPage&&!isAsset)return;
  // Online visits always refresh. Versioned CSS/JS prevents stale mobile assets mixing with new HTML.
  event.respondWith((async()=>{
-  const cache=await caches.open(CACHE);
+  const cache=await caches.open(CACHE).catch(()=>null);
   try{
    const res=await fetch(r,{cache:isPage?'no-store':'no-cache'});
-   if(res.ok&&(!isPage||!u.search)){const key=isPage?new URL(path,base).href:r;await cache.put(key,res.clone());}
+   if(res.ok&&(!isPage||!u.search)){const key=isPage?new URL(path,base).href:r;if(cache)await cache.put(key,res.clone()).catch(()=>{});}
    return res;
   }catch(error){
-   const saved=await cache.match(isPage?new URL(path,base).href:r);
+   try{const retry=await fetch(r);return retry;}catch{}
+   const key=isPage?new URL(path,base).href:r;
+   const saved=cache?await cache.match(key).catch(()=>null):null;
    if(saved)return saved;
+   const keys=await caches.keys().catch(()=>[]);
+   for(const name of keys.reverse()){if(!name.startsWith('oasis-public-')||name===CACHE)continue;const old=await caches.open(name).then(c=>c.match(key)).catch(()=>null);if(old)return old;}
    if(isPage)return new Response('Oasis is currently offline. Check your internet connection and reload.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
    throw error;
   }
