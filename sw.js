@@ -1,6 +1,6 @@
 // Public content only. Never intercept form, admin, API, third-party or exam traffic.
-const VERSION='20261225urls1',CACHE='oasis-public-'+VERSION;
-const assetVersion=p=>['assets/site.js','assets/bible.js','assets/data.js'].includes(p)?'20261225urls1':'20261223r18';
+const VERSION='20261225mobile1',CACHE='oasis-public-'+VERSION;
+const assetVersion=p=>['assets/site.js','assets/style.css','assets/api.js'].includes(p)?'20261225mobile1':['assets/bible.js','assets/data.js'].includes(p)?'20261225urls1':'20261223r18';
 const LEGACY_HTML=['index.html','about.html','ministries.html','calendar.html','programs.html','media.html','watch-live.html','gallery.html','news.html','updates.html','prophecy.html','prayer.html','resources.html','bible-plan.html','bible.html','connect.html','giving.html','privacy.html','search.html','radio-player.html'];
 const HTML=[...LEGACY_HTML,...LEGACY_HTML.filter(p=>p!=='index.html').flatMap(p=>[p.replace(/\.html$/,'/'),p.replace(/\.html$/,'/index.html')])];
 const ASSETS=['assets/style.css','assets/config.js','assets/data.js','assets/api.js','assets/site.js','assets/birthday.js','assets/media.js','assets/sermon-catalog.json','assets/qr.js','assets/bible-data.js','assets/bible.js','assets/logo.png','assets/logo-small.webp','assets/gallery/church-39-640.webp','assets/rev-fawenu.jpg','assets/favicon.png','assets/icon-192.png','assets/icon-512.png','manifest.webmanifest'];

@@ -7,7 +7,7 @@ const dir=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
 const scripts=['config','data','qr','api','bible-data','bible','birthday','site'];
 const es=new Map();
 function fake(selector){
- if(!es.has(selector))es.set(selector,{innerHTML:'',textContent:'',value:selector==='#evmonth'?'0':selector==='#evtype'?'annual':'',hidden:false,disabled:false,dataset:{},classList:{toggle:()=>false},addEventListener(){},setAttribute(){},append(){},replaceChildren(){},scrollIntoView(){},remove(){},querySelectorAll:()=>[],querySelector:()=>fake('nested'),showModal(){},close(){}});
+ if(!es.has(selector))es.set(selector,{innerHTML:'',textContent:'',elements:{code:{disabled:false,innerHTML:'',value:''}},value:selector==='#evmonth'?'0':selector==='#evtype'?'annual':'',hidden:false,disabled:false,dataset:{},classList:{toggle:()=>false},addEventListener(){},setAttribute(){},append(){},replaceChildren(){},scrollIntoView(){},remove(){},querySelectorAll:()=>[],querySelector:()=>fake('nested'),showModal(){},close(){}});
  return es.get(selector);
 }
 const pages=['home','about','ministries','calendar','media','live','gallery','news','prophecy','resources','bible-plan','bible','connect','visitor','member','form','giving','bbc','privacy','search','404','thanks'];

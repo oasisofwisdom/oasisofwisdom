@@ -1,5 +1,5 @@
 (function(){
-'use strict';const C=window.OASIS_CONFIG||{},sessionKey=typeof location!=='undefined'&&/\/member\//.test(location.pathname||'')?'oasis-member-session':'oasis-admin-session';
+'use strict';const C=window.OASIS_CONFIG||{},sessionKey=typeof location!=='undefined'&&/^\/(?:member\/|bbc(?:-quiz)?(?:\/|\.html$))/.test(location.pathname||'')?'oasis-member-session':'oasis-admin-session';
 const configured=typeof C.supabaseUrl==='string'&&/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(C.supabaseUrl)&&!!C.supabaseAnonKey;
 let session=null,refreshInFlight=null;try{session=JSON.parse(sessionStorage.getItem(sessionKey)||'null')}catch{}
 const base=(C.supabaseUrl||'').replace(/\/$/,'');

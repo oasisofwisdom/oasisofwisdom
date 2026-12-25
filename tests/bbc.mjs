@@ -15,7 +15,7 @@ assert.throws(()=>parse('question,option_a,option_b,option_c,correct\nTest,A,,C,
 assert.throws(()=>parse('question,option_a,option_b\nTest,A,B'),/Required/);
 assert(site.includes('BBC 8.0')&&!site.includes('BBC 5.0'));
 for(const element of ['save_exam','finish_exam_v2','bbc-progress','visibilitychange','fullscreenchange','copy_attempt','paste_attempt','sessionStorage','beforeunload'])assert(site.includes(element),element);
-for(const element of ['bbc_exam_results','bbc_exam_detail','Marking sheet','Download leaderboard CSV','Import CSV','Fair-play review','Generate access codes'])assert(admin.includes(element),element);
+for(const element of ['bbc_exam_results','bbc_exam_detail','Marking sheet','Download leaderboard CSV','Import CSV','Fair-play review','Participant access'])assert(admin.includes(element),element);
 assert(migration.includes("value-'correct'")&&migration.includes("a.draft_answers->>(q->>'id')=q->>'correct'"));
 assert(migration.includes('rank() over')&&migration.includes('bbc_finalize')&&migration.includes('from anon;'));
 assert(review.includes('Exam timing and fairness settings cannot change')&&review.includes('correct_answer')&&review.includes("oasis_private.can_manage('bbc')"));
