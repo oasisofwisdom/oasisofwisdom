@@ -31,5 +31,5 @@ assert(css.includes('grid-template-columns:repeat(2,minmax(0,1fr))')&&css.includ
 console.log('Member usability passed: password visibility, signup validation, notification deep link, accessible navigation, refresh and offline sign-out.');
 const site=read('site');
 assert(site.includes('data-retry-form')&&site.includes("hasAttribute('data-retry-form')"));
-assert(site.includes("event:'calendar.html?event='+encodeURIComponent(x.slug)"));
+assert(site.includes("event:'calendar/?event='+encodeURIComponent(x.slug)"));
 console.log('Public form retry and direct calendar search-result links checked.');

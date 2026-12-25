@@ -1,9 +1,10 @@
 // Public content only. Never intercept form, admin, API, third-party or exam traffic.
-const VERSION='20261224perf1',CACHE='oasis-public-'+VERSION;
-const assetVersion=p=>p==='assets/site.js'?'20261224perf1':'20261223r18';
-const HTML=['index.html','about.html','ministries.html','calendar.html','programs.html','media.html','watch-live.html','gallery.html','news.html','updates.html','prophecy.html','prayer.html','resources.html','bible-plan.html','bible.html','connect.html','giving.html','privacy.html','search.html','radio-player.html'];
+const VERSION='20261225urls1',CACHE='oasis-public-'+VERSION;
+const assetVersion=p=>['assets/site.js','assets/bible.js','assets/data.js'].includes(p)?'20261225urls1':'20261223r18';
+const LEGACY_HTML=['index.html','about.html','ministries.html','calendar.html','programs.html','media.html','watch-live.html','gallery.html','news.html','updates.html','prophecy.html','prayer.html','resources.html','bible-plan.html','bible.html','connect.html','giving.html','privacy.html','search.html','radio-player.html'];
+const HTML=[...LEGACY_HTML,...LEGACY_HTML.filter(p=>p!=='index.html').flatMap(p=>[p.replace(/\.html$/,'/'),p.replace(/\.html$/,'/index.html')])];
 const ASSETS=['assets/style.css','assets/config.js','assets/data.js','assets/api.js','assets/site.js','assets/birthday.js','assets/media.js','assets/sermon-catalog.json','assets/qr.js','assets/bible-data.js','assets/bible.js','assets/logo.png','assets/logo-small.webp','assets/gallery/church-39-640.webp','assets/rev-fawenu.jpg','assets/favicon.png','assets/icon-192.png','assets/icon-512.png','manifest.webmanifest'];
-const critical=['index.html','gallery.html','media.html','watch-live.html','radio-player.html','assets/style.css','assets/config.js','assets/data.js','assets/api.js','assets/site.js','assets/birthday.js','assets/qr.js','assets/logo-small.webp','assets/favicon.png','manifest.webmanifest'];
+const critical=['index.html','gallery/','media/','watch-live/','radio-player/','assets/style.css','assets/config.js','assets/data.js','assets/api.js','assets/site.js','assets/birthday.js','assets/qr.js','assets/logo-small.webp','assets/favicon.png','manifest.webmanifest'];
 const assetUrl=p=>new URL(p+(/\.(?:js|css)$/.test(p)?'?v='+assetVersion(p):''),self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
@@ -40,7 +41,7 @@ self.addEventListener('fetch',event=>{
 // Notification payloads contain only server-allowlisted, opt-in preview text.
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
- event.waitUntil((async()=>{const url=new URL(event.notification.data?.destination==='media'?'media.html':'member/#notifications',self.registration.scope).href;const all=await self.clients.matchAll({type:'window',includeUncontrolled:true});const existing=all.find(c=>c.url.startsWith(new URL('member/',self.registration.scope).href)||c.url.startsWith(new URL('media.html',self.registration.scope).href));if(existing){await existing.navigate(url);await existing.focus()}else await self.clients.openWindow(url)})());
+ event.waitUntil((async()=>{const url=new URL(event.notification.data?.destination==='media'?'media/':'member/#notifications',self.registration.scope).href;const all=await self.clients.matchAll({type:'window',includeUncontrolled:true});const existing=all.find(c=>c.url.startsWith(new URL('member/',self.registration.scope).href)||c.url.startsWith(new URL('media/',self.registration.scope).href));if(existing){await existing.navigate(url);await existing.focus()}else await self.clients.openWindow(url)})());
 });
 self.addEventListener('push',event=>{
  let title='My Oasis',body='You have a new notice. Sign in to My Oasis to review it.',destination='notifications',tag='oasis-portal-notice';

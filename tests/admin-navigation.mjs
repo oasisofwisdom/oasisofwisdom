@@ -33,5 +33,5 @@ const html=fs.readFileSync(new URL('../admin/index.html',import.meta.url),'utf8'
 assert(html.indexOf('admin-navigation.js')<html.indexOf('admin.js?'));
 assert(app.includes("navigation.go(b.dataset.tab)")&&app.includes("navigation.go(b.dataset.goto)")&&app.includes("navigation.go('pending')")&&app.includes("navigation.go('content')"));
 assert(app.includes('id="admin-home"')&&app.includes('id="back-dashboard"')&&app.includes("window.addEventListener('popstate'"));
-assert(app.includes('View website ↗')&&app.includes('href="../index.html" target="_blank" rel="noopener"'));
+assert(app.includes('View website ↗')&&app.includes('href="/" target="_blank" rel="noopener"'));
 console.log('Admin navigation tests passed: Back, Forward, Home, section switching, direct links, reload, sign-out and role restriction.');

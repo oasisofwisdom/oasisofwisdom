@@ -7,7 +7,7 @@ for(const file of ['admin/index.html','member/index.html']){
  for(const part of ["script-src 'self'","object-src 'none'","base-uri 'none'","form-action 'none'","frame-src 'none'"]) assert(csp[1].split(';').map(s=>s.trim()).includes(part));
  assert(!csp[1].includes("'unsafe-inline'")&&!csp[1].includes("'unsafe-eval'"));
  assert(html.includes('<meta name="referrer" content="no-referrer">'));
- for(const m of html.matchAll(/<script\b([^>]*)>/g))assert(/src="\.\.\/assets\/[a-z0-9.-]+\.js(?:\?[^"]*)?"/i.test(m[1]));
+ for(const m of html.matchAll(/<script\b([^>]*)>/g))assert(/src="(?:\.\.)?\/assets\/[a-z0-9.-]+\.js(?:\?[^"]*)?"/i.test(m[1]));
  assert(!/<[^>]+\son[a-z]+\s*=\s*["']/i.test(html));
 }
 const admin=read('assets/admin.js');

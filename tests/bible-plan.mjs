@@ -32,7 +32,7 @@ const john=await B.loadChapter('JOH',3);assert.equal(john.length,36);assert(john
 const rev=await B.loadChapter('REV',22);assert.equal(rev.length,21);assert(rev[20].includes('The grace of our Lord Jesus Christ'));
 let s=B.readState('2026-12-23');assert.equal(s.start,'2027-01-01');s=B.setDone(s,1,true);assert.equal(s.done.length,1);s=B.setDone(s,1,false);assert.equal(s.done.length,0);
 assert(B.planMarkup().includes('Read all passages'));assert(B.readerMarkup().includes('King James Version'));
-for(const page of ['resources.html','index.html'])assert(read(page).toString().includes('bible-plan.html'));
+for(const page of ['resources.html','index.html'])assert(read(page).toString().includes('/bible-plan/'));
 console.log('Bible plan verified: 365 days, 66 books, 1,189 unique chapters, 31,102 verses; local decompression and navigation passed.');
 for(const [version,expected] of [['bsb',31086],['web',31098]]){
  let verses=0,chapters=0;const files=new Map();
