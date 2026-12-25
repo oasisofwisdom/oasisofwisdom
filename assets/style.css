@@ -393,3 +393,11 @@
 .bbc-access-row>div{min-width:0;overflow-wrap:anywhere}.bbc-access-row small{display:block}.bbc-access-row button{flex-shrink:0;min-height:44px}
 
 #bbc-select-label[hidden]{display:none}
+
+.bbc-question[hidden],#bbc-media-consent[hidden]{display:none!important}
+.bbc-question-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0}
+.bbc-device-card{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:12px;background:var(--white);padding:12px;margin:12px 0}
+.bbc-device-card video{width:130px;max-width:32%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#13251c;transform:scaleX(-1)}
+.bbc-device-card p{font-size:.83rem;margin:4px 0}
+.bbc-evidence-photo{width:100%;max-width:320px;border-radius:9px}
+@media(max-width:480px){.bbc-device-card{padding:9px;gap:9px}.bbc-device-card video{width:100px}.bbc-question-controls .btn{padding:9px 12px;min-height:44px}}
