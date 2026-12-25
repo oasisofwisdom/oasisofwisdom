@@ -1,6 +1,7 @@
 // RFC 8291 encrypted preview payloads; fallback is a generic alert for private notices.
 import { encryptPush } from "./encrypt.mjs";
 import { parseEpisodes } from "./rss.mjs";
+import { parseYouTubePage, parseVideoCatalog } from "./video.mjs";
 // VAPID keypair is generated server-side, and private JWK is never returned to browsers.
 const enc=new TextEncoder();
 const b64url=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
@@ -22,18 +23,28 @@ Deno.serve(async(req:Request)=>{
   const raw=new Uint8Array(await crypto.subtle.exportKey("raw",pair.publicKey)),private_jwk=await crypto.subtle.exportKey("jwk",pair.privateKey);
   keys=await rpc("keys",{public_key:b64url(raw),private_jwk});
  }}catch{return reply(403,{ok:false})}
- // Poll the fixed public RSS hourly. First successful ingest establishes a silent baseline.
+ // Poll public audio and video metadata on the existing bounded schedule. No media is downloaded.
  try{const poll=await rpc("sermon_poll");if(poll.poll){
-  const result=await fetch("https://anchor.fm/s/b3f408cc/podcast/rss",{signal:AbortSignal.timeout(10000),redirect:"follow"});
-  if(result.ok){
-   const xml=await result.text();if(xml.length<=8000000)await rpc("sermon_ingest",{episodes:await parseEpisodes(xml)});
-  }
+  const get=async(url:string)=>{const r=await fetch(url,{signal:AbortSignal.timeout(6000),redirect:"follow"});if(!r.ok)throw Error("Feed unavailable");const t=await r.text();if(t.length>8000000)throw Error("Feed too large");return t};
+  await Promise.allSettled([
+   (async()=>{const xml=await get("https://anchor.fm/s/b3f408cc/podcast/rss");await rpc("sermon_ingest",{episodes:await parseEpisodes(xml)})})(),
+   (async()=>{
+    const results=await Promise.allSettled([
+     get("https://www.oowbc.com.ng/assets/sermon-catalog.json").then(parseVideoCatalog),
+     get("https://www.youtube.com/@oasisofwisdom/streams").then(parseYouTubePage),
+     get("https://www.youtube.com/@oasisofwisdom/videos").then(parseYouTubePage)
+    ]);
+    const videos=new Map();
+    for(const result of results)if(result.status==="fulfilled")for(const v of result.value)videos.set(v.id,v);
+    if(videos.size)await rpc("video_ingest",{episodes:[...videos.values()].slice(0,50)});
+   })()
+  ]);
  }}catch{/* Feed outages must not interrupt ordinary push delivery. */}
  let privateKey:CryptoKey,rows:Array<{id:string;tries:number;endpoint:string;p256dh?:string;auth_secret?:string;title?:string;body?:string;destination?:string}>;
  try{privateKey=await crypto.subtle.importKey("jwk",keys.private_jwk,{name:"ECDSA",namedCurve:"P-256"},false,["sign"]);rows=await rpc("claim")}catch{return reply(503,{ok:false})}
  let sent=0;
  for(const row of rows){
-  let state="failed";
+  let state="failed",mode=row.title&&row.body?"missing_keys":"private";
   if(valid(row.endpoint)){try{
    const audience=new URL(row.endpoint).origin,claims=js64({aud:audience,exp:Math.floor(Date.now()/1000)+3600,sub:"mailto:oasisofwisdomchurch1@gmail.com"});
    const unsigned=js64({typ:"JWT",alg:"ES256"})+"."+claims;
@@ -42,12 +53,12 @@ Deno.serve(async(req:Request)=>{
    const headers:Record<string,string>={Authorization:"vapid t="+jwt+", k="+keys.public_key,TTL:"3600",Urgency:"normal"};
    let body:Uint8Array|undefined;
    if(row.p256dh&&row.auth_secret&&row.title&&row.body){
-    try{body=await encryptPush(row.p256dh,row.auth_secret,{v:1,title:row.title.slice(0,220),body:row.body.slice(0,450),destination:row.destination==="media"?"media":"notifications",id:row.id});headers["Content-Encoding"]="aes128gcm";headers["Content-Type"]="application/octet-stream"}catch{/* Invalid legacy key: generic notice, never plaintext. */}
+    try{body=await encryptPush(row.p256dh,row.auth_secret,{v:1,title:row.title.slice(0,220),body:row.body.slice(0,450),destination:row.destination==="media"?"media":"notifications",id:row.id});headers["Content-Encoding"]="aes128gcm";headers["Content-Type"]="application/octet-stream";mode="preview"}catch{mode="encryption_failed";/* Never plaintext. */}
    }
    const r=await fetch(row.endpoint,{method:"POST",headers,body,redirect:"error",signal:AbortSignal.timeout(8000)});
    state=r.ok?"sent":r.status===404||r.status===410?"gone":r.status===429||r.status>=500?"retry":"failed";if(r.ok)sent++;
   }catch{state="retry"}}
-  try{await rpc("finish",{id:row.id,attempt:row.tries,state})}catch{/* lease will recover */}
+  try{await rpc("finish",{id:row.id,attempt:row.tries,state,mode})}catch{/* lease will recover */}
  }
  return reply(200,{ok:true,sent});
 });
