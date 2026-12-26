@@ -4,6 +4,7 @@ const roles={
  owner:['Full access administrator','All dashboard sections, private records and owner controls. Only the primary owner can appoint or remove another full-access administrator.'],
  forms:['Form responses (view only)','Read ordinary membership, first-time visitor, event and feedback submissions. No prayer requests, member register, editing, exports or other admin functions.'],
  membership:['Membership & follow-up','Read-only member directory, membership and visitor form review, visitor follow-up and membership statistics. Account linking, record changes, exports, department assignments and targeted messages are full-access only.'],
+ usher:['Attendance officer / usher','Check in members and visitors, search limited member names and IDs, and view session attendance totals. No membership files, contact exports, finance, prayer or programme editing.'],
  events:['Programmes & attendance','Create and manage programmes, registrations, event forms, check-in and attendance. Access member names as needed for registration.'],
  bbc:['BBC examiner','Create and manage Bible competition exams, participant access, questions, results and reviews.'],
  editor:['Website content editor','Publish or edit website content, including announcements, sermons, news and ministries. Church-wide settings remain owner-only.'],
@@ -46,5 +47,6 @@ function render(el){
 }
 g.OasisStaffAccess={render,roles,label};
 })(window);
+
 
 
