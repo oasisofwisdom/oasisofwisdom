@@ -1,0 +1,53 @@
+-- Run as the database administrator in a rollback-only transaction after the migration.
+-- Fictional accounts and submissions only. No production records are modified.
+do $test$
+declare oid uuid; uid uuid:=gen_random_uuid(); mid uuid; vid uuid; sid uuid; ver integer; cid uuid; denied boolean; row_count integer; vphone text:='+999'||substr(regexp_replace(gen_random_uuid()::text,'[^0-9]','','g')||'123456789',1,9);
+begin
+ select user_id into oid from public.admin_roles where protected_owner and role='owner' limit 1;
+ perform set_config('request.jwt.claim.sub',oid::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',oid,'role','authenticated','aal','aal2')::text,true);
+ if oasis_private.my_role() is distinct from 'owner' then raise exception 'Owner access unavailable';end if;
+ insert into auth.users(id,email,email_confirmed_at,is_anonymous,created_at,updated_at) values(uid,'fictional-dept-test-'||uid||'@example.invalid',now(),false,now(),now());
+ perform oasis_private.staff_access('assign',jsonb_build_object('id',uid,'role','membership'));
+ select version into ver from public.forms where slug='first-timer';
+ vid:=oasis_private.submit_form('first-timer',ver,jsonb_build_object('full_name','Fictional Visitor '||uid,'phone',vphone,'visit_date',current_date::text,'follow_up','Yes','interested_unit','Choir; Miriams'),'',true);
+ if (select data->>'interested_unit' from public.submissions where id=vid)<>'Choir; Miriams' then raise exception 'Visitor choices not saved';end if;
+ denied:=false;begin perform oasis_private.submit_form('first-timer',ver,jsonb_build_object('full_name','Fictional Invalid Visitor','phone',vphone,'visit_date',current_date::text,'follow_up','Yes','interested_unit','Choir; Invalid department'),'',true);exception when raise_exception then if sqlerrm like 'Invalid department selection%' then denied:=true;else raise;end if;end;
+ if not denied then raise exception 'Invalid department accepted';end if;
+ select version into ver from public.forms where slug='member-update';
+ sid:=oasis_private.submit_form('member-update',ver,jsonb_build_object('full_name','Fictional Member '||uid,'phone',vphone,'membership_status','Active','student_status','Not a student','unit','Choir; Miriams'),'',true);
+ mid:=oasis_private.review_member_submission(sid,null,array['full_name','phone','membership_status','student_status','unit'],null,false);
+ if (select count(*) from oasis_private.ops_units where member_id=mid and unit_slug in ('choir','miriams'))<>2 then raise exception 'Approved census did not add both departments';end if;
+ perform set_config('request.jwt.claim.sub',uid::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',uid,'role','authenticated','aal','aal1')::text,true);
+ if oasis_private.my_role() is distinct from 'membership' or oasis_private.can_manage('membership') or oasis_private.can_manage('visitor') or oasis_private.can_manage('feedback') then raise exception 'Limited role access incorrect';end if;
+ if oasis_private.ops_dispatch('followup_directory',jsonb_build_object('search','Fictional Member '||uid))->>'total'<>'1' then raise exception 'Directory view failed';end if;
+ perform oasis_private.ops_dispatch('followup_save',jsonb_build_object('id',vid,'state','contacted','notes','Fictional test only'));
+ denied:=false;begin perform oasis_private.ops_dispatch('approve_account',jsonb_build_object('user_id',uid,'state','approved','member_id',mid));exception when others then denied:=true;end;if not denied then raise exception 'Limited role approved account';end if;
+ denied:=false;begin perform oasis_private.ops_dispatch('unit_add',jsonb_build_object('unit','prayer-warriors','member_id',mid));exception when others then denied:=true;end;if not denied then raise exception 'Limited role added department';end if;
+ denied:=false;begin perform oasis_private.manual_message('recipients','{}');exception when others then denied:=true;end;if not denied then raise exception 'Limited role accessed contact export';end if;
+ execute 'set local role authenticated';
+ select count(*) into row_count from public.members where id=mid;
+ if row_count<>0 then raise exception 'Raw member register exposed';end if;
+ select count(*) into row_count from public.submissions where id=vid;
+ if row_count<>1 then raise exception 'Limited user cannot read visitor response';end if;
+ update public.members set full_name='Should not change' where id=mid;
+ get diagnostics row_count=row_count;
+ if row_count<>0 then raise exception 'Limited role edited member';end if;
+ execute 'reset role';
+ perform oasis_private.ops_dispatch('request_account',jsonb_build_object('display_name','Fictional Member '||uid,'phone',vphone,'department_choices','Choir; Sanctuary Keepers'));
+ if exists(select 1 from oasis_private.ops_units where member_id=mid and unit_slug='sanctuary-keepers') then raise exception 'Unlinked claims granted membership';end if;
+ perform set_config('request.jwt.claim.sub',oid::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',oid,'role','authenticated','aal','aal2')::text,true);
+ perform oasis_private.ops_dispatch('approve_account',jsonb_build_object('user_id',uid,'state','approved','member_id',mid));
+ if not exists(select 1 from oasis_private.ops_units where member_id=mid and unit_slug='sanctuary-keepers') then raise exception 'Verified account approval failed to add department';end if;
+ perform set_config('request.jwt.claim.sub',uid::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',uid,'role','authenticated','aal','aal1')::text,true);
+ perform oasis_private.ops_dispatch('request_departments',jsonb_build_object('department_choices','Choir; Prayer Warriors'));
+ select id into cid from oasis_private.ops_profile_changes where user_id=uid and state='pending';
+ if cid is null or exists(select 1 from oasis_private.ops_units where member_id=mid and unit_slug='prayer-warriors') then raise exception 'Pending department request incorrectly applied';end if;
+ perform set_config('request.jwt.claim.sub',oid::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',oid,'role','authenticated','aal','aal2')::text,true);
+ perform oasis_private.ops_dispatch('review_profile',jsonb_build_object('id',cid,'state','approved','fields',jsonb_build_array('departments')));
+ if (select count(*) from oasis_private.ops_units where member_id=mid and unit_slug in ('choir','miriams','sanctuary-keepers','prayer-warriors'))<>4 then raise exception 'Approval failed to preserve or add departments';end if;
+end $test$;
