@@ -49,7 +49,7 @@ for(const rate of [.75,1,1.25,1.5,1.75,2]){
 assert.equal(player.applyPlaybackRate(mockAudio,'bad'),1);
 const markup=player.radioMarkup();
 assert(markup.includes('id="sermon-speed"')&&markup.includes('1.25×')&&markup.includes('2×'));
-assert(media.includes('RSS_REFRESH_MS=5*60*1000')&&media.includes('refreshButton.onclick=()=>refresh(true)'));
+assert(media.includes('RSS_REFRESH_MS=5*60*1000')&&media.includes('refreshButton.onclick=()=>Promise.allSettled([refresh(true),refreshMedia()])'));
 const match=site.match(/function youtubeLiveEmbed\(value\)\{[\s\S]*?\n\}/);
 assert(match);
 vm.runInContext(match[0],ctx);
@@ -101,3 +101,4 @@ assert(giving.includes('data-copy="1111111111"')&&giving.includes('data-copy="22
 givingContext.settings.giving_verified=false;
 assert(!givingContext.givingDetails().includes('1111111111'));
 console.log('Sermon counters removed; shared giving cards show only verified details.');
+

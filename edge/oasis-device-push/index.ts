@@ -1,7 +1,7 @@
 // RFC 8291 encrypted preview payloads; fallback is a generic alert for private notices.
 import { encryptPush } from "./encrypt.mjs";
 import { parseEpisodes } from "./rss.mjs";
-import { parseYouTubePage, parseVideoCatalog } from "./video.mjs";
+import { parseYouTubePage, parseLivePage } from "./video.mjs";
 // VAPID keypair is generated server-side, and private JWK is never returned to browsers.
 const enc=new TextEncoder();
 const b64url=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
@@ -23,20 +23,25 @@ Deno.serve(async(req:Request)=>{
   const raw=new Uint8Array(await crypto.subtle.exportKey("raw",pair.publicKey)),private_jwk=await crypto.subtle.exportKey("jwk",pair.privateKey);
   keys=await rpc("keys",{public_key:b64url(raw),private_jwk});
  }}catch{return reply(403,{ok:false})}
- // Poll public audio and video metadata on the existing bounded schedule. No media is downloaded.
+ // Check both independent public sources; errors are recorded rather than reported as a successful refresh.
  try{const poll=await rpc("sermon_poll");if(poll.poll){
-  const get=async(url:string)=>{const r=await fetch(url,{signal:AbortSignal.timeout(6000),redirect:"follow"});if(!r.ok)throw Error("Feed unavailable");const t=await r.text();if(t.length>8000000)throw Error("Feed too large");return t};
+  const get=async(url:string)=>{const r=await fetch(url,{signal:AbortSignal.timeout(15000),redirect:"follow",headers:{"Accept-Language":"en-US,en;q=0.9","User-Agent":"Mozilla/5.0 (compatible; OasisMediaCatalog/1.0)"}});if(!r.ok)throw Error("Feed unavailable");const t=await r.text();if(t.length>8000000)throw Error("Feed too large");return t};
   await Promise.allSettled([
-   (async()=>{const xml=await get("https://anchor.fm/s/b3f408cc/podcast/rss");await rpc("sermon_ingest",{episodes:await parseEpisodes(xml)})})(),
+   (async()=>{try{const xml=await get("https://anchor.fm/s/b3f408cc/podcast/rss");await rpc("sermon_ingest",{episodes:await parseEpisodes(xml)});await rpc("media_podcast_status",{ok:true})}catch{await rpc("media_podcast_status",{ok:false})}})(),
    (async()=>{
-    const results=await Promise.allSettled([
-     get("https://www.oowbc.com.ng/assets/sermon-catalog.json").then(parseVideoCatalog),
-     get("https://www.youtube.com/@oasisofwisdom/streams").then(parseYouTubePage),
-     get("https://www.youtube.com/@oasisofwisdom/videos").then(parseYouTubePage)
+    const [streams,uploads,livePage]=await Promise.allSettled([
+     get("https://www.youtube.com/@oasisofwisdom/streams?hl=en").then(t=>parseYouTubePage(t,"streams")),
+     get("https://www.youtube.com/@oasisofwisdom/videos?hl=en").then(t=>parseYouTubePage(t,"videos")),
+     get("https://www.youtube.com/@oasisofwisdom/live?hl=en").then(parseLivePage)
     ]);
-    const videos=new Map();
-    for(const result of results)if(result.status==="fulfilled")for(const v of result.value)videos.set(v.id,v);
-    if(videos.size)await rpc("video_ingest",{episodes:[...videos.values()].slice(0,50)});
+    const videos=new Map<string,any>();
+    for(const result of [streams,uploads])if(result.status==="fulfilled")for(const v of result.value)videos.set(v.id,v);
+    const active=streams.status==="fulfilled"?streams.value.find(v=>v.live):null;
+    let live:any=livePage.status==="fulfilled"?livePage.value:null;
+    if(live?.status!=="live"&&active)live={status:"live",id:active.id,title:active.title,embeddable:true,published:active.published};
+    if(live?.status==="channel")live=streams.status==="fulfilled"?{status:"offline"}:null;
+    if(live?.status==="live")videos.set(live.id,{id:live.id,title:live.title,published:live.published||new Date().toISOString(),source:"streams",live:true});
+    await rpc("media_ingest",{videos:[...videos.values()].slice(0,100),live,streams_ok:streams.status==="fulfilled",uploads_ok:uploads.status==="fulfilled"});
    })()
   ]);
  }}catch{/* Feed outages must not interrupt ordinary push delivery. */}
@@ -62,3 +67,4 @@ Deno.serve(async(req:Request)=>{
  }
  return reply(200,{ok:true,sent});
 });
+
