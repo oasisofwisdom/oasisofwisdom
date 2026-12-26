@@ -2385,7 +2385,7 @@
           "key": "email",
           "label": "Email address",
           "type": "email",
-          "required": false
+          "required": true
         },
         {
           "key": "gender",
@@ -2504,16 +2504,10 @@
           "label": "Allow the prayer team to contact me about this request",
           "type": "checkbox",
           "required": false
-        },
-        {
-          "key": "no_email_available",
-          "type": "checkbox",
-          "label": "I do not have an email address; contact me by phone instead",
-          "required": false
         }
       ],
       "active": true,
-      "version": 4
+      "version": 8
     },
     {
       "slug": "member-update",
@@ -2585,7 +2579,7 @@
           "key": "email",
           "label": "Email address",
           "type": "email",
-          "required": false
+          "required": true
         },
         {
           "key": "unit",
@@ -2771,16 +2765,10 @@
           "label": "Allow the prayer team to contact me about this request",
           "type": "checkbox",
           "required": false
-        },
-        {
-          "key": "no_email_available",
-          "type": "checkbox",
-          "label": "I do not have an email address; contact me by phone instead",
-          "required": false
         }
       ],
       "active": true,
-      "version": 4
+      "version": 8
     },
     {
       "slug": "youth-update",
@@ -2852,7 +2840,7 @@
           "key": "email",
           "label": "Email address",
           "type": "email",
-          "required": false
+          "required": true
         },
         {
           "key": "unit",
@@ -3038,16 +3026,10 @@
           "label": "Allow the prayer team to contact me about this request",
           "type": "checkbox",
           "required": false
-        },
-        {
-          "key": "no_email_available",
-          "type": "checkbox",
-          "label": "I do not have an email address; contact me by phone instead",
-          "required": false
         }
       ],
       "active": true,
-      "version": 4
+      "version": 8
     },
     {
       "slug": "prayer-request",
@@ -3127,17 +3109,11 @@
           "key": "email",
           "type": "email",
           "label": "Email address",
-          "required": false
-        },
-        {
-          "key": "no_email_available",
-          "type": "checkbox",
-          "label": "I do not have an email address; contact me by phone instead",
-          "required": false
+          "required": true
         }
       ],
       "active": true,
-      "version": 1
+      "version": 3
     },
     {
       "slug": "feedback",
@@ -3201,7 +3177,7 @@
           "key": "email",
           "label": "Email address",
           "type": "email",
-          "required": false
+          "required": true
         },
         {
           "key": "unit",
@@ -3230,16 +3206,10 @@
           "label": "Tell us about yourself",
           "type": "textarea",
           "required": false
-        },
-        {
-          "key": "no_email_available",
-          "type": "checkbox",
-          "label": "I do not have an email address; contact me by phone instead",
-          "required": false
         }
       ],
       "active": true,
-      "version": 3
+      "version": 7
     },
     {
       "slug": "event-registration",
@@ -3263,7 +3233,7 @@
           "key": "email",
           "label": "Email address",
           "type": "email",
-          "required": false
+          "required": true
         },
         {
           "key": "event",
@@ -3276,16 +3246,10 @@
           "label": "Additional information",
           "type": "textarea",
           "required": false
-        },
-        {
-          "key": "no_email_available",
-          "type": "checkbox",
-          "label": "I do not have an email address; contact me by phone instead",
-          "required": false
         }
       ],
       "active": true,
-      "version": 1
+      "version": 3
     },
     {
       "slug": "counselling",
@@ -3322,16 +3286,10 @@
           "type": "email",
           "label": "Email address",
           "required": false
-        },
-        {
-          "key": "no_email_available",
-          "type": "checkbox",
-          "label": "I do not have an email address; contact me by phone instead",
-          "required": false
         }
       ],
       "active": true,
-      "version": 1
+      "version": 3
     },
     {
       "slug": "new-convert",
@@ -3361,7 +3319,7 @@
           "key": "email",
           "label": "Email address",
           "type": "email",
-          "required": false
+          "required": true
         },
         {
           "key": "interest",
@@ -3373,16 +3331,10 @@
             "Baptism class",
             "Membership class"
           ]
-        },
-        {
-          "key": "no_email_available",
-          "type": "checkbox",
-          "label": "I do not have an email address; contact me by phone instead",
-          "required": false
         }
       ],
       "active": true,
-      "version": 2
+      "version": 4
     },
     {
       "slug": "bbc-registration",
@@ -3406,7 +3358,7 @@
           "key": "email",
           "label": "Email address",
           "type": "email",
-          "required": false
+          "required": true
         },
         {
           "key": "school",
@@ -3419,16 +3371,10 @@
           "label": "Fellowship",
           "type": "text",
           "required": true
-        },
-        {
-          "key": "no_email_available",
-          "type": "checkbox",
-          "label": "I do not have an email address; contact me by phone instead",
-          "required": false
         }
       ],
       "active": true,
-      "version": 1
+      "version": 4
     },
     {
       "slug": "milestone",
@@ -3475,17 +3421,11 @@
           "key": "email",
           "type": "email",
           "label": "Email address",
-          "required": false
-        },
-        {
-          "key": "no_email_available",
-          "type": "checkbox",
-          "label": "I do not have an email address; contact me by phone instead",
-          "required": false
+          "required": true
         }
       ],
       "active": true,
-      "version": 1
+      "version": 3
     },
     {
       "slug": "attendance",
