@@ -401,3 +401,11 @@
 .bbc-device-card p{font-size:.83rem;margin:4px 0}
 .bbc-evidence-photo{width:100%;max-width:320px;border-radius:9px}
 @media(max-width:480px){.bbc-device-card{padding:9px;gap:9px}.bbc-device-card video{width:100px}.bbc-question-controls .btn{padding:9px 12px;min-height:44px}}
+
+
+/* Generous touch targets for consent, selections and admin checkboxes. */
+input[type="checkbox"],input[type="radio"]{width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;flex:0 0 24px;cursor:pointer;margin:0;vertical-align:middle}
+.checkbox-row,.member-approval{min-height:44px;align-items:center;gap:12px;cursor:pointer;padding-block:7px}
+.checkbox-row input,.member-approval input{flex-shrink:0}
+.response-followup{margin-block:20px;padding:16px;border:1px solid var(--line,#c9d4cc);border-radius:12px}
+.response-followup .flex{flex-wrap:wrap}
