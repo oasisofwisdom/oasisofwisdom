@@ -24,7 +24,7 @@ const root=doc.querySelector('#portal'),press=async op=>{await root.onclick({tar
 const submit=async values=>{const form=root.querySelector('form');form.values=values;await form.onsubmit({target:form,submitter:{disabled:false},preventDefault(){}});await settle()};
 await press('signup');assert.match(root.innerHTML,/name="display_name"[^>]+required/);assert.match(root.innerHTML,/name="phone"[^>]+required/);
 await submit({...sample,email:'fictional@example.invalid',password:'fake-password',consent:'on',phone:'123'});assert.equal(registered,null);
-await submit({...sample,email:'fictional@example.invalid',password:'fake-password',consent:'on'});assert.equal(registered[2].display_name,sample.display_name);assert.equal(registered[2].phone,sample.phone);assert.equal(requested,null);
+await submit({...sample,email:'fictional@example.invalid',password:'fake-password',consent:'on'});assert.equal(registered[2].display_name,sample.display_name);assert.equal(registered[2].phone,sample.phone);assert.equal(requested,null);assert.match(root.innerHTML,/Email verification/);await press('login');
 await submit({email:'fictional@example.invalid',password:'fake-password'});assert.match(root.innerHTML,/value="Ada Example"/);assert.match(root.innerHTML,/value="08012345678"/);assert.match(root.innerHTML,/Confirm and submit account request/);
 await submit(sample);assert.equal(requested.display_name,sample.display_name);assert.equal(requested.phone,sample.phone);assert.equal(requested.contact_opt_in,false);assert.equal(requested.member_id,undefined);assert.equal(portalAccount.state,'pending');
 const P=ctx.OasisMemberPicker;
@@ -35,3 +35,4 @@ assert.deepEqual(Array.from(found[0].reasons),['Same email','Same phone number',
 assert.equal(P.suggest(roster,{display_name:'',email:'',call_phone:''}).length,0);
 assert.equal(P.suggest(roster,{display_name:'',call_phone:'123'}).length,0);
 console.log('Signup metadata, validation, carried-forward details, explicit pending request and exact member-match suggestions passed.');
+
