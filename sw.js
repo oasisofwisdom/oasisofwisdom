@@ -1,10 +1,10 @@
 // Public content only. Never intercept form, admin, API, third-party or exam traffic.
-const VERSION='20261226media1',CACHE='oasis-public-'+VERSION;
-const assetVersion=p=>p==='assets/media.js'?'20261226media1':['assets/site.js','assets/style.css'].includes(p)?'20261225bbc2':p==='assets/api.js'?'20261225mobile1':['assets/bible.js','assets/data.js'].includes(p)?'20261225urls1':'20261223r18';
+const VERSION='20261226media2',CACHE='oasis-public-'+VERSION;
+const assetVersion=p=>['assets/media.js','assets/media-presentation.css'].includes(p)?'20261226media2':['assets/site.js','assets/style.css'].includes(p)?'20261225bbc2':p==='assets/api.js'?'20261225mobile1':['assets/bible.js','assets/data.js'].includes(p)?'20261225urls1':'20261223r18';
 const LEGACY_HTML=['index.html','about.html','ministries.html','calendar.html','programs.html','media.html','watch-live.html','gallery.html','news.html','updates.html','prophecy.html','prayer.html','resources.html','bible-plan.html','bible.html','connect.html','giving.html','privacy.html','search.html','radio-player.html'];
 const HTML=[...LEGACY_HTML,...LEGACY_HTML.filter(p=>p!=='index.html').flatMap(p=>[p.replace(/\.html$/,'/'),p.replace(/\.html$/,'/index.html')])];
-const ASSETS=['assets/style.css','assets/config.js','assets/data.js','assets/api.js','assets/site.js','assets/birthday.js','assets/media.js','assets/sermon-catalog.json','assets/qr.js','assets/bible-data.js','assets/bible.js','assets/logo.png','assets/logo-small.webp','assets/gallery/church-39-640.webp','assets/rev-fawenu.jpg','assets/favicon.png','assets/icon-192.png','assets/icon-512.png','manifest.webmanifest'];
-const critical=['index.html','gallery/','media/','watch-live/','radio-player/','assets/style.css','assets/config.js','assets/data.js','assets/api.js','assets/site.js','assets/birthday.js','assets/qr.js','assets/logo-small.webp','assets/favicon.png','manifest.webmanifest'];
+const ASSETS=['assets/style.css','assets/config.js','assets/data.js','assets/api.js','assets/site.js','assets/birthday.js','assets/media.js','assets/media-presentation.css','assets/sermon-catalog.json','assets/qr.js','assets/bible-data.js','assets/bible.js','assets/logo.png','assets/logo-small.webp','assets/gallery/church-39-640.webp','assets/rev-fawenu.jpg','assets/favicon.png','assets/icon-192.png','assets/icon-512.png','manifest.webmanifest'];
+const critical=['index.html','gallery/','media/','watch-live/','radio-player/','assets/style.css','assets/config.js','assets/data.js','assets/api.js','assets/site.js','assets/birthday.js','assets/media.js','assets/media-presentation.css','assets/qr.js','assets/logo-small.webp','assets/favicon.png','manifest.webmanifest'];
 const assetUrl=p=>new URL(p+(/\.(?:js|css)$/.test(p)?'?v='+assetVersion(p):''),self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE).catch(()=>null);
