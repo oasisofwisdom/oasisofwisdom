@@ -1,0 +1,16 @@
+/* Collapsible, keyboard-accessible multiple department choices. */
+.department-field{min-width:0;margin:0;padding:0;border:0}
+.department-field legend{display:block;max-width:100%;padding:0;margin:0 0 7px;font-size:1rem;font-weight:750;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+.department-field>small,.department-field>.ops-note{display:block;margin:0 0 8px;color:var(--muted);font-size:.87rem}
+.department-picker{border:1px solid var(--line);border-radius:10px;background:var(--white);min-width:0}
+.department-picker summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;cursor:pointer;list-style:none;color:var(--ink);font-weight:600;line-height:1.45;min-height:46px}
+.department-picker summary::-webkit-details-marker{display:none}
+.department-picker summary::marker{content:""}
+.department-picker summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(45deg);flex:0 0 auto;margin-right:3px;margin-top:-4px}
+.department-picker[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.department-picker summary span{min-width:0;overflow-wrap:anywhere}
+.department-options{border-top:1px solid var(--line);max-height:min(55vh,310px);overflow:auto;padding:6px 12px;overscroll-behavior:contain}
+.department-options .checkbox-row{margin:0;min-height:42px;padding:8px 3px;align-items:center;gap:10px;font-weight:500;cursor:pointer;border-radius:5px}
+.department-options .checkbox-row:hover{background:var(--sage)}
+.department-field .department-options input[type=checkbox]{appearance:auto;flex:0 0 18px;width:18px;height:18px;min-height:0;padding:0;margin:0;accent-color:var(--forest)}
+.department-field .form-inline-link{display:inline-block;margin-top:6px}
