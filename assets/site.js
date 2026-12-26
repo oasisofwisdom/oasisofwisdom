@@ -254,7 +254,7 @@ function intakeFields(form,params){
  if(!['first-timer','member-update','youth-update'].includes(form.slug))return '<div class="form-grid">'+form.fields.map(x=>fieldHTML(x,params)).join('')+'</div>';
  const groups=[
  ['Personal information',['preferred_title','other_title','full_name','birthday_month_day','gender','marital_status','work_study_status','born_again']],
- ['Contact details',['phone','whatsapp_phone','email','no_email_available','area']],
+ ['Contact details',['phone','whatsapp_phone','email','area']],
  ['Church connection',['visit_date','heard_from','follow_up','membership_status','unit','interested_unit']],
  ['Education and work',['occupation','school','course','level','student_status','expected_graduation','graduation_date','relocation','relocation_date']],
  ['Additional information',['notes']],
@@ -264,7 +264,6 @@ function intakeFields(form,params){
 }
 function bindIntakeFields(){
  OasisBirthday.bind(document);
- const email=$('#f-email'),noEmail=$('#f-no_email_available');if(email&&noEmail){const sync=()=>{email.required=!noEmail.checked;};noEmail.addEventListener('change',sync);sync();}
  const copy=$('#copy-call-number'),call=$('#f-phone'),wa=$('#f-whatsapp_phone');
  if(copy&&call&&wa)copy.onclick=()=>{wa.value=call.value;wa.focus()};
  const title=$('#f-preferred_title'),other=$('#f-other_title');
@@ -352,5 +351,6 @@ const renderers={home,about,ministries,calendar,prophecy,resources,'bible-plan':
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-retry-form')){location.reload();return}if(b.dataset.declarationAction){await shareDeclarationImage(b);return}if(b.hasAttribute('data-print-page'))window.print();if(b.dataset.event)showEvent(b.dataset.event);if(b.dataset.printQr)printQR(b.dataset.printQr);if(b.dataset.photo)openGalleryPhoto(b.dataset.photo);if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);let old=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=old,1300)}catch{showModal('Copy this information','<p>'+E(b.dataset.copy)+'</p>')}}if(b.classList.contains('play-video')){const v=b.closest('[data-video]');let u=v.dataset.video;try{let parsed=new URL(u);if(!['www.youtube.com','www.youtube-nocookie.com','youtube.com'].includes(parsed.hostname)||!parsed.pathname.startsWith('/embed/')){location.href=u;return}v.innerHTML='<iframe title="Oasis YouTube player" src="'+E(parsed.href)+'" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'}catch{v.textContent='Video unavailable.'}}});
 (async()=>{header();if(page==='home')bindCountdown();if(['visitor','member','form'].includes(page)){const slug=intakeSlug();prefetchedForm={slug,promise:A.getForm(slug).then(value=>({value}),error=>({error}))}}const r=await A.loadContent();items=r.items;settings=get('settings','church')||S.find(x=>x.kind==='settings');offline=r.offline;await render();if('serviceWorker'in navigator&&location.protocol==='https:'&&page!=='article'&&!['visitor','member','form','bbc'].includes(page)){const install=()=>navigator.serviceWorker.register(root+'sw.js',{updateViaCache:'none'}).catch(()=>{});if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(install,{timeout:3000});else setTimeout(install,500)}if(['home','prophecy'].includes(page)){const visibleMonth=today().slice(0,7);setInterval(()=>{if(today().slice(0,7)!==visibleMonth)location.reload()},60000)}})();
 })();
+
 
 
