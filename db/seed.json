@@ -2305,6 +2305,13 @@
       "category": "Children",
       "registration": "",
       "note": ""
+    },
+    {
+      "kind": "ministry",
+      "slug": "childrens-church",
+      "title": "Children’s Church",
+      "description": "Helping children grow in faith, learn the Bible and develop godly character in an age-appropriate environment.",
+      "meeting": "Contact the church for details."
     }
   ],
   "forms": [
@@ -2470,7 +2477,8 @@
             "Sanctuary Keepers",
             "Teenagers",
             "Ushering",
-            "Youth Fellowship"
+            "Youth Fellowship",
+            "Children’s Church"
           ]
         },
         {
@@ -2495,6 +2503,12 @@
           "key": "prayer_contact",
           "label": "Allow the prayer team to contact me about this request",
           "type": "checkbox",
+          "required": false
+        },
+        {
+          "key": "no_email_available",
+          "type": "checkbox",
+          "label": "I do not have an email address; contact me by phone instead",
           "required": false
         }
       ],
@@ -2591,7 +2605,8 @@
             "Sanctuary Keepers",
             "Teenagers",
             "Ushering",
-            "Youth Fellowship"
+            "Youth Fellowship",
+            "Children’s Church"
           ]
         },
         {
@@ -2612,7 +2627,8 @@
             "Sanctuary Keepers",
             "Teenagers",
             "Ushering",
-            "Youth Fellowship"
+            "Youth Fellowship",
+            "Children’s Church"
           ]
         },
         {
@@ -2754,6 +2770,12 @@
           "key": "prayer_contact",
           "label": "Allow the prayer team to contact me about this request",
           "type": "checkbox",
+          "required": false
+        },
+        {
+          "key": "no_email_available",
+          "type": "checkbox",
+          "label": "I do not have an email address; contact me by phone instead",
           "required": false
         }
       ],
@@ -2850,7 +2872,8 @@
             "Sanctuary Keepers",
             "Teenagers",
             "Ushering",
-            "Youth Fellowship"
+            "Youth Fellowship",
+            "Children’s Church"
           ]
         },
         {
@@ -2871,7 +2894,8 @@
             "Sanctuary Keepers",
             "Teenagers",
             "Ushering",
-            "Youth Fellowship"
+            "Youth Fellowship",
+            "Children’s Church"
           ]
         },
         {
@@ -3014,6 +3038,12 @@
           "label": "Allow the prayer team to contact me about this request",
           "type": "checkbox",
           "required": false
+        },
+        {
+          "key": "no_email_available",
+          "type": "checkbox",
+          "label": "I do not have an email address; contact me by phone instead",
+          "required": false
         }
       ],
       "active": true,
@@ -3092,6 +3122,18 @@
             "Yes",
             "No"
           ]
+        },
+        {
+          "key": "email",
+          "type": "email",
+          "label": "Email address",
+          "required": false
+        },
+        {
+          "key": "no_email_available",
+          "type": "checkbox",
+          "label": "I do not have an email address; contact me by phone instead",
+          "required": false
         }
       ],
       "active": true,
@@ -3114,6 +3156,18 @@
           "label": "Your suggestion",
           "type": "textarea",
           "required": true
+        },
+        {
+          "key": "email",
+          "type": "email",
+          "label": "Email address (optional, for a reply)",
+          "required": false
+        },
+        {
+          "key": "phone",
+          "type": "tel",
+          "label": "Phone number (optional, for a reply)",
+          "required": false
         }
       ],
       "active": true,
@@ -3167,13 +3221,20 @@
             "Sanctuary Keepers",
             "Teenagers",
             "Ushering",
-            "Youth Fellowship"
+            "Youth Fellowship",
+            "Children’s Church"
           ]
         },
         {
           "key": "notes",
           "label": "Tell us about yourself",
           "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "no_email_available",
+          "type": "checkbox",
+          "label": "I do not have an email address; contact me by phone instead",
           "required": false
         }
       ],
@@ -3215,6 +3276,12 @@
           "label": "Additional information",
           "type": "textarea",
           "required": false
+        },
+        {
+          "key": "no_email_available",
+          "type": "checkbox",
+          "label": "I do not have an email address; contact me by phone instead",
+          "required": false
         }
       ],
       "active": true,
@@ -3248,6 +3315,18 @@
           "key": "message",
           "label": "What would you like to discuss?",
           "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "email",
+          "type": "email",
+          "label": "Email address",
+          "required": false
+        },
+        {
+          "key": "no_email_available",
+          "type": "checkbox",
+          "label": "I do not have an email address; contact me by phone instead",
           "required": false
         }
       ],
@@ -3294,6 +3373,12 @@
             "Baptism class",
             "Membership class"
           ]
+        },
+        {
+          "key": "no_email_available",
+          "type": "checkbox",
+          "label": "I do not have an email address; contact me by phone instead",
+          "required": false
         }
       ],
       "active": true,
@@ -3334,6 +3419,12 @@
           "label": "Fellowship",
           "type": "text",
           "required": true
+        },
+        {
+          "key": "no_email_available",
+          "type": "checkbox",
+          "label": "I do not have an email address; contact me by phone instead",
+          "required": false
         }
       ],
       "active": true,
@@ -3378,6 +3469,18 @@
           "key": "notes",
           "label": "Other information",
           "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "email",
+          "type": "email",
+          "label": "Email address",
+          "required": false
+        },
+        {
+          "key": "no_email_available",
+          "type": "checkbox",
+          "label": "I do not have an email address; contact me by phone instead",
           "required": false
         }
       ],
