@@ -655,3 +655,40 @@ update public.forms f set fields=(select jsonb_agg(
  when z.value->>'key'='interested_unit' then z.value||jsonb_build_object('type','multiselect','label','Departments you would like to join (select all that apply)','required',false,'options',(select jsonb_agg(c.title order by c.title) from public.content c where c.kind='ministry' and c.published))
  else z.value end order by z.n) from jsonb_array_elements(f.fields) with ordinality z(value,n))
  where f.slug in ('first-timer','member-update','youth-update','join-unit');
+
+-- Aggregate reports only for limited membership staff.
+CREATE OR REPLACE FUNCTION oasis_private.connect_report(from_day date, to_day date)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare r text:=oasis_private.my_role(); start_at timestamptz; end_at timestamptz;
+begin
+ if coalesce(r,'') not in ('owner','membership','events') then raise exception 'Reporting access denied' using errcode='42501';end if;
+ if from_day is null or to_day is null or to_day<from_day or to_day-from_day>366 then raise exception 'Choose a report range of up to one year';end if;
+ start_at:=from_day::timestamp at time zone 'Africa/Lagos';end_at:=(to_day+1)::timestamp at time zone 'Africa/Lagos';
+ return jsonb_build_object(
+ 'from',from_day,'to',to_day,
+ 'programmes',coalesce((select jsonb_agg(to_jsonb(z) order by z.starts_at) from (
+  select p.id,p.title,p.kind,p.starts_at,p.attendance_complete,
+  (select count(*) from oasis_private.ops_participants a where a.programme_id=p.id) registered,
+  (select count(*) from oasis_private.ops_participants a where a.programme_id=p.id and a.attended_at is not null and a.attendance_method='staff') staff_verified,
+  (select count(*) from oasis_private.ops_participants a where a.programme_id=p.id and a.attended_at is not null and a.attendance_method='self QR') self_reported
+  from oasis_private.ops_programmes p where p.starts_at>=start_at and p.starts_at<end_at and (p.published or p.attendance_complete)
+ ) z),'[]'),
+ 'membership',case when r in ('owner','membership') then jsonb_build_object(
+  'personal_details',r='owner',
+  'current_members',(select count(*) from public.members),
+  'visitor_submissions',(select count(*) from public.submissions s where s.category='visitor' and s.created_at>=start_at and s.created_at<end_at),
+  'marked_returned',(select count(*) from public.submissions s join oasis_private.ops_followups f on f.visitor_id=s.id where s.category='visitor' and s.created_at>=start_at and s.created_at<end_at and f.state='returned'),
+  'marked_closed',(select count(*) from public.submissions s join oasis_private.ops_followups f on f.visitor_id=s.id where s.category='visitor' and s.created_at>=start_at and s.created_at<end_at and f.state='closed'),
+  'snapshots',coalesce((select jsonb_agg(to_jsonb(z) order by z.day) from oasis_private.connect_member_snapshots z where z.day between from_day and to_day),'[]'),
+  'no_recent_record',case when r='owner' then coalesce((with recent as (select id from oasis_private.ops_programmes where kind='service' and attendance_complete and starts_at<now() order by starts_at desc limit 3)
+   select jsonb_agg(jsonb_build_object('id',m.id,'name',m.full_name) order by m.full_name) from public.members m where (select count(*) from recent)=3 and not exists(select 1 from oasis_private.ops_participants p join recent on recent.id=p.programme_id where p.member_id=m.id and p.attended_at is not null)),'[]') else '[]'::jsonb end,
+  'completed_service_sample',(select count(*) from (select 1 from oasis_private.ops_programmes where kind='service' and attendance_complete and starts_at<now() limit 3) q),
+  'education',case when r='owner' then coalesce((select jsonb_agg(jsonb_build_object('name',m.full_name,'school',m.details->>'school','status',m.details->>'student_status','expected_graduation',m.details->>'expected_graduation','graduation_date',m.details->>'graduation_date','relocation',m.details->>'relocation','relocation_date',m.details->>'relocation_date') order by m.full_name) from public.members m where coalesce(m.details->>'student_status','')<>'' or coalesce(m.details->>'expected_graduation','')<>'' or coalesce(m.details->>'relocation_date','')<>''),'[]') else '[]'::jsonb end
+ ) else null end
+ );
+end $function$;
+

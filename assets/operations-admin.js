@@ -36,7 +36,7 @@ function show({el,role,cache,demo,onGoto,refreshParent,initialPane,onReviewChang
   if(pane==='summary')return summary();
   if(pane==='events')return currentProgramme?eventDetail():eventList();
   if(pane==='directory')return owner?directory():limitedDirectory();
-  if(pane==='reports')return g.OasisConnect.reports(area());
+  if(pane==='reports')return g.OasisConnect.reports(area(),{allowExport:role!=='membership'});
   if(pane==='accounts')return accounts();
   if(pane==='units')return unitList();
   if(pane==='comms')return communications();

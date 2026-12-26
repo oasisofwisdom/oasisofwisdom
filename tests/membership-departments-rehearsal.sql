@@ -22,6 +22,7 @@ begin
  perform set_config('request.jwt.claims',jsonb_build_object('sub',uid,'role','authenticated','aal','aal1')::text,true);
  if oasis_private.my_role() is distinct from 'membership' or oasis_private.can_manage('membership') or oasis_private.can_manage('visitor') or oasis_private.can_manage('feedback') then raise exception 'Limited role access incorrect';end if;
  if oasis_private.ops_dispatch('followup_directory',jsonb_build_object('search','Fictional Member '||uid))->>'total'<>'1' then raise exception 'Directory view failed';end if;
+ if (oasis_private.connect_report(current_date-1,current_date)->'membership'->>'personal_details') is distinct from 'false' then raise exception 'Limited report exposed personal details';end if;
  perform oasis_private.ops_dispatch('followup_save',jsonb_build_object('id',vid,'state','contacted','notes','Fictional test only'));
  denied:=false;begin perform oasis_private.ops_dispatch('approve_account',jsonb_build_object('user_id',uid,'state','approved','member_id',mid));exception when others then denied:=true;end;if not denied then raise exception 'Limited role approved account';end if;
  denied:=false;begin perform oasis_private.ops_dispatch('unit_add',jsonb_build_object('unit','prayer-warriors','member_id',mid));exception when others then denied:=true;end;if not denied then raise exception 'Limited role added department';end if;
