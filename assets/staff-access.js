@@ -3,7 +3,7 @@
 const roles={
  owner:['Full access administrator','All dashboard sections, private records and owner controls. Only the primary owner can appoint or remove another full-access administrator.'],
  forms:['Form responses (view only)','Read ordinary membership, first-time visitor, event and feedback submissions. No prayer requests, member register, editing, exports or other admin functions.'],
- membership:['Membership & follow-up','Member register, visitor follow-up, membership and feedback forms, My Oasis account approvals, departments and communications.'],
+ membership:['Membership & follow-up','Read-only member directory, membership and visitor form review, visitor follow-up and membership statistics. Account linking, record changes, exports, department assignments and targeted messages are full-access only.'],
  events:['Programmes & attendance','Create and manage programmes, registrations, event forms, check-in and attendance. Access member names as needed for registration.'],
  bbc:['BBC examiner','Create and manage Bible competition exams, participant access, questions, results and reviews.'],
  editor:['Website content editor','Publish or edit website content, including announcements, sermons, news and ministries. Church-wide settings remain owner-only.'],
@@ -15,9 +15,9 @@ const label=key=>roles[key]?.[0]||key;
 function render(el){
  if(!el)return;
  let primary=false,requireAll=false,staff=[],found=null,busy=false;
- el.innerHTML='<section class="card"><h2>Staff access</h2><p>Choose what each staff account can manage. Your primary owner access cannot be removed here. Staff must use their own verified My Oasis account. Full access, membership and website content editors require an authenticator; limited roles may use email and password unless the all-staff policy is enabled.</p><form data-staff-search><label class="field">Exact email of staff account<input type="email" name="email" required autocomplete="off" placeholder="name@example.com"></label><button class="btn" type="submit">Find account</button></form><div data-staff-found class="ops-section"></div><div data-staff-status class="status" role="status" aria-live="polite"></div></section><section class="card ops-section"><div class="ops-top"><h2>Current administrators</h2><button type="button" class="btn outline small" data-staff-refresh>Refresh</button></div><div data-staff-list>Loading…</div></section><section class="card ops-section"><h2>What each role can do</h2><div class="grid two">'+Object.entries(roles).map(([k,[title,desc]])=>'<article><h3>'+E(title)+'</h3><p>'+E(desc)+'</p></article>').join('')+'</div></section>';
+ el.innerHTML='<section class="card"><h2>Staff access</h2><p>Choose what each staff account can manage. Your primary owner access cannot be removed here. Staff must use their own verified My Oasis account. Full access and website content editors require an authenticator; limited roles may use email and password unless the all-staff policy is enabled.</p><form data-staff-search><label class="field">Exact email of staff account<input type="email" name="email" required autocomplete="off" placeholder="name@example.com"></label><button class="btn" type="submit">Find account</button></form><div data-staff-found class="ops-section"></div><div data-staff-status class="status" role="status" aria-live="polite"></div></section><section class="card ops-section"><div class="ops-top"><h2>Current administrators</h2><button type="button" class="btn outline small" data-staff-refresh>Refresh</button></div><div data-staff-list>Loading…</div></section><section class="card ops-section"><h2>What each role can do</h2><div class="grid two">'+Object.entries(roles).map(([k,[title,desc]])=>'<article><h3>'+E(title)+'</h3><p>'+E(desc)+'</p></article>').join('')+'</div></section>';
  const q=s=>el.querySelector(s),say=(message,error=false)=>{const n=q('[data-staff-status]');if(!n)return;n.textContent=message;n.className='status'+(error?' error':'')};
- const requiresMfa=role=>requireAll||['owner','membership','editor'].includes(role);
+ const requiresMfa=role=>requireAll||['owner','editor'].includes(role);
  const roleHelp=role=>(roles[role]?.[1]||'')+' '+(requiresMfa(role)?'Authenticator required.':'Authenticator optional; already enrolled accounts still verify at sign-in.');
  function options(current){return Object.entries(roles).filter(([k])=>k!=='owner'||primary).map(([k,[title]])=>'<option value="'+E(k)+'" '+(current===k?'selected':'')+'>'+E(title)+'</option>').join('')}
  function editable(a){return !a.protected&&!a.self&&(a.role!=='owner'||primary)}
@@ -46,4 +46,5 @@ function render(el){
 }
 g.OasisStaffAccess={render,roles,label};
 })(window);
+
 
