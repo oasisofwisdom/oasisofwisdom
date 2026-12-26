@@ -91,12 +91,24 @@ function playTile(host,video,title){
  host.dataset.oasisVideo=id;host.dataset.video='https://www.youtube-nocookie.com/embed/'+id;
  host.innerHTML='<img class="live-cover-photo" src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" alt="" loading="lazy"><button type="button" class="watch-play play-video" aria-label="'+esc(title)+'"><span aria-hidden="true">▶</span></button>';
 }
-function setRecentStream(video,live){
+function setRecentStream(video,live,root='/'){
  const host=document.getElementById('recent-stream-player'),label=document.getElementById('recent-stream-title'),latest=normalizeVideo(video).find(v=>v.videoId!==live?.videoId);
  if(!host||!latest)return;
- playTile(host,latest,'Watch '+latest.title);
+ const id=latest.videoId,playing=host.dataset.oasisVideo===id&&host.querySelector('iframe');
+ // Keep the original three-pastor cover while the latest playable recording changes.
+ if(!playing){
+  if(!host.querySelector('.leadership-mosaic')){
+   host.innerHTML='<div class="leadership-mosaic"><img src="'+esc(root+'assets/gallery/go-2.webp')+'" alt="Rev. COS Fawenu" loading="lazy"><img src="'+esc(root+'assets/gallery/mrs-cos-2.webp')+'" alt="Rev. Mrs. COS Fawenu" loading="lazy"><img src="'+esc(root+'assets/gallery/bob-1.webp')+'" alt="Rev. Dr. BOB Fawenu" loading="lazy"></div>';
+  }
+  let button=host.querySelector('.watch-play');
+  if(!button||button.tagName!=='BUTTON'){
+   const old=button;button=document.createElement('button');button.type='button';button.className='watch-play play-video';button.innerHTML='<span aria-hidden="true">▶</span>';if(old)old.replaceWith(button);else host.append(button);
+  }
+  button.setAttribute('aria-label','Watch '+latest.title);
+ }
+ host.dataset.oasisVideo=id;host.dataset.video='https://www.youtube-nocookie.com/embed/'+id;
  if(label)label.textContent='Latest recording: '+latest.title;
- const link=host.closest('.watch-card')?.querySelector('.watch-source');if(link){link.href='https://www.youtube.com/watch?v='+latest.videoId;link.textContent='Open recording on YouTube ↗'}
+ const link=host.closest('.watch-card')?.querySelector('.watch-source');if(link){link.href='https://www.youtube.com/watch?v='+id;link.textContent='Open recording on YouTube ↗'}
 }
 function setLiveStream(state,settings,root){
  const card=document.querySelector('.watch-grid .watch-card'),host=card?.querySelector('.watch-visual'),h=card?.querySelector('h3'),p=card?.querySelector('.watch-details p'),link=card?.querySelector('.watch-source');if(!host||!h||!p||!link)return;
@@ -110,7 +122,7 @@ function setLiveStream(state,settings,root){
  }
  // Only confirmed live gets a badge. Lost feed checks must not keep showing yesterday's stream.
  if(host.dataset.oasisVideo||host.dataset.video||!host.querySelector('.live-cover-photo')){delete host.dataset.oasisVideo;delete host.dataset.video;host.innerHTML='<img class="live-cover-photo" src="'+esc(root+'assets/gallery/go-4.webp')+'" alt="Rev. COS Fawenu preaching" loading="lazy"><a class="watch-play" href="https://www.youtube.com/@oasisofwisdom/live" target="_blank" rel="noopener" aria-label="Open Oasis live channel"><span aria-hidden="true">▶</span></a>'}
- h.textContent='Watch live';p.textContent=fresh&&live.status==='offline'?'Not live right now. Watch the latest recording below.':'Live status is being checked. Visit the live channel if a service is on air.';link.href='https://www.youtube.com/@oasisofwisdom/live';link.textContent='Open live channel ↗';
+ h.textContent='Watch live';p.textContent=fresh&&live.status==='offline'?'Watch our church services here in real time. We are not live right now.':'Watch our church services live here. Checking whether a broadcast is on air.';link.href='https://www.youtube.com/@oasisofwisdom/live';link.textContent='Open live channel ↗';
 }
 async function mediaStatus(){if(!global.OasisAPI?.configured)throw Error('Media connection unavailable');const rows=await global.OasisAPI.rest('oasis_media_status','select=*&id=eq.true');if(!rows?.[0])throw Error('Media status unavailable');return rows[0]}
 async function mount(settings={},opts={}){
@@ -118,10 +130,10 @@ async function mount(settings={},opts={}){
  const radio=createRadio(el,root),library=createLibrary(radio,opts.manual||[],root),refreshButton=document.getElementById('refresh-episodes');
  let data={podcast:[],video:[],artwork:''},cache=getCache(),lastAttempt=cache?.saved||0,inFlight=false;
  try{data=await snapshot(root)}catch{}
- const archive=data.video||[];let remote=null;setRecentStream(archive);
+ const archive=data.video||[];let remote=null;setRecentStream(archive,null,root);
  if(cache?.podcast?.length)data={...data,...cache,video:data.video||[]};
  function update(fresh){radio.setTracks(data.podcast,data.artwork);library?.set(data.podcast,data.video,data.artwork,fresh)}
- let mediaFlight=false;async function refreshMedia(){if(mediaFlight)return;mediaFlight=true;try{const current=await mediaStatus(),next=mergeVideo(current.videos,archive);const changed=JSON.stringify(next)!==JSON.stringify(data.video);remote=current;data.video=next;setLiveStream(current,settings,root);setRecentStream(next,current.live?.status==='live'?current.live:null);if(changed)update(!!cache)}catch{setLiveStream(remote,settings,root)}finally{mediaFlight=false}}
+ let mediaFlight=false;async function refreshMedia(){if(mediaFlight)return;mediaFlight=true;try{const current=await mediaStatus(),next=mergeVideo(current.videos,archive);const changed=JSON.stringify(next)!==JSON.stringify(data.video);remote=current;data.video=next;setLiveStream(current,settings,root);setRecentStream(next,current.live?.status==='live'?current.live:null,root);if(changed)update(!!cache)}catch{setLiveStream(remote,settings,root)}finally{mediaFlight=false}}
  update(!!cache&&Date.now()-cache.saved<RSS_REFRESH_MS);
  async function refresh(force=false){
   if(inFlight||(!force&&Date.now()-lastAttempt<RSS_REFRESH_MS))return;

@@ -1,0 +1,31 @@
+/* Media pages: readable service labels on phones and larger screens. */
+.watch-grid .watch-details {
+  align-items: flex-start;
+  padding: clamp(16px, 2.6vw, 24px);
+  gap: 16px;
+}
+.watch-grid .watch-details > div { min-width: 0; flex: 1; }
+.watch-grid .watch-details h3 {
+  font-size: clamp(1.35rem, 2.1vw, 1.65rem);
+  font-weight: 750;
+  line-height: 1.25;
+  margin: 0;
+}
+.watch-grid .watch-details p {
+  font-size: 1.05rem;
+  line-height: 1.55;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+.watch-grid .watch-source {
+  font-size: .95rem;
+  line-height: 1.4;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+@media (max-width: 720px) {
+  .watch-grid .watch-details { flex-direction: column; align-items: stretch; gap: 10px; padding: 16px 18px 19px; }
+  .watch-grid .watch-details h3 { font-size: 1.4rem; }
+  .watch-grid .watch-details p { font-size: 1.05rem; }
+  .watch-grid .watch-source { align-self: flex-start; margin-top: 0; }
+}
