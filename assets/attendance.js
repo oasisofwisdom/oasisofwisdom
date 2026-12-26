@@ -47,6 +47,14 @@ async function staff(el,role,preferred=''){
  $('[data-att-guest]').onsubmit=async e=>{e.preventDefault();if(busy)return;if(!session()||!navigator.onLine){say('Visitor names require a connection. Please record them when online.',true);return}busy=true;try{const r=await call('staff_guest',{programme_id:selected,name:e.target.elements.name.value.trim()});say('Visitor checked in: '+r.name);e.target.reset();await stats()}catch(err){say(err.message,true)}finally{busy=false}};
  $('[data-att-sync]').onclick=sync;showQueue();await stats();const onOnline=()=>{if(el.isConnected)sync();else g.removeEventListener('online',onOnline)};g.addEventListener('online',onOnline);if(queue.length&&navigator.onLine)sync();
 }
+async function membershipCard(el){
+ if(!el)return;el.innerHTML='<section class="card"><h2>My membership card</h2><p>Loading your verified membership card…</p></section>';
+ try{const data=await call('portal_card');if(!el.isConnected)return;
+ const own=data.card;el.innerHTML='<section class="card"><div class="ops-top"><div><h2>My membership card</h2><p>Show this card to an authorised usher on arrival.</p></div></div>'+(own?'<div class="ops-qr"><div data-overview-member-qr></div><div><p class="ops-note">Membership number</p><strong style="font-size:1.8rem;letter-spacing:.025em">'+E(own.code)+'</strong><h3>'+E(own.name)+'</h3>'+btn('Enlarge or download QR','data-overview-card')+'</div></div>':'<p>Your card will appear here once the church verifies and links your membership record.</p>')+(data.dependants?.length?'<details class="ops-section"><summary>Verified dependants ('+data.dependants.length+')</summary>'+data.dependants.map(x=>'<p>'+E(x.name)+' · '+E(x.code)+' '+btn('Show QR','data-overview-child="'+E(x.id)+'"')+'</p>').join('')+'</details>':'')+'</section>';
+ if(own){const qr=qrCanvas(own.code);qr.style.width='150px';qr.style.maxWidth='100%';qr.style.height='auto';el.querySelector('[data-overview-member-qr]').append(qr);el.querySelector('[data-overview-card]').onclick=()=>card(own.name,own.code)}
+ el.querySelectorAll('[data-overview-child]').forEach(b=>b.onclick=()=>{const x=data.dependants.find(x=>x.id===b.dataset.overviewChild);if(x)card(x.name,x.code)});
+ }catch(e){if(el.isConnected)el.innerHTML='<section class="card"><h2>My membership card</h2><p>Unable to load your card. Refresh My Oasis to try again.</p></section>'}
+}
 async function portal(el,account,scanned,onDone){
  if(!el)return;el.innerHTML='<p>Loading attendance and membership card…</p>';
  try{const [data,allSessions]=await Promise.all([call('portal_card'),call('portal_sessions')]);const sessions=scanned?allSessions.filter(s=>s.code===scanned):allSessions;const info=scanned&&!sessions.length?await call('portal_session_info',{code:scanned}).catch(()=>({message:'This attendance QR is not currently available.'})):null;if(!el.isConnected)return;const own=account.state==='approved'?account.member_id:null;
@@ -55,5 +63,5 @@ async function portal(el,account,scanned,onDone){
  const b=el.querySelector('[data-my-card]');if(b)b.onclick=()=>card(data.card.name,data.card.code);el.querySelectorAll('[data-child-card]').forEach(b=>b.onclick=()=>{const x=data.dependants.find(x=>x.id===b.dataset.childCard);card(x.name,x.code)})
  }catch(e){if(el.isConnected)el.textContent=e.message}
 }
-g.OasisAttendance={staff,portal,card,codeFor};
+g.OasisAttendance={staff,portal,membershipCard,card,codeFor};
 })(window);

@@ -31,16 +31,35 @@ function parseRSS(xml){
 }
 function normalizePodcast(arr){return (Array.isArray(arr)?arr:[]).filter(x=>x&&x.title&&https(x.audio)).map(x=>({...x,id:String(x.id||x.audio),audio:https(x.audio),url:https(x.url)}))}
 function videoIdFromText(value){const m=String(value||'').match(/(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/i);return m?.[1]||''}
-function mergeVideo(dynamic,archive){const rows=new Map(normalizeVideo(archive).map(v=>[v.videoId,v]));for(const v of normalizeVideo(dynamic)){const old=rows.get(v.videoId)||{};rows.set(v.videoId,{...old,...v,thumbnail:v.thumbnail||old.thumbnail||'',date:old.date||'',sortDate:v.published||old.date||'',streamOrder:undefined})}return [...rows.values()].sort((a,b)=>(b.sortDate||b.date||'').localeCompare(a.sortDate||a.date||'')||(a.streamOrder??1e5)-(b.streamOrder??1e5)).map((v,i)=>({...v,streamOrder:i}))}
+function mergeVideo(dynamic,archive){const rows=new Map(normalizeVideo(archive).map(v=>[v.videoId,v]));for(const v of normalizeVideo(dynamic)){const old=rows.get(v.videoId)||{};rows.set(v.videoId,{...old,...v,thumbnail:v.thumbnail||old.thumbnail||'',audioTitle:v.audioTitle||old.audioTitle||'',date:old.date||v.date||'',sortDate:v.published||old.date||'',streamOrder:undefined})}return [...rows.values()].sort((a,b)=>(b.sortDate||b.date||'').localeCompare(a.sortDate||a.date||'')||(a.streamOrder??1e5)-(b.streamOrder??1e5)).map((v,i)=>({...v,streamOrder:i}))}
 function normalizeVideo(arr){return (Array.isArray(arr)?arr:[]).filter(x=>x&&x.source==='youtube-live'&&x.title&&/^[A-Za-z0-9_-]{11}$/.test(x.videoId)).map(x=>({...x,thumbnail:https(x.thumbnail)}))}
+// Preserve sermon/series identifiers and preacher names. Match complete titles or an explicit
+// archive alias, not loose keywords. Keep alternate video recordings within the same card.
+const sermonKey=v=>normal(String(v||'').replace(/\b(?:rev|reverend)\.?\s+/gi,'rev ').replace(/\b(?:bro|brother)\.?\s+/gi,'bro '));
+const sermonKeys=x=>new Set([sermonKey(x.title),sermonKey(x.audioTitle)].filter(Boolean));
+const intersects=(a,b)=>[...a].some(k=>b.has(k));
+function closeRecording(a,b){const da=Date.parse(a.date||a.published||a.sortDate||''),db=Date.parse(b.date||b.published||b.sortDate||'');return !Number.isFinite(da)||!Number.isFinite(db)||Math.abs(da-db)<=21*86400000}
 function combine(podcast,video,manual=[]){
- const rows=[],match=new Map(),byId=new Map(),seen=new Set();
- for(const a of normalizePodcast(podcast)){const k=normal(a.title);const r={...a,key:'a:'+a.id};rows.push(r);if(!match.has(k))match.set(k,r);if(a.youtubeId)byId.set(a.youtubeId,r)}
- for(const v of normalizeVideo(video)){if(seen.has(v.videoId))continue;seen.add(v.videoId);const k=normal(v.audioTitle||v.title);let r=byId.get(v.videoId)||match.get(k);if(r&&!r.videoId&&(!r.youtubeId||r.youtubeId===v.videoId)){Object.assign(r,{videoId:v.videoId,thumbnail:v.thumbnail,thumbSheet:v.thumbSheet,thumbCol:v.thumbCol,thumbRow:v.thumbRow,streamOrder:v.streamOrder,videoTitle:v.title,sortDate:v.published||v.sortDate})}else if(!r||r.videoId!==v.videoId){r={...v,key:'v:'+v.videoId};rows.push(r)}}
- for(const m of manual||[]){const k=normal(m.title),r=match.get(k);if(r)continue;let u=https(m.url);if(!u)continue;let id='';try{const parsed=new URL(u);if(['youtube.com','www.youtube.com','m.youtube.com'].includes(parsed.hostname))id=parsed.searchParams.get('v')||'';else if(parsed.hostname==='youtu.be')id=parsed.pathname.slice(1)}catch{}
-  if(id&&!/^[A-Za-z0-9_-]{11}$/.test(id))id='';
-  const existing=rows.find(x=>id&&x.videoId===id);if(existing)continue;
-  rows.push({key:'m:'+m.slug,title:m.title,date:m.date||'',preacher:m.preacher,description:m.description,videoId:id,external:u});
+ const audioRows=[],audioSeen=new Set(),rows=[],videos=normalizeVideo(video),seen=new Set();
+ for(const a of normalizePodcast(podcast)){if(audioSeen.has(a.id)||audioSeen.has(a.audio))continue;audioSeen.add(a.id);audioSeen.add(a.audio);const r={...a,key:'a:'+a.id,recordings:[]};audioRows.push(r);rows.push(r)}
+ for(const m of manual||[]){const u=https(m.url),id=videoIdFromText(u);if(id&&m.title)videos.push({...m,videoId:id,source:'youtube-live',external:u,thumbnail:''})}
+ // Prefer explicit podcast links or curated archive matches, then the newest channel recordings.
+ videos.sort((a,b)=>Number(audioRows.some(r=>r.youtubeId===b.videoId))-Number(audioRows.some(r=>r.youtubeId===a.videoId))||Number(!!b.audioTitle)-Number(!!a.audioTitle)||(a.streamOrder??1e9)-(b.streamOrder??1e9));
+ for(const v of videos){
+  if(seen.has(v.videoId))continue;seen.add(v.videoId);
+  const keys=sermonKeys(v);
+  const linked=audioRows.filter(a=>a.youtubeId===v.videoId);
+  const candidates=audioRows.filter(a=>(!a.youtubeId||a.youtubeId===v.videoId||a.recordings.some(x=>intersects(sermonKeys(x),keys)&&closeRecording(x,v)))&&intersects(sermonKeys(a),keys)&&closeRecording(a,v));
+  let row=linked.length===1?linked[0]:candidates.length===1?candidates[0]:null;
+  // Multiple uploads of the same sermon stay on one card, but distant dates or ambiguous episodes remain separate.
+  if(!row){const groups=rows.filter(r=>r.recordings?.some(x=>intersects(sermonKeys(x),keys)&&closeRecording(x,v)));if(groups.length===1)row=groups[0]}
+  if(!row){row={...v,key:'v:'+v.videoId,recordings:[]};rows.push(row)}
+  row.recordings.push(v);
+  if(row.recordings.length===1){Object.assign(row,{videoId:v.videoId,thumbnail:v.thumbnail,thumbSheet:v.thumbSheet,thumbCol:v.thumbCol,thumbRow:v.thumbRow,streamOrder:v.streamOrder,videoTitle:v.title,sortDate:v.published||v.sortDate||v.date||''})}
+  else {row.streamOrder=Math.min(row.streamOrder??Infinity,v.streamOrder??Infinity);const date=v.published||v.sortDate||v.date||'';if(date>(row.sortDate||''))row.sortDate=date}
+ }
+ for(const m of manual||[]){const u=https(m.url);if(!u||videoIdFromText(u)||rows.some(r=>sermonKey(r.title)===sermonKey(m.title)))continue;
+  rows.push({key:'m:'+m.slug,title:m.title,date:m.date||'',preacher:m.preacher,description:m.description,external:u,recordings:[]});
  }
  return rows.sort((a,b)=>(b.date||b.sortDate||b.published||'').localeCompare(a.date||a.sortDate||a.published||''));
 }
@@ -78,12 +97,12 @@ function createLibrary(radio,manual,root=''){
  const matches=r=>type==='all'||type==='both'&&r.audio&&r.videoId||type==='audio'&&r.audio||type==='video'&&r.videoId;
  function paint(){let q=normal(search.value),list=rows.filter(r=>matches(r)&&(!q||normal([r.title,r.preacher,r.description,r.date].join(' ')).includes(q)));if(type==='video'||type==='both')list.sort((a,b)=>(a.streamOrder??Infinity)-(b.streamOrder??Infinity));more.hidden=list.length<=shown;
  grid.innerHTML=list.length?list.slice(0,shown).map(r=>{
-  const p=titleParts(r.title),thumb=videoThumbnail(r,root);const category=r.audio&&r.videoId?'Video & audio':r.videoId?'Service video':'Audio';return '<article class="sermon-card"><div class="sermon-thumb '+(r.videoId?'is-video':'')+'">'+(thumb?thumb:'<div class="audio-emblem" aria-hidden="true">♫</div><div class="audio-emblem-label">Sermon audio</div>')+'<span>'+esc(category)+'</span></div><div class="sermon-info"><h3>'+esc(p.name===p.name.toUpperCase()?p.name.toLowerCase().replace(/(^|[\s(:])([a-z])/g,(_,prefix,letter)=>prefix+letter.toUpperCase()):p.name)+'</h3><p class="sermon-meta">'+esc([p.speaker||r.preacher,dateLabel(r.date)||r.age,durationLabel(r.duration)].filter(Boolean).join(' · '))+'</p><div class="sermon-buttons">'+(r.videoId?'<button class="btn small" data-watch="'+esc(r.key)+'">▶ Watch</button>':'')+(r.audio?'<button class="btn outline small" data-listen="'+esc(r.key)+'">♫ Listen</button>':'')+(!r.audio&&!r.videoId&&r.external?'<a class="btn outline small" href="'+esc(r.external)+'" target="_blank" rel="noopener">Open sermon</a>':'')+((r.videoId||r.audio||r.external)?'<a class="btn outline small" href="'+root+'member/#save='+encodeURIComponent(r.videoId?'https://www.youtube.com/watch?v='+r.videoId:r.audio||r.external)+'&amp;title='+encodeURIComponent(p.name)+'" target="_blank" rel="noopener">Save to My Oasis</a>':'')+'</div></div></article>';
+  const p=titleParts(r.title),thumb=videoThumbnail(r,root);const category=r.audio&&r.videoId?'Video & audio':r.videoId?'Service video':'Audio';return '<article class="sermon-card"><div class="sermon-thumb '+(r.videoId?'is-video':'')+'">'+(thumb?thumb:'<div class="audio-emblem" aria-hidden="true">♫</div><div class="audio-emblem-label">Sermon audio</div>')+'<span>'+esc(category)+'</span></div><div class="sermon-info"><h3>'+esc(p.name===p.name.toUpperCase()?p.name.toLowerCase().replace(/(^|[\s(:])([a-z])/g,(_,prefix,letter)=>prefix+letter.toUpperCase()):p.name)+'</h3><p class="sermon-meta">'+esc([p.speaker||r.preacher,dateLabel(r.date)||r.age,durationLabel(r.duration)].filter(Boolean).join(' · '))+'</p><div class="sermon-buttons">'+(r.videoId?'<button class="btn small" data-watch="'+esc(r.key)+'">▶ Watch</button>':'')+(r.audio?'<button class="btn outline small" data-listen="'+esc(r.key)+'">♫ Listen</button>':'')+(!r.audio&&!r.videoId&&r.external?'<a class="btn outline small" href="'+esc(r.external)+'" target="_blank" rel="noopener">Open sermon</a>':'')+((r.videoId||r.audio||r.external)?'<a class="btn outline small" href="'+root+'member/#save='+encodeURIComponent(r.videoId?'https://www.youtube.com/watch?v='+r.videoId:r.audio||r.external)+'&amp;title='+encodeURIComponent(p.name)+'" target="_blank" rel="noopener">Save to My Oasis</a>':'')+'</div>'+(r.recordings?.length>1?'<details><summary>Other video recordings ('+(r.recordings.length-1)+')</summary>'+r.recordings.slice(1).map((v,i)=>'<button class="btn outline small" data-watch="'+esc(r.key)+'" data-video-id="'+esc(v.videoId)+'">Watch recording '+(i+2)+'</button>').join(' ')+'</details>':'')+'</div></article>';
  }).join(''):'<div class="empty">No messages match your search. Try another title or filter.</div>';
  }
  grid.addEventListener('error',e=>{const img=e.target;if(img?.dataset?.thumbFallback){const fallback=img.dataset.thumbFallback;delete img.dataset.thumbFallback;img.className='sermon-video-image';img.removeAttribute('style');img.src=fallback}},true);
  search.addEventListener('input',()=>{shown=12;paint()});filters.addEventListener('click',e=>{const b=e.target.closest('[data-sermon-filter]');if(!b)return;type=b.dataset.sermonFilter;shown=12;filters.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));paint()});more.onclick=()=>{shown+=12;paint()};
- grid.addEventListener('click',e=>{const b=e.target.closest('[data-watch],[data-listen]');if(!b)return;const r=rows.find(x=>x.key===(b.dataset.watch||b.dataset.listen));if(!r)return;if(b.dataset.watch)openVideo(r,radio);else{radio?.play(r);document.getElementById('radio')?.scrollIntoView({behavior:'smooth',block:'nearest'})}});
+ grid.addEventListener('click',e=>{const b=e.target.closest('[data-watch],[data-listen]');if(!b)return;const r=rows.find(x=>x.key===(b.dataset.watch||b.dataset.listen));if(!r)return;if(b.dataset.watch){const alt=b.dataset.videoId&&r.recordings?.find(v=>v.videoId===b.dataset.videoId);openVideo(alt?{...r,videoId:alt.videoId}:r,radio)}else{radio?.play(r);document.getElementById('radio')?.scrollIntoView({behavior:'smooth',block:'nearest'})}});
  return {set(podcast,video,artwork,updated){rows=combine(podcast,video,manual);art=artwork;paint();if(status)status.textContent=updated?'Podcast feed refreshed':'Saved message catalogue'},status(message){if(status)status.textContent=message}};
 }
 function playTile(host,video,title){
