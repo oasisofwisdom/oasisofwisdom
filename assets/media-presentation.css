@@ -29,3 +29,75 @@
   .watch-grid .watch-details p { font-size: 1.05rem; }
   .watch-grid .watch-source { align-self: flex-start; margin-top: 0; }
 }
+
+/* Keep the radio player primary and use multiple landscape photographs beside it. */
+.radio-gallery {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(120px, 1fr));
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  max-height: 1100px;
+  align-self: stretch;
+}
+.radio-gallery-photo {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 12px;
+  background: #173e2b;
+}
+.radio-gallery-photo img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+}
+.radio-gallery-feature::after {
+  content: "";
+  position: absolute;
+  inset: 32% 0 0;
+  background: linear-gradient(transparent, #081b11df);
+  pointer-events: none;
+}
+.radio-gallery-caption {
+  position: absolute;
+  z-index: 1;
+  inset: auto 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #fff;
+}
+.radio-gallery-caption strong {
+  font: 500 clamp(1.3rem, 2vw, 1.8rem)/1.1 var(--serif);
+  text-shadow: 0 1px 5px #081b11b0;
+}
+.radio-gallery-caption span { font-size: .85rem; color: #e9f0e7; }
+
+/* Tablet: keep the photos together in a row below the full-width player. */
+@media (max-width: 850px) {
+  .media-listen-layout { grid-template-columns: minmax(0, 1fr); }
+  .radio-gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 8px;
+    max-height: none;
+  }
+  .radio-gallery-photo { aspect-ratio: 3 / 2; }
+  .radio-gallery-caption { inset: auto 10px 9px; }
+  .radio-gallery-caption strong { font-size: 1.15rem; }
+  .radio-gallery-caption span { font-size: .78rem; }
+}
+/* Phones: a featured landscape and two smaller landscape photos below it. */
+@media (max-width: 600px) {
+  .radio-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .radio-gallery-feature { grid-column: 1 / -1; aspect-ratio: 2 / 1; }
+  .radio-gallery-caption { inset: auto 14px 12px; }
+  .radio-gallery-caption strong { font-size: 1.35rem; }
+}
