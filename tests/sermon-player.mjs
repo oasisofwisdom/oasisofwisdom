@@ -64,7 +64,7 @@ portalDoc.body.appended.querySelector('#mini-next').onclick();assert.equal(porta
 portalDoc.media.close();assert(!storage.has('oasis-podcast-handoff-v1'));
 const privateDoc=handoffFixture(new Map(),true,true);await privateDoc.media.mount({},{root:'/',portal:true});privateDoc.host.querySelector('#shuffle-sermon').onclick();assert.equal(privateDoc.wire.length,0);
 const memberSource=fs.readFileSync(new URL('../assets/member-portal.js',import.meta.url),'utf8'),memberPage=fs.readFileSync(new URL('../member/index.html',import.meta.url),'utf8');
-assert(memberSource.includes('media:portalMedia'));assert(memberSource.includes("data-pane=\"media\""));assert(!memberSource.includes("if(id==='media'){location.assign"));assert(memberSource.includes("g.OasisMedia?.unmount()"));assert(memberSource.includes("g.OasisMedia?.close()"));assert(memberSource.includes("portal:true,saved:pendingSavedSermon"));assert(memberPage.includes("frame-src 'none'"));assert(memberPage.includes("form-action 'none'"));assert(memberPage.includes('/assets/media.js?v=20261228podcast3'));assert(!memberPage.includes('analytics-tracker.js'));
+assert(memberSource.includes('media:portalMedia'));assert(memberSource.includes("data-pane=\"media\""));assert(!memberSource.includes("if(id==='media'){location.assign"));assert(memberSource.includes("g.OasisMedia?.unmount()"));assert(memberSource.includes("g.OasisMedia?.close()"));assert(memberSource.includes("portal:true,saved:pendingSavedSermon"));assert(memberPage.includes("frame-src 'none'"));assert(memberPage.includes("form-action 'none'"));assert(memberPage.includes('/assets/media.js?v=20261228media4'));assert(!memberPage.includes('analytics-tracker.js'));
 console.log('Secure My Oasis: public episode handoff, exact position, no duplicated start, persistent portal player, anonymous media-only analytics, privacy signal, close and security invariants passed.');
 
 // New feed checks must run even when a recently saved catalogue is available.
@@ -119,3 +119,17 @@ assert(relayCall&&relayCall[0].endsWith('?id='+first.id));
 assert.equal(relayCall[1].headers.apikey,'publishable-fixture');
 assert.equal(relayCall[1].credentials,'omit');assert(!relayCall[1].headers.Authorization);
 console.log('Cross-origin denial falls back to the catalogue-only relay using a public ID and publishable key, not a member token.');
+const beforeVideo=calls.length,videoCount=media.trackVideoPlayback('UZ0DXDjORMw',false);
+assert(!videoCount(3));assert(!videoCount(2));assert(videoCount(1));assert(!videoCount(1));assert.equal(calls.length,beforeVideo+1);assert.equal(calls.at(-1)[0],'video_play');
+const liveCount=media.trackVideoPlayback('UZ0DXDjORMx',true);assert(liveCount(1));assert.equal(calls.at(-1)[0],'live_play');
+const unknownCount=media.trackVideoPlayback('UZ0DXDjORMx',false,false);unknownCount(1);assert.equal(calls.length,beforeVideo+2);
+assert(media.saveLink('https://example.invalid/a.mp3','A & B').includes('title=A%20%26%20B'));
+const savedFixture=handoffFixture(new Map(),true),savedItems=[];
+savedFixture.media.configurePortal(()=>{},async item=>{savedItems.push(item)},url=>savedItems.some(x=>x.url===url));
+await savedFixture.media.mount({},{root:'/',portal:true});savedFixture.host.querySelector('#shuffle-sermon').onclick();
+const saveDock=savedFixture.body.appended,saveAudio=saveDock.querySelector('#sermon-audio');const saveSrc=saveAudio.src;
+await saveDock.querySelector('#mini-save').onclick();assert.equal(savedItems.length,1);assert.equal(savedItems[0].url,saveSrc);
+assert(!saveAudio.paused);assert(saveDock.querySelector('#mini-save').disabled);assert(savedFixture.host.querySelector('#radio-save').disabled);
+assert(savedFixture.host.querySelector('#radio-status').textContent.includes('Saved to My Oasis'));
+assert(media.radioMarkup().includes('radio-save'));
+console.log('Video playback counts start only on PLAYING, are deduplicated per player session, and distinguish live; podcast bookmark saves in place and syncs both controls.');
