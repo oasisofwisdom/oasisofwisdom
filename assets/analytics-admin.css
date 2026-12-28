@@ -26,3 +26,13 @@
 .analytics-report td,.analytics-report th{white-space:normal}
 @media(max-width:600px){.analytics-controls label{flex-basis:calc(50% - 12px)}.analytics-controls button{flex:1 1 135px}.analytics-controls label:first-child{flex-basis:100%}.analytics-report h2{font-size:1.2rem}}
 @media print{body.analytics-print .admin-sidebar,body.analytics-print .admin-content> .split,body.analytics-print #admin-status,body.analytics-print .analytics-toolbar{display:none!important}body.analytics-print .admin-shell{display:block!important}body.analytics-print .admin-content{padding:0!important;width:100%!important}body.analytics-print .analytics-panel,body.analytics-print .analytics-stat{break-inside:avoid}body.analytics-print .analytics-report .table-scroll{max-height:none;overflow:visible}body.analytics-print .analytics-report h2{break-after:avoid}body.analytics-print{color:#111;background:white}}
+.analytics-recordings{list-style:none;padding:0;margin:0}
+.analytics-recordings li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(115,150,130,.22)}
+.analytics-recordings li:last-child{border-bottom:0}
+.analytics-recordings li>div:first-child{min-width:0;overflow-wrap:anywhere}
+.analytics-recordings li strong{display:block;font-size:.9rem;line-height:1.35}
+.analytics-recordings li small{display:block;color:inherit;opacity:.72;font-size:.72rem;margin-top:4px}
+.analytics-recording-count{text-align:right;min-width:42px;flex:none}
+.analytics-recording-count strong{font-size:1.25rem!important;color:var(--accent,#28845f);font-variant-numeric:tabular-nums}
+.analytics-recording-more{margin-top:6px}
+.analytics-recording-more summary{cursor:pointer;font-weight:650;padding:9px 0}

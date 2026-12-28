@@ -97,3 +97,45 @@
 @media(max-width:850px){.portal-media-layout{grid-template-columns:minmax(0,1fr)}.portal-media-layout .radio-panel{padding:18px}}
 
 .podcast-original{color:#e8d4a2;text-decoration:underline;white-space:normal}
+/* Bookmark controls: keep the primary transport uncluttered. */
+.radio-panel .radio-playback-settings{flex-wrap:wrap}
+.radio-secondary-actions{display:flex;justify-content:flex-end;gap:6px;min-width:0;flex-wrap:wrap}
+.radio-now .podcast-save{width:auto;padding:0 9px;border:1px solid #9bb8a55e;font-size:.78rem;white-space:nowrap}
+.radio-now .podcast-save svg{width:17px;height:17px}
+.podcast-save[aria-pressed=true],.mini-save[aria-pressed=true]{color:#e7d3a0;opacity:1}
+.mini-save{width:34px;height:40px;color:#e7d3a0}
+.mini-save svg{width:19px;height:19px}
+.mini-player-top{gap:8px}
+@media(max-width:600px){
+ .radio-panel .radio-playback-settings{flex-wrap:wrap}
+ .radio-secondary-actions{flex:1 1 auto}
+ .radio-now .podcast-save span{font-size:0}
+ .radio-now .podcast-save span:after{content:"Save";font-size:.82rem}
+ .radio-now .podcast-save[aria-pressed=true] span:after{content:"Saved"}
+}
+@media(max-width:359px){.radio-secondary-actions{justify-content:space-between;flex:1 1 100%}.radio-now .podcast-save,.radio-now .podcast-download{flex:1}.mini-player-top{gap:6px}.mini-save{width:32px}}
+/* The video theatre surrounds the official, fully usable YouTube player. */
+.oasis-video-theatre{box-sizing:border-box;max-width:min(1040px,calc(100vw - 24px));width:100%;max-height:calc(100dvh - 26px);overflow:auto;border:1px solid #557665;border-radius:17px;padding:18px;background:#102b20;color:#f3f7f1;box-shadow:0 20px 65px #0008}
+.oasis-video-theatre::backdrop{background:#07130de8}
+.oasis-video-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 14px}
+.oasis-video-header>div{min-width:0}
+.oasis-video-header h2{font:700 clamp(1rem,2.4vw,1.5rem)/1.35 system-ui,sans-serif;overflow-wrap:anywhere;color:inherit;margin:0}
+.oasis-video-header p{margin:5px 0 0;font-size:.83rem;color:#c7d8cb}
+.oasis-video-header .video-close{width:40px;height:40px;background:#ffffff10;color:#e8f0e8}
+.oasis-video-theatre .video-frame{background:#000;border-radius:10px;overflow:hidden;margin:0;aspect-ratio:16/9;min-height:200px}
+.oasis-video-theatre iframe{display:block;width:100%;height:100%;border:0}
+.oasis-video-status:empty{display:none}
+.oasis-video-status{color:#e9d7ab;font-size:.84rem;margin:8px 0 0}
+.oasis-video-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.video-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:650 .84rem/1.25 system-ui,sans-serif;background:#ffffff10;color:#f4f7f2;border:1px solid #ffffff34;border-radius:9px;padding:9px 14px;min-height:42px;box-sizing:border-box;text-decoration:none;cursor:pointer}
+.video-action:hover{background:#ffffff22}
+.video-action svg{width:18px;height:18px}
+.video-source-link{font-size:.8rem;color:#e7d3a0;margin-left:auto;white-space:nowrap}
+@media(max-width:600px){
+ .oasis-video-theatre{max-width:calc(100vw - 12px);padding:11px;border-radius:12px}
+ .oasis-video-header{gap:8px;margin-bottom:11px}
+ .oasis-video-theatre .video-frame{border-radius:6px}
+ .oasis-video-actions{gap:6px}
+ .video-action{font-size:.78rem;padding:8px 10px}
+ .video-source-link{margin-left:0}
+}

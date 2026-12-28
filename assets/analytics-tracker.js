@@ -44,12 +44,12 @@ function deliver(payload){
 function record(kind,item='',mediaContext=''){
  readRoute();
  if(!eligible||sensitive||!basicEnabled())return Promise.resolve(false);
- if(memberMedia&&!['podcast_play','video_open','live_open'].includes(kind))return Promise.resolve(false);
- if(!['page_view','podcast_play','video_open','live_open'].includes(kind))return Promise.resolve(false);
+ if(memberMedia&&!['podcast_play','video_open','live_open','video_play','live_play'].includes(kind))return Promise.resolve(false);
+ if(!['page_view','podcast_play','video_open','live_open','video_play','live_play'].includes(kind))return Promise.resolve(false);
  if(kind==='page_view'){if(seenPage)return Promise.resolve(false);seenPage=true;item=''}
  if(kind==='podcast_play'&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(item))return Promise.resolve(false);
- if(['video_open','live_open'].includes(kind)&&!/^[A-Za-z0-9_-]{11}$/.test(item))return Promise.resolve(false);
- const payload={p_kind:kind,p_page:memberMedia||kind==='podcast_play'&&mediaContext==='media'?'media':page,p_item:item,p_device:device(),p_source:memberMedia?'direct':internalNavigation?'internal':source()};
+ if(['video_open','live_open','video_play','live_play'].includes(kind)&&!/^[A-Za-z0-9_-]{11}$/.test(item))return Promise.resolve(false);
+ const payload={p_kind:kind,p_page:memberMedia||mediaContext==='media'&&(kind==='podcast_play'||kind!=='page_view'&&!['home','media','live'].includes(page))?'media':page,p_item:item,p_device:device(),p_source:memberMedia?'direct':internalNavigation?'internal':source()};
  const send=()=>{if(!basicEnabled())return Promise.resolve(false);lastDelivery='pending';return deliver(payload).then(saved=>{lastDelivery=saved===true?'recorded':'not-recorded';return saved===true}).catch(()=>{lastDelivery='failed';return false})};
  // If the browser is definitely offline, defer until it reconnects while this page is open.
  // Do not retry an ambiguous network failure, which could double count an already stored event.
