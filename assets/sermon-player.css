@@ -139,3 +139,19 @@
  .video-action{font-size:.78rem;padding:8px 10px}
  .video-source-link{margin-left:0}
 }
+
+/* Actions appear only for the current audio when the library has a matching recording. */
+.podcast-watch {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  max-width:100%;min-height:34px;padding:6px 10px;box-sizing:border-box;
+  border:1px solid #d9c17b99;border-radius:8px;background:#e7d3a016;
+  color:#f4dfa0;font:inherit;font-size:.79rem;font-weight:700;line-height:1.2;cursor:pointer;
+}
+.podcast-watch[hidden]{display:none!important}
+.podcast-watch svg{width:18px;height:18px;flex:none}
+.podcast-watch:hover{background:#e7d3a02c}
+.podcast-watch:focus-visible{outline:2px solid #e5ce8d;outline-offset:3px}
+.radio-now .podcast-watch{margin-top:8px}
+.mini-player-bottom .podcast-watch{min-height:32px;font-size:.72rem;padding:4px 7px;white-space:nowrap;flex:none}
+.mini-player-bottom #mini-status{min-width:0;flex:1;overflow-wrap:anywhere}
+@media(max-width:359px){.mini-player-bottom{flex-wrap:wrap}.mini-player-bottom #mini-status{flex:1 1 100%}}

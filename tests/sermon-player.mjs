@@ -47,10 +47,10 @@ console.log('Sermon player: synchronized speed, 15-second seeks, bounded timelin
 
 // Separate secure and public documents restore only a verified catalogue ID and position.
 function handoffFixture(storage,portal=false,privacy=false){
- const body=new Node(),host=new Node(),doc=new Node(),events={},wire=[],ls=new Map();doc.body=body;doc.createElement=()=>new Node();doc.getElementById=id=>id==='radio-player-host'?host:null;doc.querySelector=()=>null;
+ const body=new Node(),host=new Node(),doc=new Node(),events={},wire=[],opened=[],ls=new Map();doc.body=body;doc.createElement=()=>new Node();doc.getElementById=id=>id==='radio-player-host'?host:null;doc.querySelector=()=>null;
  const c=vm.createContext({document:doc,URL,URLSearchParams,Date,Math,Number,Set,Map,JSON,Intl,AbortSignal,location:{hash:''},navigator:{userAgent:'Android Mobile',doNotTrack:privacy?'1':'0'},localStorage:{getItem:k=>ls.get(k)||null,setItem:(k,v)=>ls.set(k,v)},sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},fetch:async u=>u.includes('sermon-catalog')?{ok:true,json:async()=>({podcast:pod,video,artwork:''})}:{ok:false},setInterval:()=>1,clearInterval(){},addEventListener:(k,fn)=>{events[k]=fn},removeEventListener(){},OasisAPI:{configured:false,rpc:(name,payload,auth)=>{wire.push({name,payload,auth});return Promise.resolve(true)}}});
- c.window=c;vm.runInContext(source,c);if(portal)c.OasisMedia.configurePortal(()=>{});else c.OasisAnalytics={record:(kind,id,page)=>wire.push({kind,id,page})};
- return {media:c.OasisMedia,host,body,events,wire};
+ c.window=c;c.open=(...args)=>opened.push(args);vm.runInContext(source,c);if(portal)c.OasisMedia.configurePortal(()=>{});else c.OasisAnalytics={record:(kind,id,page)=>wire.push({kind,id,page})};
+ return {media:c.OasisMedia,host,body,events,wire,opened,ls};
 }
 const storage=new Map(),publicDoc=handoffFixture(storage);await publicDoc.media.mount({},{root:'/'});
 publicDoc.host.querySelector('#shuffle-sermon').onclick();
@@ -64,8 +64,38 @@ portalDoc.body.appended.querySelector('#mini-next').onclick();assert.equal(porta
 portalDoc.media.close();assert(!storage.has('oasis-podcast-handoff-v1'));
 const privateDoc=handoffFixture(new Map(),true,true);await privateDoc.media.mount({},{root:'/',portal:true});privateDoc.host.querySelector('#shuffle-sermon').onclick();assert.equal(privateDoc.wire.length,0);
 const memberSource=fs.readFileSync(new URL('../assets/member-portal.js',import.meta.url),'utf8'),memberPage=fs.readFileSync(new URL('../member/index.html',import.meta.url),'utf8');
-assert(memberSource.includes('media:portalMedia'));assert(memberSource.includes("data-pane=\"media\""));assert(!memberSource.includes("if(id==='media'){location.assign"));assert(memberSource.includes("g.OasisMedia?.unmount()"));assert(memberSource.includes("g.OasisMedia?.close()"));assert(memberSource.includes("portal:true,saved:pendingSavedSermon"));assert(memberPage.includes("frame-src 'none'"));assert(memberPage.includes("form-action 'none'"));assert(memberPage.includes('/assets/media.js?v=20261228performance1'));assert(!memberPage.includes('analytics-tracker.js'));
+assert(memberSource.includes('media:portalMedia'));assert(memberSource.includes("data-pane=\"media\""));assert(!memberSource.includes("if(id==='media'){location.assign"));assert(memberSource.includes("g.OasisMedia?.unmount()"));assert(memberSource.includes("g.OasisMedia?.close()"));assert(memberSource.includes("portal:true,saved:pendingSavedSermon"));assert(memberPage.includes("frame-src 'none'"));assert(memberPage.includes("form-action 'none'"));assert(memberPage.includes('/assets/media.js?v=20261228watchaudio1'));assert(!memberPage.includes('analytics-tracker.js'));
 console.log('Secure My Oasis: public episode handoff, exact position, no duplicated start, persistent portal player, anonymous media-only analytics, privacy signal, close and security invariants passed.');
+
+const videoFixture=handoffFixture(new Map(),true);
+await videoFixture.media.mount({},{root:'/',portal:true});
+const videoDock=videoFixture.body.appended,videoAudio=videoDock.querySelector('#sermon-audio');
+const mainWatch=videoFixture.host.querySelector('#radio-watch'),miniWatch=videoDock.querySelector('#mini-watch');
+assert(mainWatch.hidden&&miniWatch.hidden,'no episode selected');
+const listenLatest=index=>videoFixture.host.emit('click',{target:{closest:()=>({dataset:{radioGroup:'latest',radioIndex:String(index),radioAction:'listen'}})}});
+listenLatest(0);
+assert.equal(videoAudio.src,pod[1].audio);assert(!mainWatch.hidden&&!miniWatch.hidden);assert(!mainWatch.disabled&&!miniWatch.disabled);
+assert.equal(videoFixture.media.matchedTrackVideo(pod[1],rows).videoId,video[0].videoId);
+mainWatch.onclick();assert(videoAudio.paused);assert.equal(videoFixture.opened.at(-1)[0],'/media/#video='+video[0].videoId);
+listenLatest(0);assert(!videoAudio.paused);miniWatch.onclick();assert(videoAudio.paused);assert.equal(videoFixture.opened.at(-1)[0],'/media/#video='+video[0].videoId);
+assert.equal(videoFixture.media.matchedTrackVideo({...pod[2],title:pod[1].title},rows),null,'a matching title alone is insufficient');
+assert.equal(videoFixture.media.matchedTrackVideo(pod[1],[...rows,rows.find(r=>r.audio===pod[1].audio)]),null,'ambiguous audio associations are not offered');
+listenLatest(1);assert.equal(videoAudio.src,pod[2].audio);assert(mainWatch.hidden&&miniWatch.hidden);
+listenLatest(0);assert(!mainWatch.hidden&&!miniWatch.hidden);
+// Random/next picks use the same matched audio URL even though the raw track has no video ID.
+for(let i=0;i<8;i++){videoDock.querySelector('#mini-next').onclick();const linked=videoAudio.src===pod[1].audio;assert.equal(!mainWatch.hidden,linked);assert.equal(!miniWatch.hidden,linked)}
+videoFixture.media.close();assert(mainWatch.hidden&&miniWatch.hidden);
+assert(media.radioMarkup().includes('id="radio-watch"'));
+const resumeStorage=new Map([['oasis-podcast-handoff-v1',JSON.stringify({id:pod[1].id,position:37,playing:true,rate:1,auto:true,tracked:true,saved:Date.now()})]]);
+const resumed=handoffFixture(resumeStorage,true);
+resumed.ls.set('oasis-podcast-catalog-v1',JSON.stringify({podcast:pod,saved:Date.now()}));
+await resumed.media.restore({},'/');
+const resumeDock=resumed.body.appended;
+assert.equal(resumeDock.querySelector('#sermon-audio').src,pod[1].audio);assert.equal(resumeDock.querySelector('#sermon-audio').currentTime,37);
+assert(!resumeDock.querySelector('#mini-watch').hidden,'video becomes available after archive lookup even when the audio resumes from RSS cache');
+
+console.log('Current sermon: video actions appear only for the matched current track and clear on audio-only tracks or close.');
+
 
 // New feed checks must run even when a recently saved catalogue is available.
 // A fresh same-day episode is sorted by its full publication timestamp.
