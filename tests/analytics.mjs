@@ -13,7 +13,7 @@ f.context.OasisAnalytics.record('page_view');assert.equal(f.calls.length,1);
 f.context.OasisAnalytics.record('video_open','UZ0DXDjORMw');assert.equal(f.calls.length,2);
 f.context.OasisAnalytics.record('podcast_play','https://example.com/private');assert.equal(f.calls.length,2);
 f.context.OasisAnalytics.record('podcast_play','99999999-9999-4999-8999-999999999999');assert.equal(f.calls.length,3);
-f.context.OasisAnalytics.bindBasic(f.button);assert.equal(f.button.textContent,'Disable anonymous measurement on this browser');f.button.onclick();assert.equal(f.saved.get('oasis-basic-analytics'),'no');f.context.OasisAnalytics.record('video_open','UZ0DXDjORMw');assert.equal(f.calls.length,3);
+f.context.OasisAnalytics.bindBasic(f.button);assert.equal(f.button.hidden,true);assert.equal(f.button.onclick,null);const previouslyOff=fixture({basic:false});previouslyOff.context.OasisAnalytics.bindBasic(previouslyOff.button);assert.equal(previouslyOff.button.hidden,false);assert.equal(previouslyOff.button.textContent,'Restore anonymous measurement on this browser');previouslyOff.button.onclick();assert(!previouslyOff.saved.has('oasis-basic-analytics'));previouslyOff.context.OasisAnalytics.record('video_open','UZ0DXDjORMw');assert.equal(previouslyOff.calls.length,1);for(const args of [{basic:false,dnt:true},{basic:false,gpc:true}]){const p=fixture(args);p.context.OasisAnalytics.bindBasic(p.button);assert.equal(p.button.hidden,true);assert.equal(p.button.onclick,null)}
 // The former optional preference must not block anonymous counts, nor create a browser identifier.
 for(const consent of [true,false]){const p=fixture({consent});assert.equal(p.calls[0].name,'oasis_analytics_count');assert(!('p_browser' in p.calls[0].data));assert(!p.saved.has('oasis-analytics-browser-v1'));assert.equal(p.context.OasisAnalytics.status().reason,'active')}
 for(const args of [{basic:false},{consent:true,basic:false},{consent:false,basic:false},{page:'member',path:'/member-update/'},{page:'form',path:'/form/'},{path:'/admin/'},{search:'?token=private'},{hash:'#access_token=private'},{dnt:true},{gpc:true},{page:'privacy',path:'/privacy/'}]){const p=fixture(args);p.context.OasisAnalytics.record('video_open','UZ0DXDjORMw');assert.equal(p.calls.length,0,JSON.stringify(args))}
@@ -56,3 +56,11 @@ assert(fields.get('[data-analytics-status]').textContent.includes('last successf
 fields.get('[data-analytics-from]').onchange();poll();assert.equal(reads,initial+2);
 reportEl.isConnected=false;poll();assert(stopped);
 console.log('Analytics polling, retained last successful report, unsaved date handling and cleanup passed.');
+
+// An administrator can restore an earlier explicit site preference without navigating away.
+const priorOff=new Map([['oasis-basic-analytics','no']]), restoreNodes=new Map();
+const restoreEl={...node(),querySelector(k){if(!restoreNodes.has(k))restoreNodes.set(k,node());return restoreNodes.get(k)}};
+const restoreContext=vm.createContext({Intl,Date,Map,Set,Math,Number,String,JSON,document:{visibilityState:'visible'},navigator:{doNotTrack:'0',globalPrivacyControl:false},localStorage:{getItem:k=>priorOff.get(k)??null,removeItem:k=>priorOff.delete(k)},setInterval:()=>1,clearInterval(){},fetch:async()=>({ok:true,json:async()=>({})}),OasisAPI:{rpc:async()=>data}});
+restoreContext.window=restoreContext;vm.runInContext(read('assets/analytics-admin.js'),restoreContext);restoreContext.OasisAnalyticsAdmin.mount(restoreEl,{role:'owner'});
+assert(restoreNodes.get('[data-analytics-browser-notice]').innerHTML.includes('Restore measurement on this browser'));restoreNodes.get('[data-analytics-restore]').onclick();assert(!priorOff.has('oasis-basic-analytics'));assert(restoreNodes.get('[data-analytics-browser-notice]').textContent.includes('has been restored'));
+console.log('Admin-only self-test preference restoration passed.');
