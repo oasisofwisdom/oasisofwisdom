@@ -1,5 +1,5 @@
 (function(){
-'use strict';const A=OasisAPI,root=document.body.dataset.root||'',page=document.body.dataset.page,main=document.querySelector('#main'),C=window.OASIS_CONFIG,S=window.OASIS_SEED;
+'use strict';const A=OasisAPI;let root=document.body.dataset.root||'',page=document.body.dataset.page;const main=document.querySelector('#main'),C=window.OASIS_CONFIG,S=window.OASIS_SEED;
 const $=s=>document.querySelector(s),E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let items=S,settings=items.find(x=>x.kind==='settings'),offline=true;
 const by=k=>items.filter(x=>x.kind===k),get=(k,s)=>items.find(x=>x.kind===k&&x.slug===s);
@@ -392,8 +392,52 @@ function renderExam(x,stream=null,preAudio=null,preVideo=null){
 }
 async function render(){header();footer();if(page==='article')return;if(['visitor','member','form'].includes(page)){await formPage(intakeSlug());return}
 const renderers={home,about,ministries,calendar,prophecy,resources,'bible-plan':()=>window.OasisBible?.planMarkup()||head('Bible in a year','Enable JavaScript to read the daily plan.'),bible:()=>window.OasisBible?.readerMarkup()||head('Read the Bible','Enable JavaScript to read the Bible.'),media:()=>media(false),live:()=>media(true),gallery,news,connect,giving,privacy,search,bbc,'404':()=>head('Page not found','Explore the Oasis website.')+section(link('./','Return home','btn')),thanks:()=>head('Thank you','Thank you for connecting with Oasis.')+section(link('./','Return home','btn'))};main.innerHTML=(renderers[page]||home)();if(page==='privacy')window.OasisAnalytics?.bindBasic($('#analytics-basic-control'));bindQR();if(page==='home')bindCountdown();if(page==='calendar'){bindCalendar();const event=new URLSearchParams(location.search).get('event');if(event)showEvent(event)}if(page==='gallery')bindGallery();if(page==='search')bindSearch();if(page==='bbc')bindBBC();if(page==='bible-plan')window.OasisBible?.bindPlan();if(page==='bible')window.OasisBible?.bindReader(root);if(['live','media'].includes(page)){bindPlatformEmbeds();if($('#pop-radio'))$('#pop-radio').onclick=()=>window.open(root+'radio-player/','oasisRadio','width=520,height=660');window.OasisMedia?.mount(settings,{root,manual:by('sermon')})}if(location.hash){setTimeout(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView(),100)}}
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-retry-form')){location.reload();return}if(b.dataset.declarationAction){await shareDeclarationImage(b);return}if(b.hasAttribute('data-print-page'))window.print();if(b.dataset.event)showEvent(b.dataset.event);if(b.dataset.printQr)printQR(b.dataset.printQr);if(b.dataset.photo)openGalleryPhoto(b.dataset.photo);if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);let old=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=old,1300)}catch{showModal('Copy this information','<p>'+E(b.dataset.copy)+'</p>')}}if(b.classList.contains('play-video')){const v=b.closest('[data-video]');let u=v.dataset.video;try{let parsed=new URL(u);if(!['www.youtube.com','www.youtube-nocookie.com','youtube.com'].includes(parsed.hostname)||!parsed.pathname.startsWith('/embed/')){location.href=u;return}const analyticsId=parsed.pathname.match(/^\/embed\/([A-Za-z0-9_-]{11})$/)?.[1];if(analyticsId)window.OasisAnalytics?.record(v.querySelector('.oasis-live-badge')?'live_open':'video_open',analyticsId);v.innerHTML='<iframe title="Oasis YouTube player" src="'+E(parsed.href)+'" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'}catch{v.textContent='Video unavailable.'}}});
-(async()=>{header();if(page==='home')bindCountdown();if(['visitor','member','form'].includes(page)){const slug=intakeSlug();prefetchedForm={slug,promise:A.getForm(slug).then(value=>({value}),error=>({error}))}}const r=await A.loadContent();items=r.items;settings=get('settings','church')||S.find(x=>x.kind==='settings');offline=r.offline;await render();if('serviceWorker'in navigator&&location.protocol==='https:'&&page!=='article'&&!['visitor','member','form','bbc'].includes(page)){const install=()=>navigator.serviceWorker.register(root+'sw.js',{updateViaCache:'none'}).catch(()=>{});if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(install,{timeout:3000});else setTimeout(install,500)}if(['home','prophecy'].includes(page)){const visibleMonth=today().slice(0,7);setInterval(()=>{if(today().slice(0,7)!==visibleMonth)location.reload()},60000)}})();
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-retry-form')){location.reload();return}if(b.dataset.declarationAction){await shareDeclarationImage(b);return}if(b.hasAttribute('data-print-page'))window.print();if(b.dataset.event)showEvent(b.dataset.event);if(b.dataset.printQr)printQR(b.dataset.printQr);if(b.dataset.photo)openGalleryPhoto(b.dataset.photo);if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);let old=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=old,1300)}catch{showModal('Copy this information','<p>'+E(b.dataset.copy)+'</p>')}}if(b.classList.contains('play-video')){const v=b.closest('[data-video]');let u=v.dataset.video;try{let parsed=new URL(u);if(!['www.youtube.com','www.youtube-nocookie.com','youtube.com'].includes(parsed.hostname)||!parsed.pathname.startsWith('/embed/')){location.href=u;return}const analyticsId=parsed.pathname.match(/^\/embed\/([A-Za-z0-9_-]{11})$/)?.[1];if(analyticsId)window.OasisMedia?.pause();if(analyticsId)window.OasisAnalytics?.record(v.querySelector('.oasis-live-badge')?'live_open':'video_open',analyticsId);v.innerHTML='<iframe title="Oasis YouTube player" src="'+E(parsed.href)+'" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'}catch{v.textContent='Video unavailable.'}}});
+// Keep a single document (and its audio element) across supported public routes while listening.
+const listeningRoutes={'':'home',about:'about',ministries:'ministries',calendar:'calendar',programs:'calendar',media:'media','watch-live':'live',gallery:'gallery',news:'news',updates:'news',prophecy:'prophecy',prayer:'prophecy',resources:'resources','bible-plan':'bible-plan',bible:'bible',connect:'connect',giving:'giving',privacy:'privacy',search:'search'};
+const listeningTitles={home:'Home',about:'About Us',ministries:'Ministries',calendar:'Church Calendar',media:'Media Centre',live:'Watch Live',gallery:'Gallery',news:'News & Updates',prophecy:'Prophetic Focus',resources:'Resources','bible-plan':'Bible in a Year',bible:'Read the Bible',connect:'Connect',giving:'Giving',privacy:'Privacy & Data Care',search:'Search Oasis'};
+let softDocument=false,softBusy=false,softReady=false,lastSoftLocation=location.pathname+location.search;
+const memberMediaReturn=document.querySelector('body > .wrap > a[href="/member/"]')?.parentElement;
+function listeningRoute(u){
+ if(u.origin!==location.origin||/\b(?:code|token|token_hash|access_token|refresh_token|error|error_code)=/i.test(u.search+u.hash))return null;
+ const stem=u.pathname.replace(/^\//,'').replace(/(?:^|\/)index\.html$/,'').replace(/\.html$/,'').replace(/\/$/,'');
+ if(stem==='member/media')return 'media';
+ return Object.hasOwn(listeningRoutes,stem)?listeningRoutes[stem]:null;
+}
+function loadListeningScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s)})}
+async function ensureListeningPage(next){
+ if(['bible','bible-plan'].includes(next)&&!window.OasisBible){await loadListeningScript('/assets/bible-data.js?v=20261223r18');await loadListeningScript('/assets/bible.js?v=20261225urls1');if(!window.OasisBible)throw Error('Bible reader unavailable')}
+}
+function closeListeningDialogs(){document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('#navigation')?.classList.remove('open');$('#menu')?.setAttribute('aria-expanded','false')}
+async function navigateListening(u,next,push){
+ if(softBusy)return;softBusy=true;
+ try{
+  await ensureListeningPage(next);
+  if(push){if(!softDocument){history.replaceState({...history.state,oasisListening:true},'');softDocument=true}history.pushState({oasisListening:true},'',u.href)}
+  window.OasisMedia?.unmount();if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null}
+  closeListeningDialogs();root='/';page=next;document.body.dataset.page=next;if(memberMediaReturn)memberMediaReturn.hidden=!u.pathname.startsWith('/member/media');
+  document.title=(listeningTitles[next]||'Oasis')+' | Oasis of Wisdom Bible Church';
+  window.OasisAnalytics?.onNavigate();
+  lastSoftLocation=location.pathname+location.search;
+  await render();window.scrollTo(0,0);
+  if(u.hash){let id;try{id=decodeURIComponent(u.hash.slice(1))}catch{}if(id)document.getElementById(id)?.scrollIntoView()}
+  else{main.tabIndex=-1;main.focus({preventScroll:true})}
+ }catch{location.href=u.href}finally{softBusy=false}
+}
+document.addEventListener('click',e=>{
+ if(!softReady||!window.OasisMedia?.active()||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ const a=e.target.closest('a[href]');if(!a||a.hasAttribute('download')||a.target&&a.target!=='_self')return;
+ const u=new URL(a.href,location.href),next=listeningRoute(u);if(!next||u.pathname===location.pathname&&u.search===location.search)return;
+ // Standard links, browser history and sensitive/private routes still behave normally.
+ e.preventDefault();navigateListening(u,next,true);
+});
+window.addEventListener('popstate',()=>{
+ if(!softDocument)return;const u=new URL(location.href),next=listeningRoute(u);
+ if(!next){location.reload();return}if(lastSoftLocation===u.pathname+u.search)return;
+ navigateListening(u,next,false);
+});
+
+(async()=>{header();if(page==='home')bindCountdown();if(['visitor','member','form'].includes(page)){const slug=intakeSlug();prefetchedForm={slug,promise:A.getForm(slug).then(value=>({value}),error=>({error}))}}const r=await A.loadContent();items=r.items;settings=get('settings','church')||S.find(x=>x.kind==='settings');offline=r.offline;await render();softReady=true;if('serviceWorker'in navigator&&location.protocol==='https:'&&page!=='article'&&!['visitor','member','form','bbc'].includes(page)){const install=()=>navigator.serviceWorker.register(root+'sw.js',{updateViaCache:'none'}).catch(()=>{});if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(install,{timeout:3000});else setTimeout(install,500)}if(['home','prophecy'].includes(page)){const visibleMonth=today().slice(0,7);setInterval(()=>{if(today().slice(0,7)!==visibleMonth)location.reload()},60000)}})();
 })();
 
 
