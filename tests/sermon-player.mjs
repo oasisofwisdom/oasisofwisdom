@@ -64,7 +64,7 @@ portalDoc.body.appended.querySelector('#mini-next').onclick();assert.equal(porta
 portalDoc.media.close();assert(!storage.has('oasis-podcast-handoff-v1'));
 const privateDoc=handoffFixture(new Map(),true,true);await privateDoc.media.mount({},{root:'/',portal:true});privateDoc.host.querySelector('#shuffle-sermon').onclick();assert.equal(privateDoc.wire.length,0);
 const memberSource=fs.readFileSync(new URL('../assets/member-portal.js',import.meta.url),'utf8'),memberPage=fs.readFileSync(new URL('../member/index.html',import.meta.url),'utf8');
-assert(memberSource.includes('media:portalMedia'));assert(memberSource.includes("data-pane=\"media\""));assert(!memberSource.includes("if(id==='media'){location.assign"));assert(memberSource.includes("g.OasisMedia?.unmount()"));assert(memberSource.includes("g.OasisMedia?.close()"));assert(memberSource.includes("portal:true,saved:pendingSavedSermon"));assert(memberPage.includes("frame-src 'none'"));assert(memberPage.includes("form-action 'none'"));assert(memberPage.includes('/assets/media.js?v=20261228media4'));assert(!memberPage.includes('analytics-tracker.js'));
+assert(memberSource.includes('media:portalMedia'));assert(memberSource.includes("data-pane=\"media\""));assert(!memberSource.includes("if(id==='media'){location.assign"));assert(memberSource.includes("g.OasisMedia?.unmount()"));assert(memberSource.includes("g.OasisMedia?.close()"));assert(memberSource.includes("portal:true,saved:pendingSavedSermon"));assert(memberPage.includes("frame-src 'none'"));assert(memberPage.includes("form-action 'none'"));assert(memberPage.includes('/assets/media.js?v=20261228performance1'));assert(!memberPage.includes('analytics-tracker.js'));
 console.log('Secure My Oasis: public episode handoff, exact position, no duplicated start, persistent portal player, anonymous media-only analytics, privacy signal, close and security invariants passed.');
 
 // New feed checks must run even when a recently saved catalogue is available.
@@ -133,3 +133,10 @@ assert(!saveAudio.paused);assert(saveDock.querySelector('#mini-save').disabled);
 assert(savedFixture.host.querySelector('#radio-status').textContent.includes('Saved to My Oasis'));
 assert(media.radioMarkup().includes('radio-save'));
 console.log('Video playback counts start only on PLAYING, are deduplicated per player session, and distinguish live; podcast bookmark saves in place and syncs both controls.');
+
+// Measured playback segments exclude seek jumps and time without movement.
+const performanceContext=vm.createContext({URL,Date,Math,Map,Set,location:{},navigator:{},document:{},window:{}});performanceContext.window=performanceContext;vm.runInContext(fs.readFileSync(new URL('../assets/media.js',import.meta.url),'utf8'),performanceContext);
+let meterTime=0;const reported=[];const meter=performanceContext.OasisMedia.playbackMeter(s=>reported.push(s),()=>meterTime);
+meter.sample(0,1);meterTime=4000;meter.sample(4,1);meterTime=5000;meter.sample(100,1);meterTime=8000;meter.sample(103,1);meterTime=10000;meter.sample(103,1);meter.flush();meter.flush();assert.deepEqual(reported,[7]);
+meter.sample(0,2);meterTime=13000;meter.sample(6,2);meter.flush();assert.deepEqual(reported,[7,3]);
+console.log('Measured playback excludes seeking and stalled time, adjusts for speed and flushes once.');
