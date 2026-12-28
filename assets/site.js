@@ -409,9 +409,9 @@ async function restoreListeningDocument(){
  if(!listeningRoute(new URL(location.href)))return;
  let has=false;try{has=!!sessionStorage.getItem('oasis-podcast-handoff-v1')}catch{}if(!has)return;
  if(!window.OasisMedia){
-  const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/sermon-player.css?v=20261228portalplayer1';document.head.append(css);
+  const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/sermon-player.css?v=20261228transport1';document.head.append(css);
   const mediaCss=document.createElement('link');mediaCss.rel='stylesheet';mediaCss.href='/assets/media-presentation.css?v=20261226media2';document.head.append(mediaCss);
-  await loadListeningScript('/assets/media.js?v=20261228portalplayer1');
+  await loadListeningScript('/assets/media.js?v=20261228transport1');
  }
  await window.OasisMedia?.restore(settings,'/');
 }

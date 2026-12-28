@@ -14,22 +14,36 @@ class Node {
  load(){}
  append(node){this.appended=node}
 }
-const body=new Node();let host=new Node(),calls=[],intervals=new Set(),timers=0;
+const body=new Node();let host=new Node(),calls=[],intervals=new Set(),timers=0;const mediaActions={},mediaSession={playbackState:'none',position:null,setPositionState(x){this.position=x||null},setActionHandler(name,fn){mediaActions[name]=fn}};
 const pod=[['old','2026-12-01'],['Grace and hope | Rev Test','2026-12-28'],['Faith for today','2026-12-27'],['Divine help','2026-12-26']].map(([title,date],i)=>({title,date,id:'99999999-9999-4999-8999-99999999999'+i,audio:'https://example.invalid/'+i+'.mp3'}));
 const video=[{source:'youtube-live',title:pod[1].title,date:pod[1].date,videoId:'UZ0DXDjORMw'},{source:'youtube-live',title:'Grace video only',date:'2026-12-25',videoId:'UZ0DXDjORMx'}];
 const document=new Node();document.body=body;document.createElement=()=>new Node();document.getElementById=id=>id==='radio-player-host'?host:null;document.querySelector=()=>null;
-const context=vm.createContext({document,URL,URLSearchParams,Date,Math,Number,Set,Map,JSON,Intl,AbortSignal,location:{hash:''},navigator:{},localStorage:{getItem:()=>null,setItem(){}},fetch:async u=>u.includes('sermon-catalog')?{ok:true,json:async()=>({podcast:pod,video,artwork:''})}:{ok:false},setInterval:()=>{const n=++timers;intervals.add(n);return n},clearInterval:n=>intervals.delete(n),addEventListener(){},removeEventListener(){},OasisAnalytics:{record:(...args)=>calls.push(args)}});
+const context=vm.createContext({document,URL,URLSearchParams,Date,Math,Number,Set,Map,JSON,Intl,AbortSignal,location:{hash:''},navigator:{mediaSession},localStorage:{getItem:()=>null,setItem(){}},fetch:async u=>u.includes('sermon-catalog')?{ok:true,json:async()=>({podcast:pod,video,artwork:''})}:{ok:false},setInterval:()=>{const n=++timers;intervals.add(n);return n},clearInterval:n=>intervals.delete(n),addEventListener(){},removeEventListener(){},OasisAnalytics:{record:(...args)=>calls.push(args)}});
 context.window=context;vm.runInContext(source,context);
 const media=context.OasisMedia;
 assert.deepEqual(Array.from(media.latestAudio(pod),x=>x.title),[pod[1].title,pod[2].title,pod[3].title]);
 assert.equal(media.latestAudio([pod[1],...pod]).length,3);
 const rows=media.combine(pod,video);const match=rows.filter(r=>media.sermonMatches(r,'grace'));assert.equal(match.length,2);assert(match.some(r=>r.audio&&r.videoId));assert(match.some(r=>!r.audio&&r.videoId));assert(media.sermonMatches(match[0],'test grace'));
 await media.mount({},{root:'/'});assert.equal(intervals.size,1);assert.equal(host.querySelector('#latest-audio-list').innerHTML.match(/data-radio-action="listen"/g).length,3);
-const dock=body.appended,audio=dock.querySelector('#sermon-audio');assert(dock.hidden);host.querySelector('#shuffle-sermon').onclick();assert(!dock.hidden);assert(!audio.paused);assert(media.active());assert.equal(calls.length,1);const src=audio.src;audio.currentTime=20;
+const dock=body.appended,audio=dock.querySelector('#sermon-audio');assert(dock.hidden);host.querySelector('#shuffle-sermon').onclick();assert(!dock.hidden);assert(!audio.paused);assert(media.active());assert.equal(calls.length,1);const src=audio.src;audio.currentTime=20;audio.duration=120;audio.readyState=4;
+assert.equal(mediaSession.playbackState,'playing');assert.equal(audio.preload,'auto');assert.equal(media.clockLabel(3661),'1:01:01');assert.equal(media.clampedPosition(-5,120),0);
+assert(host.innerHTML.includes('id="radio-progress"'));assert(host.innerHTML.includes('id="radio-back"'));assert(dock.innerHTML.includes('id="mini-speed"'));assert(dock.innerHTML.includes('id="mini-forward"'));
+host.querySelector('#radio-back').onclick();assert.equal(audio.currentTime,5);
+dock.querySelector('#mini-forward').onclick();assert.equal(audio.currentTime,20);
+dock.querySelector('#mini-speed').onchange({target:{value:'1.5'}});assert.equal(audio.playbackRate,1.5);assert.equal(host.querySelector('#sermon-speed').value,'1.5');assert.equal(mediaSession.position.playbackRate,1.5);
+host.querySelector('#sermon-speed').onchange({target:{value:'0.75'}});assert.equal(dock.querySelector('#mini-speed').value,'0.75');assert.equal(audio.defaultPlaybackRate,0.75);
+audio.currentTime=3;dock.querySelector('#mini-back').onclick();assert.equal(audio.currentTime,0);
+audio.currentTime=115;host.querySelector('#radio-forward').onclick();assert.equal(audio.currentTime,120);
+mediaActions.seekbackward({seekOffset:15});assert.equal(audio.currentTime,105);
+mediaActions.seekto({seekTime:20});assert.equal(audio.currentTime,20);
+assert.equal(host.querySelector('#radio-progress').value,'20');assert.equal(host.querySelector('#radio-elapsed').textContent,'0:20');assert.equal(mediaSession.position.position,20);
+assert.equal(calls.length,1,'seek/speed changes must not count a new podcast start');
+document.hidden=true;document.emit('visibilitychange');assert(!audio.paused);document.emit('freeze');assert(!audio.paused);document.hidden=false;document.emit('resume');assert(!audio.paused);
+
 media.unmount();assert.equal(intervals.size,0);host.isConnected=false;host=new Node();await media.mount({},{root:'/'});assert.equal(body.appended,dock);assert.equal(audio.src,src);assert.equal(audio.currentTime,20);assert(!audio.paused);assert.equal(intervals.size,1);
-host.querySelector('#radio-toggle').onclick();assert(audio.paused);host.querySelector('#radio-toggle').onclick();assert(!audio.paused);assert.equal(calls.length,1);
+host.querySelector('#radio-toggle').onclick();assert(audio.paused);assert.equal(mediaSession.playbackState,'paused');dock.querySelector('#mini-forward').onclick();assert(audio.paused);host.querySelector('#radio-toggle').onclick();assert(!audio.paused);assert.equal(mediaSession.playbackState,'playing');assert.equal(calls.length,1);
 dock.querySelector('#mini-next').onclick();assert.notEqual(audio.src,src);assert.equal(calls.length,2);dock.querySelector('#mini-close').onclick();assert(dock.hidden);assert(!media.active());assert(audio.paused);
-console.log('Sermon player: latest audio ordering and deduplication, combined search, persistent single player, shared controls, next, analytics deduplication and mount cleanup passed.');
+console.log('Sermon player: synchronized speed, 15-second seeks, bounded timeline, native Media Session, background events, latest audio, persistent player and deduplicated analytics passed.');
 
 // Separate secure and public documents restore only a verified catalogue ID and position.
 function handoffFixture(storage,portal=false,privacy=false){
@@ -42,7 +56,7 @@ const storage=new Map(),publicDoc=handoffFixture(storage);await publicDoc.media.
 publicDoc.host.querySelector('#shuffle-sermon').onclick();
 const audio1=publicDoc.body.appended.querySelector('#sermon-audio');audio1.currentTime=147.25;publicDoc.media.savePosition();
 const state=JSON.parse(storage.get('oasis-podcast-handoff-v1'));assert.equal(state.position,147.25);assert(state.playing&&state.tracked);assert.deepEqual(Object.keys(state).sort(),['auto','id','playing','position','rate','saved','tracked'].sort());
-assert(!JSON.stringify(state).includes('http'));publicDoc.events.pagehide();assert(audio1.paused);assert(JSON.parse(storage.get('oasis-podcast-handoff-v1')).playing);
+assert(!JSON.stringify(state).includes('http'));publicDoc.events.pagehide({persisted:false});assert(!audio1.paused,'ordinary pagehide must not explicitly pause native audio');publicDoc.events.pagehide({persisted:true});assert(audio1.paused);assert(JSON.parse(storage.get('oasis-podcast-handoff-v1')).playing);
 const portalDoc=handoffFixture(storage,true);await portalDoc.media.restore({},'/');const audio2=portalDoc.body.appended.querySelector('#sermon-audio');assert.equal(audio2.src,audio1.src);assert.equal(audio2.currentTime,147.25);assert(!audio2.paused);assert.equal(portalDoc.wire.length,0,'resumed start must not count twice');
 await portalDoc.media.mount({},{root:'/',portal:true});assert.equal(portalDoc.body.appended.querySelector('#sermon-audio'),audio2);
 portalDoc.media.unmount();assert(!audio2.paused);
@@ -50,5 +64,5 @@ portalDoc.body.appended.querySelector('#mini-next').onclick();assert.equal(porta
 portalDoc.media.close();assert(!storage.has('oasis-podcast-handoff-v1'));
 const privateDoc=handoffFixture(new Map(),true,true);await privateDoc.media.mount({},{root:'/',portal:true});privateDoc.host.querySelector('#shuffle-sermon').onclick();assert.equal(privateDoc.wire.length,0);
 const memberSource=fs.readFileSync(new URL('../assets/member-portal.js',import.meta.url),'utf8'),memberPage=fs.readFileSync(new URL('../member/index.html',import.meta.url),'utf8');
-assert(memberSource.includes('media:portalMedia'));assert(memberSource.includes("data-pane=\"media\""));assert(!memberSource.includes("if(id==='media'){location.assign"));assert(memberSource.includes("g.OasisMedia?.unmount()"));assert(memberSource.includes("g.OasisMedia?.close()"));assert(memberSource.includes("portal:true,saved:pendingSavedSermon"));assert(memberPage.includes("frame-src 'none'"));assert(memberPage.includes("form-action 'none'"));assert(memberPage.includes('/assets/media.js?v=20261228portalplayer1'));assert(!memberPage.includes('analytics-tracker.js'));
+assert(memberSource.includes('media:portalMedia'));assert(memberSource.includes("data-pane=\"media\""));assert(!memberSource.includes("if(id==='media'){location.assign"));assert(memberSource.includes("g.OasisMedia?.unmount()"));assert(memberSource.includes("g.OasisMedia?.close()"));assert(memberSource.includes("portal:true,saved:pendingSavedSermon"));assert(memberPage.includes("frame-src 'none'"));assert(memberPage.includes("form-action 'none'"));assert(memberPage.includes('/assets/media.js?v=20261228transport1'));assert(!memberPage.includes('analytics-tracker.js'));
 console.log('Secure My Oasis: public episode handoff, exact position, no duplicated start, persistent portal player, anonymous media-only analytics, privacy signal, close and security invariants passed.');
