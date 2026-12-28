@@ -26,7 +26,7 @@ assert.equal(schedule.next.day,'2027-05-01');
 assert.equal(schedule.next.time,'16:00');
 const form=read('attendance/index.html');assert.ok(form.includes('No My Oasis login is needed'));assert.ok(form.includes('id="membership-number"'));
 const staff=read('assets/attendance.js');assert.ok(staff.includes('Download printable poster (PDF)'));assert.ok(staff.includes('staff_late'));assert.ok(staff.includes('unit_roster'));
-assert.ok(form.includes('I don’t have a number')||form.includes("I don't have a number"));
+assert.ok(form.includes("I don't have or can't remember my number"));
 assert.ok(form.includes('First-timer'));assert.ok(form.includes('OWBC-V-'));
 const checkin=read('assets/public-attendance.js');assert.ok(checkin.includes('guest_checkin')&&checkin.includes('visitor_checkin'));assert.ok(checkin.includes('sessionStorage.setItem'));assert.ok(site.includes('oasis-attendance-prefill'));
 assert.ok(fs.statSync(new URL('../attendance/oasis-attendance-poster.pdf',import.meta.url)).size>10000);

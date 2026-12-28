@@ -33,8 +33,8 @@ $('registered-form-link').onclick=()=>savePrefill(guestValues());
 function showConfirmation(r,values){
  confirmed=true;pending=null;$('identity-confirmation').hidden=true;prefill=values;form.hidden=true;$('regular-controls').hidden=true;say('');confirmBox.hidden=false;
  $('confirmation-title').textContent=r.already?'Already checked in':'Attendance recorded';
- $('confirmation-message').textContent=r.review_pending?'Your attendance is recorded. The church team will review your identity before linking it or issuing a visitor number.':r.already?'Your attendance has already been recorded for this service.':'Thank you for worshipping with us!';
- const code=r.visitor_code||(mode==='visitor-code'?'OWBC-V-'+visitorNumber.value:'');$('visitor-reference').hidden=!code;$('visitor-reference-code').textContent=code;
+ $('confirmation-message').textContent=r.review_pending?'Your attendance is recorded. The church team will review your identity before linking it or issuing a visitor number.':r.linked_member?(r.already?'Your attendance is already recorded under your existing member record.':'Your attendance has been recorded under your existing member record.'):r.already?'Your attendance has already been recorded for this service.':'Thank you for worshipping with us!';
+ const code=r.linked_member?'':(r.visitor_code||(mode==='visitor-code'?'OWBC-V-'+visitorNumber.value:''));$('visitor-reference').hidden=!code;$('visitor-reference-code').textContent=code;
  const path=r.linked_member?'/member/':values?pathFor(values.kind):'';const link=$('complete-profile');link.hidden=!path;$('profile-help').hidden=!path;$('profile-help').textContent=r.linked_member?'Your attendance is connected to your member record. Sign in to My Oasis using your own account.':'Complete your form when convenient, then continue to My Oasis.';if(path){link.href=path;link.textContent=r.linked_member?'Open My Oasis':titleFor(values.kind)}
  $('confirmation-title').setAttribute('tabindex','-1');$('confirmation-title').focus();
 }

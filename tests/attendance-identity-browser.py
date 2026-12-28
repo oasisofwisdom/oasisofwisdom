@@ -32,7 +32,7 @@ def route_file(route):
     return route.fulfill(status=404, body='Not found')
 
 def open_guest(page, kind='Visitor'):
-    page.get_by_role('button',name="I don't have a number").click()
+    page.get_by_role('button',name="I don't have or can't remember my number").click()
     page.locator(f'input[name=kind][value="{kind}"]').check(force=True)
     page.locator('#guest-name').fill('Fictional Guest')
     page.locator('#guest-phone').fill('07000000001')
