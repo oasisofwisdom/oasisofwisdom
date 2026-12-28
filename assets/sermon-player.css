@@ -1,30 +1,97 @@
-/* Persistent first-party podcast controls and compact episode discovery. */
-.radio-discover{margin-top:1.3rem;padding-top:1.1rem;border-top:1px solid rgba(255,255,255,.22)}
-.radio-discover h3{font-size:1.15rem;margin:0 0 .65rem;color:inherit}
-.radio-discover label{display:block;font-weight:650;margin:1rem 0 .35rem;color:inherit}
-.radio-discover input[type=search]{box-sizing:border-box;width:100%;min-height:44px;padding:10px 13px;border:1px solid #d0d8ce;border-radius:10px;background:#fff;color:#18352b;font:inherit}
-.radio-results{display:grid;gap:7px;margin:8px 0 0}.radio-results[hidden],[hidden].oasis-mini-player,#radio-search-more[hidden]{display:none!important}
-.radio-result{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:11px 12px;color:inherit}
-.radio-result>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.radio-result strong{font-size:.94rem;line-height:1.35;display:block}.radio-result small{display:block;font-size:.77rem;line-height:1.35;opacity:.85;margin-top:4px}
-.radio-result-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.radio-result-actions button,.radio-result-actions a{background:#fff;color:#173d2d;border:0;border-radius:8px;padding:9px 11px;min-height:38px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;text-decoration:none}
-#radio-search-more{margin-top:8px}.oasis-mini-player{position:fixed;z-index:1100;bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));width:min(410px,calc(100% - 24px));box-sizing:border-box;background:#123d2b;color:#fff;box-shadow:0 8px 38px #071d1b55;border:1px solid #749181;border-radius:16px;padding:12px 14px;font:inherit}
-.mini-player-top{display:flex;align-items:center;gap:8px}.mini-player-text{flex:1;min-width:0}.mini-player-text span{display:block;font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e5ce8d}.mini-player-text strong,.mini-player-text small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mini-player-text strong{font-size:1rem;line-height:1.35;color:#fff}.mini-player-text small{font-size:.72rem;color:#d4e1d8}.mini-player-top button{background:#ffffff17;color:white;border:1px solid #ffffff35;border-radius:9px;width:40px;height:40px;font-size:1.25rem;cursor:pointer;flex:none}.mini-player-top button:disabled{opacity:.5}.oasis-mini-player audio{width:100%;max-width:100%;height:46px;margin:9px 0 0;display:block}.mini-player-bottom{display:flex;align-items:center;justify-content:space-between;font-size:.72rem;gap:8px;margin-top:3px;color:#dae6df}.mini-player-bottom a{color:#f0d58e;text-decoration:underline;white-space:nowrap}.oasis-listening{padding-bottom:172px!important;scroll-padding-bottom:172px}
-@media(max-width:480px){.radio-result{padding:10px;gap:7px}.radio-result-actions{gap:4px}.radio-result-actions button,.radio-result-actions a{padding:8px}.oasis-mini-player{bottom:max(7px,env(safe-area-inset-bottom));right:8px;width:calc(100% - 16px);padding:10px 12px}}
-
-/* My Oasis uses the same persistent player without embedding third-party frames. */
-.portal-media-heading{align-items:flex-start;gap:12px;flex-wrap:wrap}.portal-media-heading h2,.portal-media-heading p{margin:0}.portal-media-heading p{margin-top:.35rem}.portal-media-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px;align-items:start;margin-block:14px}.portal-media-layout .radio-panel{min-width:0;padding:20px}.portal-media-layout .radio-panel h3{color:inherit}.portal-media-layout .radio-cover{min-width:0}.portal-media-layout .portal-media-note{font-size:.8rem;margin:15px 0 0;opacity:.85}.portal-media-layout .portal-sermon-library{min-width:0}.portal-media-layout .sermon-grid{grid-template-columns:minmax(0,1fr)}.portal-media-layout .library-controls{display:flex;flex-direction:column;align-items:stretch;gap:10px}.portal-media-layout .filter-chips{flex-wrap:wrap}.portal-media-layout #sermon-search{width:100%;min-width:0;box-sizing:border-box}.portal-media-layout .radio-result{flex-wrap:wrap}.portal-media-layout .radio-result-actions{justify-content:flex-start}.portal-media-layout .radio-result-actions button{min-height:42px}.portal-media-layout .center-action{margin-top:12px}
-@media(max-width:850px){.portal-media-layout{grid-template-columns:minmax(0,1fr)}.portal-media-layout .radio-panel{padding:18px}.portal-media-layout .radio-result{flex-wrap:nowrap}.portal-media-layout .radio-result-actions{justify-content:flex-end}}
-
-/* Shared transport: clear fifteen-second controls and a synchronized speed selector. */
-.radio-progress{margin-top:12px;min-width:0}.radio-progress input[type=range]{display:block;width:100%;min-width:0;margin:0;accent-color:#e5ce8d;cursor:pointer;height:26px}.radio-progress input:disabled{opacity:.5;cursor:default}
-.radio-time{display:flex;justify-content:space-between;gap:8px;font-size:.76rem;color:#dfe9de;font-variant-numeric:tabular-nums;margin-top:0}
-.radio-panel .radio-playback-settings{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin:8px 0 13px;padding:0}
-.radio-transport{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}.radio-transport #radio-toggle{min-width:59px;min-height:42px;padding:8px 11px}
-.podcast-skip{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;min-height:42px;padding:7px 10px;border:1px solid #9bb8a5;border-radius:9px;background:#ffffff12;color:#fff;font:inherit;font-size:.83rem;font-weight:700;cursor:pointer}
-.podcast-skip span{font-size:1.22rem;line-height:1}.podcast-skip:disabled{opacity:.45;cursor:default}.podcast-skip:focus-visible,.mini-player-tools select:focus-visible{outline:2px solid #e5ce8d;outline-offset:2px}
-.mini-player-tools{display:flex;align-items:center;gap:7px;justify-content:space-between;margin:5px 0 6px}
-.mini-player-tools .podcast-skip{flex:1;min-width:0;min-height:40px;padding:6px 8px}
-.mini-player-tools label{display:flex;align-items:center;gap:6px;margin:0;color:#d4e1d8;font-size:.75rem;white-space:nowrap}
-.mini-player-tools select{color:#fff;background:#214f36;border:1px solid #98b1a0;border-radius:8px;min-height:40px;padding:5px 7px;font:inherit;font-size:.87rem;font-weight:700;min-width:60px}
-.oasis-listening{padding-bottom:224px!important;scroll-padding-bottom:224px}
-@media(max-width:359px){.mini-player-tools{gap:5px}.mini-player-tools label{gap:4px}.mini-player-tools .podcast-skip{padding:5px 6px}.radio-transport{gap:4px}.radio-transport .podcast-skip{padding:6px 8px}}
+/* Shared public and My Oasis podcast player. */
+.radio-now{background:#0e2e20;border:1px solid #ffffff1e;border-radius:15px;padding:18px;margin:0 0 15px}
+.radio-now .radio-cover{align-items:center;gap:13px;margin:0 0 16px}
+.radio-now .radio-cover img{width:76px;height:76px;border-radius:10px;object-fit:cover;flex:none}
+.radio-now .radio-cover h3{font-size:1.13rem;line-height:1.35;margin:0;color:#fff;overflow-wrap:anywhere}
+.radio-now .radio-cover p{font-size:.8rem;line-height:1.4;color:#c4d6c9;margin:4px 0 0}
+.podcast-progress{min-width:0;margin:0}
+.podcast-progress input[type=range]{appearance:none;display:block;width:100%;min-width:0;height:23px;box-sizing:border-box;margin:0;padding:0;background:transparent;cursor:pointer}
+.podcast-progress input::-webkit-slider-runnable-track{height:4px;background:linear-gradient(to right,#e7d3a0 0 var(--played,0%),#a6b9ac66 var(--played,0%) 100%);border-radius:10px}
+.podcast-progress input::-moz-range-track{height:4px;background:linear-gradient(to right,#e7d3a0 0 var(--played,0%),#a6b9ac66 var(--played,0%) 100%);border-radius:10px}
+.podcast-progress input::-webkit-slider-thumb{appearance:none;width:13px;height:13px;margin-top:-4.5px;background:#e7d3a0;border-radius:50%;border:0}
+.podcast-progress input::-moz-range-thumb{width:13px;height:13px;background:#e7d3a0;border:0;border-radius:50%}
+.podcast-progress input:disabled{opacity:.5;cursor:default}
+.podcast-time{display:flex;justify-content:space-between;color:#c4d6c9;font-size:.74rem;line-height:1.3;font-variant-numeric:tabular-nums}
+.podcast-control{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;flex:none;width:42px;height:42px;padding:0;border:none;border-radius:10px;background:transparent;color:#eef5ee;cursor:pointer;font:inherit;font-weight:650;line-height:1}
+.podcast-control svg{display:block;flex:none;width:23px;height:23px}
+.podcast-control:not(:disabled):hover{background:#ffffff14}
+.podcast-control:disabled{opacity:.38;cursor:default}
+.podcast-control:focus-visible,.podcast-progress input:focus-visible,.radio-playback-settings select:focus-visible,.mini-player-tools select:focus-visible{outline:2px solid #e5ce8d;outline-offset:3px}
+.podcast-play{width:54px;height:54px;border-radius:50%;background:#e7d3a0;color:#173e2b}
+.podcast-play:not(:disabled):hover{background:#f6e5bd}
+.podcast-play svg{width:27px;height:27px}
+.radio-transport{display:flex;justify-content:center;align-items:center;gap:21px;padding:13px 0 16px}
+.radio-panel .radio-playback-settings{border-top:1px solid #ffffff1b;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:12px 0 0}
+.radio-panel .radio-playback-settings label{display:flex;align-items:center;gap:8px;font-size:.8rem;color:#d5e3d8;margin:0}
+.radio-playback-settings select,.mini-player-tools select{box-sizing:border-box;min-width:0;min-height:40px;padding:5px 8px;border:1px solid #8ba39577;border-radius:8px;background:#214c36;color:#fff;font:inherit;font-size:.82rem;font-weight:650;cursor:pointer}
+.radio-now .podcast-download{width:auto;padding:0 12px;border:1px solid #9bb8a55e;font-size:.82rem}
+.radio-now .podcast-download svg{width:18px;height:18px}
+.podcast-status{min-height:1.2em;margin:9px 0 0!important;color:#c4d6c9;font-size:.73rem;line-height:1.35}
+.radio-panel .radio-actions{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+.radio-panel .radio-actions .btn{font-size:.82rem;line-height:1.3;min-height:42px;padding:10px 9px;text-align:center}
+.radio-panel .radio-autonext{margin:13px 0 0;color:#d5e3d8;font-size:.8rem}
+.radio-discover{margin-top:1.25rem;padding-top:1.1rem;border-top:1px solid #ffffff2e}
+.radio-discover h3{font-size:1.05rem;margin:0 0 .6rem;color:inherit}
+.radio-discover label{display:block;font-weight:650;margin:1rem 0 .35rem;color:inherit;font-size:.85rem}
+.radio-discover input[type=search]{box-sizing:border-box;width:100%;min-height:44px;padding:10px 13px;border:1px solid #d0d8ce;border-radius:10px;background:#fff;color:#18352b;font:inherit;font-size:.86rem}
+.radio-results{display:grid;gap:0;margin:6px 0 0}
+.radio-results[hidden],[hidden].oasis-mini-player,#radio-search-more[hidden]{display:none!important}
+.radio-result{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff1a;padding:11px 0;color:inherit}
+.radio-result>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.radio-result strong{font-size:.86rem;line-height:1.35;display:block}
+.radio-result small{display:block;font-size:.72rem;line-height:1.35;color:#c4d6c9;margin-top:4px}
+.radio-result-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.radio-result-actions button,.radio-result-actions a{background:#ffffff10;color:#eef5ee;border:1px solid #ffffff32;border-radius:8px;padding:8px 10px;min-height:38px;font:inherit;font-size:.76rem;font-weight:650;cursor:pointer;text-decoration:none}
+.radio-result-actions button:hover,.radio-result-actions a:hover{background:#ffffff22}
+#radio-search-more{margin-top:8px}
+/* Compact floating transport; the actual native audio element stays attached. */
+.oasis-mini-player{position:fixed;z-index:1100;bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));width:min(392px,calc(100% - 24px));box-sizing:border-box;background:#123d2b;color:#fff;box-shadow:0 8px 38px #071d1b66;border:1px solid #527a64;border-radius:16px;padding:12px 15px 10px;font:inherit}
+.oasis-mini-player .sermon-audio{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;margin:0;padding:0}
+.mini-player-top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.mini-player-top img{width:43px;height:43px;border-radius:7px;object-fit:cover;background:#fff;flex:none}
+.mini-player-text{flex:1;min-width:0}
+.mini-player-text strong,.mini-player-text small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-player-text strong{font-size:.94rem;line-height:1.32;color:#fff;font-weight:700}
+.mini-player-text small{font-size:.72rem;color:#c4d6c9;margin-top:3px}
+.mini-close{width:32px;height:38px;color:#cfdfd2}
+.mini-close svg{width:18px;height:18px}
+.mini-player-tools{display:grid;grid-template-columns:1fr 42px 48px 42px 38px 42px;align-items:center;gap:5px;margin:6px 0}
+.mini-player-tools>button{width:100%;height:42px}
+.mini-player-tools .podcast-play{width:46px;height:46px;justify-self:center}
+.mini-player-tools select{width:100%;max-width:66px;justify-self:start;padding:5px 3px;min-height:38px}
+.mini-player-tools #mini-download svg,.mini-player-tools #mini-next svg{width:20px;height:20px}
+.mini-player-bottom{display:flex;align-items:center;justify-content:space-between;font-size:.69rem;line-height:1.35;gap:8px;color:#c4d6c9;min-height:16px}
+.mini-player-bottom a{color:#e8d4a2;text-decoration:none;white-space:nowrap}
+.mini-player-bottom a:hover{text-decoration:underline}
+.oasis-listening{padding-bottom:190px!important;scroll-padding-bottom:190px}
+@media(max-width:480px){
+ .radio-now{padding:13px}
+ .radio-now .radio-cover img{width:58px;height:58px}
+ .radio-now .radio-cover h3{font-size:1rem}
+ .radio-result{gap:6px}.radio-result-actions{gap:4px}.radio-result-actions button,.radio-result-actions a{padding:7px 8px}
+ .oasis-mini-player{bottom:max(7px,env(safe-area-inset-bottom));right:8px;width:calc(100% - 16px);padding:10px 12px 9px}
+}
+@media(max-width:359px){
+ .radio-now{padding:10px}
+ .radio-now .radio-playback-settings label{gap:5px}
+ .radio-now .podcast-download{padding:0 8px}
+ .radio-panel .radio-actions .btn{font-size:.76rem}
+ .mini-player-tools{grid-template-columns:minmax(48px,1fr) 36px 42px 36px 32px 36px;gap:3px}
+ .mini-player-tools .podcast-play{width:42px;height:42px}
+ .mini-player-tools .podcast-control svg{width:21px;height:21px}
+}
+/* My Oasis uses exactly the same controls without embedding third-party frames. */
+.portal-media-heading{align-items:flex-start;gap:12px;flex-wrap:wrap}
+.portal-media-heading h2,.portal-media-heading p{margin:0}
+.portal-media-heading p{margin-top:.35rem}
+.portal-media-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px;align-items:start;margin-block:14px}
+.portal-media-layout .radio-panel{min-width:0;padding:20px}
+.portal-media-layout .radio-panel h3{color:inherit}
+.portal-media-layout .portal-media-note{font-size:.8rem;margin:15px 0 0;opacity:.85}
+.portal-media-layout .portal-sermon-library{min-width:0}
+.portal-media-layout .sermon-grid{grid-template-columns:minmax(0,1fr)}
+.portal-media-layout .library-controls{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.portal-media-layout .filter-chips{flex-wrap:wrap}
+.portal-media-layout #sermon-search{width:100%;min-width:0;box-sizing:border-box}
+.portal-media-layout .center-action{margin-top:12px}
+@media(max-width:850px){.portal-media-layout{grid-template-columns:minmax(0,1fr)}.portal-media-layout .radio-panel{padding:18px}}

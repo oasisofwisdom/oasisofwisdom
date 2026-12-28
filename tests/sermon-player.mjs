@@ -64,5 +64,49 @@ portalDoc.body.appended.querySelector('#mini-next').onclick();assert.equal(porta
 portalDoc.media.close();assert(!storage.has('oasis-podcast-handoff-v1'));
 const privateDoc=handoffFixture(new Map(),true,true);await privateDoc.media.mount({},{root:'/',portal:true});privateDoc.host.querySelector('#shuffle-sermon').onclick();assert.equal(privateDoc.wire.length,0);
 const memberSource=fs.readFileSync(new URL('../assets/member-portal.js',import.meta.url),'utf8'),memberPage=fs.readFileSync(new URL('../member/index.html',import.meta.url),'utf8');
-assert(memberSource.includes('media:portalMedia'));assert(memberSource.includes("data-pane=\"media\""));assert(!memberSource.includes("if(id==='media'){location.assign"));assert(memberSource.includes("g.OasisMedia?.unmount()"));assert(memberSource.includes("g.OasisMedia?.close()"));assert(memberSource.includes("portal:true,saved:pendingSavedSermon"));assert(memberPage.includes("frame-src 'none'"));assert(memberPage.includes("form-action 'none'"));assert(memberPage.includes('/assets/media.js?v=20261228transport1'));assert(!memberPage.includes('analytics-tracker.js'));
+assert(memberSource.includes('media:portalMedia'));assert(memberSource.includes("data-pane=\"media\""));assert(!memberSource.includes("if(id==='media'){location.assign"));assert(memberSource.includes("g.OasisMedia?.unmount()"));assert(memberSource.includes("g.OasisMedia?.close()"));assert(memberSource.includes("portal:true,saved:pendingSavedSermon"));assert(memberPage.includes("frame-src 'none'"));assert(memberPage.includes("form-action 'none'"));assert(memberPage.includes('/assets/media.js?v=20261228podcast2'));assert(!memberPage.includes('analytics-tracker.js'));
 console.log('Secure My Oasis: public episode handoff, exact position, no duplicated start, persistent portal player, anonymous media-only analytics, privacy signal, close and security invariants passed.');
+
+// New feed checks must run even when a recently saved catalogue is available.
+// A fresh same-day episode is sorted by its full publication timestamp.
+const official='https://anchor.fm/s/b3f408cc/podcast/play/123/'+encodeURIComponent('https://d3ctxlq1ktw2nl.cloudfront.net/staging/example/episode.mp3');
+const direct='https://d3ctxlq1ktw2nl.cloudfront.net/staging/example/episode.mp3';
+const published=(title,id,date)=>({title,id,published:date,date:date.slice(0,10),audio:official});
+const first=published('Hope: / A New Day | Rev. Test','99999999-9999-4999-8999-999999999998','2026-12-28T08:00:00.000Z');
+const second={...published('New message','99999999-9999-4999-8999-999999999999','2026-12-28T09:00:00.000Z'),audio:direct.replace('episode.mp3','new.mp3')};
+assert.deepEqual(Array.from(media.downloadSources(first)),[direct,official]);
+assert.equal(media.downloadFilename(first,direct),'Hope A New Day - Rev. Test.mp3');
+assert.equal(media.downloadSources({audio:'https://example.invalid/private.mp3'}).length,0);
+assert.equal(media.downloadSources({audio:'https://anchor.fm.evil.invalid/s/b3f408cc/podcast/play/123/file.mp3'}).length,0);
+assert.equal(media.latestAudio([first,second])[0].id,second.id);
+
+const freshHost=new Node(),freshBody=new Node(),freshDocument=new Node(),refreshEvents={},downloads=[],fetches=[],store=new Map();
+freshDocument.body=freshBody;freshDocument.getElementById=id=>id==='radio-player-host'?freshHost:null;freshDocument.querySelector=()=>null;
+freshDocument.createElement=tag=>{const n=new Node();if(tag==='a'){n.click=()=>downloads.push({name:n.download,href:n.href});n.remove=()=>{}}return n};
+function rssField(localName,textContent='',attrs={}){return {localName,textContent,children:[],getAttribute:k=>attrs[k]||null}}
+function rssItem(row){return {localName:'item',children:[rssField('title',row.title),rssField('guid',row.id),rssField('pubDate',row.published),rssField('duration','00:30:00'),rssField('enclosure','',{type:'audio/mpeg',url:row.audio})]}}
+let feed=[first],now=Date.now(),poll;
+class TestDate extends Date {static now(){return now}}
+class TestParser {parseFromString(){return {querySelector:k=>k==='channel'?{children:[rssField('title','Oasis'),...feed.map(rssItem)]}:null}}}
+class TestURL extends URL {static createObjectURL(){return 'blob:fixture'}static revokeObjectURL(){}}
+store.set('oasis-podcast-catalog-v1',JSON.stringify({podcast:pod,saved:now}));
+const freshContext=vm.createContext({document:freshDocument,URL:TestURL,URLSearchParams,DOMParser:TestParser,Date:TestDate,Math,Number,Set,Map,JSON,Intl,AbortSignal,location:{hash:''},navigator:{},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},fetch:async(u,opts)=>{
+ fetches.push([u,opts]);if(u.includes('sermon-catalog'))return {ok:true,json:async()=>({podcast:pod,video,artwork:''})};
+ if(u.includes('/podcast/rss'))return {ok:true,text:async()=>'<rss/>'};
+ return {ok:true,url:u,headers:{get:()=> 'audio/mpeg'},blob:async()=>({size:123})};
+},setInterval:fn=>{poll=fn;return 1},clearInterval(){},setTimeout(){},addEventListener:(k,fn)=>refreshEvents[k]=fn,removeEventListener(){}});
+freshContext.window=freshContext;vm.runInContext(source,freshContext);
+await freshContext.OasisMedia.mount({},{root:'/'});
+assert(fetches.some(([u,o])=>u.includes('/podcast/rss?oasis_refresh=')&&o.cache==='no-store'));
+assert(freshHost.querySelector('#latest-audio-list').innerHTML.includes('Hope: / A New Day'));
+const freshDock=freshBody.appended;freshHost.querySelector('#shuffle-sermon').onclick();const freshAudio=freshDock.querySelector('#sermon-audio');assert.equal(freshAudio.src,official);
+freshAudio.currentTime=31;freshAudio.duration=120;freshAudio.readyState=4;freshAudio.emit('timeupdate');assert.equal(freshDock.querySelector('#mini-progress').value,'31');
+await freshDock.querySelector('#mini-download').onclick();assert.equal(downloads[0].name,'Hope A New Day - Rev. Test.mp3');assert.equal(downloads[0].href,'blob:fixture');
+await freshHost.querySelector('#radio-download').onclick();assert.equal(downloads.length,2);
+assert(fetches.some(([u,o])=>u===direct&&o.credentials==='omit'));
+feed=[second,first];now+=61000;poll();await new Promise(r=>setImmediate(r));
+assert(freshHost.querySelector('#latest-audio-list').innerHTML.includes('New message'));assert(freshHost.querySelector('#latest-audio-list').innerHTML.indexOf('New message')<freshHost.querySelector('#latest-audio-list').innerHTML.indexOf('Hope: / A New Day'));
+assert.equal(freshAudio.src,official);assert.equal(freshAudio.currentTime,31);assert(!freshAudio.paused);
+now+=1000;feed=[first];freshDocument.hidden=false;freshDocument.emit('visibilitychange');await new Promise(r=>setImmediate(r));
+assert(!freshHost.querySelector('#latest-audio-list').innerHTML.includes('New message'),'foreground return refreshes even within polling interval');
+console.log('Podcast freshness: cached entry revalidation, scheduled updates and foreground refresh; full timestamps, named downloads, download origin restrictions, and uninterrupted current track passed.');
