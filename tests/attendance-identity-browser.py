@@ -14,7 +14,7 @@ window.OasisAPI={rpc:async(_name,{action,payload})=>{
  if(action==='checkin')return {ok:true,linked_member:true};
  if(payload.identity_response==='yes')return {ok:true,visitor_code:'OWBC-V-123'};
  if(payload.identity_response==='review')return {ok:true,review_pending:true};
- return {ok:false,identity_confirmation:'match',match_key:'mock-confirmation'};
+ return {ok:false,identity_confirmation:'match',match_key:'mock-confirmation',registered_name:'Fictional Registered Guest',phone_hint:'070••••001',email_hint:'g•••@example.invalid'};
 }};
 """
 
@@ -40,7 +40,9 @@ def open_guest(page, kind='Visitor'):
     page.locator('#guest-consent').check()
     page.locator('#attendance-submit').click()
     expect(page.locator('#identity-title')).to_have_text('Is this you?')
-    expect(page.locator('#identity-contact')).to_have_text('070••••001')
+    expect(page.locator('#identity-name')).to_have_text('Fictional Registered Guest')
+    expect(page.locator('#identity-contact')).to_have_text('Registered phone: 070••••001')
+    expect(page.locator('#identity-email')).to_have_text('Registered email: g•••@example.invalid')
     assert page.evaluate("calls.at(-1).payload.identity_response===undefined")
 
 with sync_playwright() as p:
