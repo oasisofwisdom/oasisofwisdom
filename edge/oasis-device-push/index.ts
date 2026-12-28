@@ -1,7 +1,7 @@
 // RFC 8291 encrypted preview payloads; fallback is a generic alert for private notices.
 import { encryptPush } from "./encrypt.mjs";
 import { parseEpisodes } from "./rss.mjs";
-import { parseYouTubePage, parseLivePage } from "./video.mjs";
+import { parseYouTubePage, parseLivePage, parsePodcastPlaylist, PODCAST_PLAYLIST } from "./video.mjs";
 // VAPID keypair is generated server-side, and private JWK is never returned to browsers.
 const enc=new TextEncoder();
 const b64url=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
@@ -29,19 +29,23 @@ Deno.serve(async(req:Request)=>{
   await Promise.allSettled([
    (async()=>{try{const xml=await get("https://anchor.fm/s/b3f408cc/podcast/rss");await rpc("sermon_ingest",{episodes:await parseEpisodes(xml)});await rpc("media_podcast_status",{ok:true})}catch{await rpc("media_podcast_status",{ok:false})}})(),
    (async()=>{
-    const [streams,uploads,livePage]=await Promise.allSettled([
+    const [streams,uploads,livePage,podcastPlaylist]=await Promise.allSettled([
      get("https://www.youtube.com/@oasisofwisdom/streams?hl=en").then(t=>parseYouTubePage(t,"streams")),
      get("https://www.youtube.com/@oasisofwisdom/videos?hl=en").then(t=>parseYouTubePage(t,"videos")),
-     get("https://www.youtube.com/@oasisofwisdom/live?hl=en").then(parseLivePage)
+     get("https://www.youtube.com/@oasisofwisdom/live?hl=en").then(parseLivePage),
+     get("https://www.youtube.com/playlist?list="+PODCAST_PLAYLIST+"&hl=en").then(parsePodcastPlaylist)
     ]);
     const videos=new Map<string,any>();
-    for(const result of [streams,uploads])if(result.status==="fulfilled")for(const v of result.value)videos.set(v.id,v);
+    const podcastIds=podcastPlaylist.status==="fulfilled"?podcastPlaylist.value:[];
+    const excluded=new Set(podcastIds);
+    // If classification fails, preserve the existing uploads and retry on the next poll.
+    for(const result of [streams,podcastPlaylist.status==="fulfilled"?uploads:null])if(result?.status==="fulfilled")for(const v of result.value)if(!excluded.has(v.id))videos.set(v.id,v);
     const active=streams.status==="fulfilled"?streams.value.find(v=>v.live):null;
     let live:any=livePage.status==="fulfilled"?livePage.value:null;
     if(live?.status!=="live"&&active)live={status:"live",id:active.id,title:active.title,embeddable:true,published:active.published};
     if(live?.status==="channel")live=streams.status==="fulfilled"?{status:"offline"}:null;
     if(live?.status==="live")videos.set(live.id,{id:live.id,title:live.title,published:live.published||new Date().toISOString(),source:"streams",live:true});
-    await rpc("media_ingest",{videos:[...videos.values()].slice(0,100),live,streams_ok:streams.status==="fulfilled",uploads_ok:uploads.status==="fulfilled"});
+    await rpc("media_ingest",{videos:[...videos.values()].slice(0,100),live,streams_ok:streams.status==="fulfilled",uploads_ok:uploads.status==="fulfilled"&&podcastPlaylist.status==="fulfilled",podcast_ids:podcastIds,podcast_playlist_ok:podcastPlaylist.status==="fulfilled"});
    })()
   ]);
  }}catch{/* Feed outages must not interrupt ordinary push delivery. */}
@@ -55,7 +59,7 @@ Deno.serve(async(req:Request)=>{
    const unsigned=js64({typ:"JWT",alg:"ES256"})+"."+claims;
    const signature=new Uint8Array(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},privateKey,enc.encode(unsigned)));
    const jwt=unsigned+"."+b64url(signature);
-   const headers:Record<string,string>={Authorization:"vapid t="+jwt+", k="+keys.public_key,TTL:"3600",Urgency:"normal"};
+   const headers:Record<string,string>={Authorization:"vapid t="+jwt+", k="+keys.public_key,TTL:"3600",Urgency:(row.destination==="media"||row.title==="Device notification test")?"high":"normal"};
    let body:Uint8Array|undefined;
    if(row.p256dh&&row.auth_secret&&row.title&&row.body){
     try{body=await encryptPush(row.p256dh,row.auth_secret,{v:1,title:row.title.slice(0,220),body:row.body.slice(0,450),destination:row.destination==="media"?"media":"notifications",id:row.id});headers["Content-Encoding"]="aes128gcm";headers["Content-Type"]="application/octet-stream";mode="preview"}catch{mode="encryption_failed";/* Never plaintext. */}

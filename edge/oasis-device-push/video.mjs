@@ -53,3 +53,20 @@ export function parseLivePage(html){
  if(data?.metadata?.channelMetadataRenderer?.externalId===CHANNEL)return {status:'channel'}; // corroborate with verified streams tab before offline
  throw Error('Live status unavailable');
 }
+
+// The church's RSS-generated YouTube podcast collection, not the video sermon library.
+export const PODCAST_PLAYLIST='PL41j9bWXbj79VoQe0ULtn0zo-Ao253FCC';
+export function parsePodcastPlaylist(html){
+ const d=object(html,'ytInitialData');
+ if(d?.metadata?.playlistMetadataRenderer?.title!=='Oasis of Wisdom Bible Church Podcast'||!JSON.stringify(d).includes(PODCAST_PLAYLIST))throw Error('Podcast playlist identity unavailable');
+ const ids=new Set();
+ const add=id=>{if(typeof id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(id))ids.add(id)};
+ function walk(x){if(!x||typeof x!=='object')return;
+  if(x.lockupViewModel){const v=x.lockupViewModel;if(v.contentType==='LOCKUP_CONTENT_TYPE_VIDEO'||v.contentType===undefined)add(v.contentId);return}
+  if(x.playlistVideoRenderer){add(x.playlistVideoRenderer.videoId);return}
+  for(const v of Object.values(x))walk(v);
+ }
+ walk(d.contents);
+ if(!ids.size||ids.size>1000)throw Error('Podcast playlist contents unavailable');
+ return [...ids];
+}
