@@ -9,8 +9,8 @@ const home={registrations:[],reading:[],changes:[],saved:[],care:[],units:[],lea
 let signedIn=false,signoutCalls=0;
 const output={account:{account,email:'fictional@example.invalid'},portal_home:home,portal_programmes:[],inbox:{unread:0,items:[],preferences:{}}};
 const api={configured:true,hasSession:()=>signedIn,needsMfa:async()=>false,loadContent:async()=>({items:[]}),rpc:async(_,args)=>output[args.action]||{ok:true},logout:async()=>{signoutCalls++;signedIn=false;throw Error('Simulated network interruption')}};
-const ctx=vm.createContext({document:doc,location:{origin:'https://example.invalid',hash:'#notifications',pathname:'/member/',search:''},history:{replaceState(){}},URL,URLSearchParams,Date,Intl,console,JSON,Math,TextEncoder,TextDecoder,btoa,atob,Uint8Array,OasisAPI:api,OASIS_CONFIG:{siteUrl:'https://example.invalid'},OASIS_SEED:[],localStorage:{getItem(){return null},setItem(){}},setTimeout(){},navigator:{}});ctx.window=ctx;
-for(const name of ['birthday','bible-data','bible','operations-ui','connect-tools','member-portal'])vm.runInContext(read(name),ctx);
+const ctx=vm.createContext({document:doc,location:{origin:'https://example.invalid',hash:'#notifications',pathname:'/member/',search:''},history:{replaceState(){}},URL,URLSearchParams,Date,Intl,console,JSON,Math,TextEncoder,TextDecoder,btoa,atob,Uint8Array,OasisAPI:api,OASIS_CONFIG:{siteUrl:'https://example.invalid'},OASIS_SEED:[],localStorage:{getItem(){return null},setItem(){}},setTimeout(){},setInterval(){},clearInterval(){},addEventListener(){},navigator:{}});ctx.window=ctx;
+for(const name of ['birthday','bible-data','bible','operations-ui','connect-tools','leadership-resources','member-portal'])vm.runInContext(read(name),ctx);
 const tick=()=>new Promise(r=>setImmediate(r));await tick();
 const root=doc.querySelector('#portal'),panel=root.querySelector('#portal-pane'),password=root.querySelector('input[name=password]');
 const press=async dataset=>{const button=node();button.dataset=dataset;await root.onclick({target:{closest:()=>button}});await tick();return button};

@@ -43,7 +43,18 @@ async function login(email,password){await signIn(email,password);if(await needs
 async function role(){if(!session)return null;const r=await rpc('my_role',{},true);if(!r){saveSession(null);return null}return r}
 async function logout(){try{if(session)await request('/auth/v1/logout?scope=local',{method:'POST',auth:true})}finally{saveSession(null)}}
 async function uploadFile(file,pdf=false){if(!configured||!session)throw Error('Please sign in.');const bucket=pdf?'resources':'gallery';if(pdf?(file.type!=='application/pdf'||file.size>6*1024*1024):(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)||file.size>3*1024*1024))throw Error(pdf?'Only public PDF documents under 6 MB are accepted.':'Only JPG, PNG, GIF or WebP images under 3 MB are accepted.');const ext=file.type.split('/')[1].replace('jpeg','jpg'),path=crypto.randomUUID()+'.'+ext,r=await fetch(base+'/storage/v1/object/'+bucket+'/'+path,{method:'POST',headers:{apikey:C.supabaseAnonKey,Authorization:'Bearer '+session.access_token,'Content-Type':file.type,'x-upsert':'false'},body:file});if(!r.ok)throw Error('Image upload failed. Check storage policies and file size.');return base+'/storage/v1/object/public/'+bucket+'/'+path}
-window.OasisAPI={configured,rest,rpc,match,contentRow,flatten,loadContent,getForm,login,signIn,signUp,resendSignup,verifySignupCode,verifySignupHash,checkSignupLink,authUser,verifiedFactors,needsMfa,enrollMfa,verifyMfa,role,logout,uploadFile,hasSession:()=>!!session,submit:(form,body,trap)=>rpc('submit_form',{p_slug:form.slug,p_version:form.version,p_data:body,p_honeypot:trap||'',p_consent:true})};
+async function leadershipFile(id,file){
+ if(!/^[a-f0-9-]{36}$/i.test(id))throw Error('Invalid document reference.');
+ const state=await rpc('oasis_leadership_resources',{p_action:'availability'},true);
+ if(!state.secure)throw Error('Verify your authenticator before accessing private files.');
+ const path=base+'/storage/v1/object/'+(file?'':'authenticated/')+'leadership-documents/'+encodeURIComponent(id);
+ const headers={apikey:C.supabaseAnonKey,Authorization:'Bearer '+session.access_token};
+ if(file){headers['Content-Type']=file.type;headers['x-upsert']='false'}
+ const r=await fetch(path,{method:file?'POST':'GET',headers,body:file||undefined,cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(45000):undefined});
+ if(!r.ok)throw Error(file?'Private upload failed. Check the file and try again.':'Document access is unavailable or has been revoked.');
+ return file?true:r.blob();
+}
+window.OasisAPI={leadershipFile,configured,rest,rpc,match,contentRow,flatten,loadContent,getForm,login,signIn,signUp,resendSignup,verifySignupCode,verifySignupHash,checkSignupLink,authUser,verifiedFactors,needsMfa,enrollMfa,verifyMfa,role,logout,uploadFile,hasSession:()=>!!session,submit:(form,body,trap)=>rpc('submit_form',{p_slug:form.slug,p_version:form.version,p_data:body,p_honeypot:trap||'',p_consent:true})};
 })();
 
 
