@@ -3,10 +3,15 @@
 'use strict';
 const C=g.OASIS_CONFIG||{}, A=g.OasisAPI, basicKey='oasis-basic-analytics';
 const pages=new Set(['home','about','ministries','calendar','media','live','gallery','news','prophecy','resources','bible-plan','bible','connect','giving','search','radio','programs','prayer','updates','article']);
-const path=location.pathname||'', route=path.match(/^\/(programs|prayer|updates)(?:\/|\.html|$)/)?.[1],page=/^\/radio-player(?:\/|\.html|$)/.test(path)?'radio':route||document.body.dataset.page;
-const memberMedia=/^\/member\/media(?:\/index\.html|\/|$)$/.test(path);
-const eligible=memberMedia||pages.has(page)&&!/^\/(?:member|admin|bbc(?:-quiz)?|first-timer|member-update|youth-update|form|reset-password)(?:\/|\.html|$)/.test(path);
-const sensitive=location.search&&/[?&](?:code|token|token_hash|access_token|refresh_token|error|error_code)=/i.test(location.search)||location.hash&&/(?:access_token|refresh_token|token_hash|error_code)=/i.test(location.hash);
+let page,memberMedia,eligible,sensitive,internalNavigation=false;
+function readRoute(){
+ const path=location.pathname||'',route=path.match(/^\/(programs|prayer|updates)(?:\/|\.html|$)/)?.[1];
+ page=/^\/radio-player(?:\/|\.html|$)/.test(path)?'radio':route||document.body.dataset.page;
+ memberMedia=/^\/member\/media(?:\/index\.html|\/|$)$/.test(path);
+ eligible=memberMedia||pages.has(page)&&!/^\/(?:member|admin|bbc(?:-quiz)?|first-timer|member-update|youth-update|form|reset-password)(?:\/|\.html|$)/.test(path);
+ sensitive=location.search&&/[?&](?:code|token|token_hash|access_token|refresh_token|error|error_code)=/i.test(location.search)||location.hash&&/(?:access_token|refresh_token|token_hash|error_code)=/i.test(location.hash);
+}
+readRoute();
 function privacySignal(){return navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true}
 // The retired preference was for OPTIONAL analytics only. It must not gate identifier-free counts.
 // Respect an explicit disable-all choice and browser privacy signals; discard the old browser identifier.
@@ -36,14 +41,15 @@ function deliver(payload){
  if(A?.configured)return A.rpc('oasis_analytics_count',payload);
  return Promise.reject(Error('Analytics connection is unavailable.'));
 }
-function record(kind,item=''){
+function record(kind,item='',mediaContext=''){
+ readRoute();
  if(!eligible||sensitive||!basicEnabled())return Promise.resolve(false);
  if(memberMedia&&!['podcast_play','video_open','live_open'].includes(kind))return Promise.resolve(false);
  if(!['page_view','podcast_play','video_open','live_open'].includes(kind))return Promise.resolve(false);
  if(kind==='page_view'){if(seenPage)return Promise.resolve(false);seenPage=true;item=''}
  if(kind==='podcast_play'&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(item))return Promise.resolve(false);
  if(['video_open','live_open'].includes(kind)&&!/^[A-Za-z0-9_-]{11}$/.test(item))return Promise.resolve(false);
- const payload={p_kind:kind,p_page:memberMedia?'media':page,p_item:item,p_device:device(),p_source:memberMedia?'direct':source()};
+ const payload={p_kind:kind,p_page:memberMedia||kind==='podcast_play'&&mediaContext==='media'?'media':page,p_item:item,p_device:device(),p_source:memberMedia?'direct':internalNavigation?'internal':source()};
  const send=()=>{if(!basicEnabled())return Promise.resolve(false);lastDelivery='pending';return deliver(payload).then(saved=>{lastDelivery=saved===true?'recorded':'not-recorded';return saved===true}).catch(()=>{lastDelivery='failed';return false})};
  // If the browser is definitely offline, defer until it reconnects while this page is open.
  // Do not retry an ambiguous network failure, which could double count an already stored event.
@@ -54,7 +60,8 @@ function restoreBasic(){try{if(privacySignal()||basicEnabled())return;localStora
 function status(){return {enabled:basicEnabled(),reason:privacySignal()?'browser-privacy':basicEnabled()?'active':'disabled-here',delivery:lastDelivery}}
 // No site-level switch for ordinary visitors. Only show restoration to browsers with an existing explicit off preference.
 function bindBasic(button){if(!button)return;let restore=false;try{restore=!privacySignal()&&localStorage.getItem(basicKey)==='no'}catch{}button.hidden=!restore;button.disabled=!restore;button.textContent='Restore anonymous measurement on this browser';button.onclick=restore?restoreBasic:null}
-g.OasisAnalytics={record,bindBasic,basicEnabled,status};
+function onNavigate(){internalNavigation=true;seenPage=false;readRoute();return record('page_view')}
+g.OasisAnalytics={record,bindBasic,basicEnabled,status,onNavigate};
 if(page==='privacy')bindBasic(document.querySelector('#analytics-basic-control'));
 if(eligible&&!memberMedia&&!sensitive){
  if(document.visibilityState==='prerender')document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')record('page_view')},{once:true});

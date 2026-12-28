@@ -64,3 +64,14 @@ const restoreContext=vm.createContext({Intl,Date,Map,Set,Math,Number,String,JSON
 restoreContext.window=restoreContext;vm.runInContext(read('assets/analytics-admin.js'),restoreContext);restoreContext.OasisAnalyticsAdmin.mount(restoreEl,{role:'owner'});
 assert(restoreNodes.get('[data-analytics-browser-notice]').innerHTML.includes('Restore measurement on this browser'));restoreNodes.get('[data-analytics-restore]').onclick();assert(!priorOff.has('oasis-basic-analytics'));assert(restoreNodes.get('[data-analytics-browser-notice]').textContent.includes('has been restored'));
 console.log('Admin-only self-test preference restoration passed.');
+
+// A listening session may move to another public page; page counts follow the route,
+// while the new podcast start is attributed to Media Centre rather than the current page.
+const soft=fixture();
+soft.context.location.pathname='/about/';soft.context.document.body.dataset.page='about';soft.context.OasisAnalytics.onNavigate();
+assert.equal(soft.calls.at(-1).data.p_page,'about');assert.equal(soft.calls.at(-1).data.p_source,'internal');
+soft.context.OasisAnalytics.record('podcast_play','99999999-9999-4999-8999-999999999999','media');
+assert.equal(soft.calls.at(-1).data.p_page,'media');
+soft.context.location.pathname='/member/';soft.context.document.body.dataset.page='member';soft.context.OasisAnalytics.onNavigate();
+assert.equal(soft.calls.length,3);soft.context.OasisAnalytics.record('podcast_play','99999999-9999-4999-8999-999999999999','media');assert.equal(soft.calls.length,3);
+console.log('Soft navigation counts and persistent player media attribution passed.');
