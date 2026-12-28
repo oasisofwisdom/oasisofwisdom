@@ -405,6 +405,16 @@ function listeningRoute(u){
  return Object.hasOwn(listeningRoutes,stem)?listeningRoutes[stem]:null;
 }
 function loadListeningScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s)})}
+async function restoreListeningDocument(){
+ if(!listeningRoute(new URL(location.href)))return;
+ let has=false;try{has=!!sessionStorage.getItem('oasis-podcast-handoff-v1')}catch{}if(!has)return;
+ if(!window.OasisMedia){
+  const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/sermon-player.css?v=20261228portalplayer1';document.head.append(css);
+  const mediaCss=document.createElement('link');mediaCss.rel='stylesheet';mediaCss.href='/assets/media-presentation.css?v=20261226media2';document.head.append(mediaCss);
+  await loadListeningScript('/assets/media.js?v=20261228portalplayer1');
+ }
+ await window.OasisMedia?.restore(settings,'/');
+}
 async function ensureListeningPage(next){
  if(['bible','bible-plan'].includes(next)&&!window.OasisBible){await loadListeningScript('/assets/bible-data.js?v=20261223r18');await loadListeningScript('/assets/bible.js?v=20261225urls1');if(!window.OasisBible)throw Error('Bible reader unavailable')}
 }
@@ -431,13 +441,14 @@ document.addEventListener('click',e=>{
  // Standard links, browser history and sensitive/private routes still behave normally.
  e.preventDefault();navigateListening(u,next,true);
 });
+window.addEventListener('pageshow',e=>{if(e.persisted&&!window.OasisMedia?.active())restoreListeningDocument().catch(()=>{})});
 window.addEventListener('popstate',()=>{
  if(!softDocument)return;const u=new URL(location.href),next=listeningRoute(u);
  if(!next){location.reload();return}if(lastSoftLocation===u.pathname+u.search)return;
  navigateListening(u,next,false);
 });
 
-(async()=>{header();if(page==='home')bindCountdown();if(['visitor','member','form'].includes(page)){const slug=intakeSlug();prefetchedForm={slug,promise:A.getForm(slug).then(value=>({value}),error=>({error}))}}const r=await A.loadContent();items=r.items;settings=get('settings','church')||S.find(x=>x.kind==='settings');offline=r.offline;await render();softReady=true;if('serviceWorker'in navigator&&location.protocol==='https:'&&page!=='article'&&!['visitor','member','form','bbc'].includes(page)){const install=()=>navigator.serviceWorker.register(root+'sw.js',{updateViaCache:'none'}).catch(()=>{});if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(install,{timeout:3000});else setTimeout(install,500)}if(['home','prophecy'].includes(page)){const visibleMonth=today().slice(0,7);setInterval(()=>{if(today().slice(0,7)!==visibleMonth)location.reload()},60000)}})();
+(async()=>{header();restoreListeningDocument().catch(()=>{});if(page==='home')bindCountdown();if(['visitor','member','form'].includes(page)){const slug=intakeSlug();prefetchedForm={slug,promise:A.getForm(slug).then(value=>({value}),error=>({error}))}}const r=await A.loadContent();items=r.items;settings=get('settings','church')||S.find(x=>x.kind==='settings');offline=r.offline;await render();softReady=true;if('serviceWorker'in navigator&&location.protocol==='https:'&&page!=='article'&&!['visitor','member','form','bbc'].includes(page)){const install=()=>navigator.serviceWorker.register(root+'sw.js',{updateViaCache:'none'}).catch(()=>{});if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(install,{timeout:3000});else setTimeout(install,500)}if(['home','prophecy'].includes(page)){const visibleMonth=today().slice(0,7);setInterval(()=>{if(today().slice(0,7)!==visibleMonth)location.reload()},60000)}})();
 })();
 
 

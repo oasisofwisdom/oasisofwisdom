@@ -30,3 +30,25 @@ media.unmount();assert.equal(intervals.size,0);host.isConnected=false;host=new N
 host.querySelector('#radio-toggle').onclick();assert(audio.paused);host.querySelector('#radio-toggle').onclick();assert(!audio.paused);assert.equal(calls.length,1);
 dock.querySelector('#mini-next').onclick();assert.notEqual(audio.src,src);assert.equal(calls.length,2);dock.querySelector('#mini-close').onclick();assert(dock.hidden);assert(!media.active());assert(audio.paused);
 console.log('Sermon player: latest audio ordering and deduplication, combined search, persistent single player, shared controls, next, analytics deduplication and mount cleanup passed.');
+
+// Separate secure and public documents restore only a verified catalogue ID and position.
+function handoffFixture(storage,portal=false,privacy=false){
+ const body=new Node(),host=new Node(),doc=new Node(),events={},wire=[],ls=new Map();doc.body=body;doc.createElement=()=>new Node();doc.getElementById=id=>id==='radio-player-host'?host:null;doc.querySelector=()=>null;
+ const c=vm.createContext({document:doc,URL,URLSearchParams,Date,Math,Number,Set,Map,JSON,Intl,AbortSignal,location:{hash:''},navigator:{userAgent:'Android Mobile',doNotTrack:privacy?'1':'0'},localStorage:{getItem:k=>ls.get(k)||null,setItem:(k,v)=>ls.set(k,v)},sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},fetch:async u=>u.includes('sermon-catalog')?{ok:true,json:async()=>({podcast:pod,video,artwork:''})}:{ok:false},setInterval:()=>1,clearInterval(){},addEventListener:(k,fn)=>{events[k]=fn},removeEventListener(){},OasisAPI:{configured:false,rpc:(name,payload,auth)=>{wire.push({name,payload,auth});return Promise.resolve(true)}}});
+ c.window=c;vm.runInContext(source,c);if(portal)c.OasisMedia.configurePortal(()=>{});else c.OasisAnalytics={record:(kind,id,page)=>wire.push({kind,id,page})};
+ return {media:c.OasisMedia,host,body,events,wire};
+}
+const storage=new Map(),publicDoc=handoffFixture(storage);await publicDoc.media.mount({},{root:'/'});
+publicDoc.host.querySelector('#shuffle-sermon').onclick();
+const audio1=publicDoc.body.appended.querySelector('#sermon-audio');audio1.currentTime=147.25;publicDoc.media.savePosition();
+const state=JSON.parse(storage.get('oasis-podcast-handoff-v1'));assert.equal(state.position,147.25);assert(state.playing&&state.tracked);assert.deepEqual(Object.keys(state).sort(),['auto','id','playing','position','rate','saved','tracked'].sort());
+assert(!JSON.stringify(state).includes('http'));publicDoc.events.pagehide();assert(audio1.paused);assert(JSON.parse(storage.get('oasis-podcast-handoff-v1')).playing);
+const portalDoc=handoffFixture(storage,true);await portalDoc.media.restore({},'/');const audio2=portalDoc.body.appended.querySelector('#sermon-audio');assert.equal(audio2.src,audio1.src);assert.equal(audio2.currentTime,147.25);assert(!audio2.paused);assert.equal(portalDoc.wire.length,0,'resumed start must not count twice');
+await portalDoc.media.mount({},{root:'/',portal:true});assert.equal(portalDoc.body.appended.querySelector('#sermon-audio'),audio2);
+portalDoc.media.unmount();assert(!audio2.paused);
+portalDoc.body.appended.querySelector('#mini-next').onclick();assert.equal(portalDoc.wire.length,1);assert.equal(portalDoc.wire[0].name,'oasis_analytics_count');assert.equal(portalDoc.wire[0].auth,false);assert.equal(portalDoc.wire[0].payload.p_page,'media');assert(!JSON.stringify(portalDoc.wire[0]).includes('member'));
+portalDoc.media.close();assert(!storage.has('oasis-podcast-handoff-v1'));
+const privateDoc=handoffFixture(new Map(),true,true);await privateDoc.media.mount({},{root:'/',portal:true});privateDoc.host.querySelector('#shuffle-sermon').onclick();assert.equal(privateDoc.wire.length,0);
+const memberSource=fs.readFileSync(new URL('../assets/member-portal.js',import.meta.url),'utf8'),memberPage=fs.readFileSync(new URL('../member/index.html',import.meta.url),'utf8');
+assert(memberSource.includes('media:portalMedia'));assert(memberSource.includes("data-pane=\"media\""));assert(!memberSource.includes("if(id==='media'){location.assign"));assert(memberSource.includes("g.OasisMedia?.unmount()"));assert(memberSource.includes("g.OasisMedia?.close()"));assert(memberSource.includes("portal:true,saved:pendingSavedSermon"));assert(memberPage.includes("frame-src 'none'"));assert(memberPage.includes("form-action 'none'"));assert(memberPage.includes('/assets/media.js?v=20261228portalplayer1'));assert(!memberPage.includes('analytics-tracker.js'));
+console.log('Secure My Oasis: public episode handoff, exact position, no duplicated start, persistent portal player, anonymous media-only analytics, privacy signal, close and security invariants passed.');
