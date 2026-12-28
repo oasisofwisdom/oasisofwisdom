@@ -50,9 +50,10 @@ function record(kind,item=''){
  if(navigator.onLine===false&&typeof g.addEventListener==='function'){lastDelivery='offline';g.addEventListener('online',()=>{send()},{once:true});return Promise.resolve(false)}
  return send();
 }
-function changeBasic(){try{if(privacySignal())return;localStorage.setItem(basicKey,basicEnabled()?'no':'yes');location.reload()}catch{}}
+function restoreBasic(){try{if(privacySignal()||basicEnabled())return;localStorage.removeItem(basicKey);location.reload()}catch{}}
 function status(){return {enabled:basicEnabled(),reason:privacySignal()?'browser-privacy':basicEnabled()?'active':'disabled-here',delivery:lastDelivery}}
-function bindBasic(button){if(!button)return;button.hidden=false;button.disabled=privacySignal();button.textContent=privacySignal()?'Anonymous measurement disabled by browser privacy setting':basicEnabled()?'Disable anonymous measurement on this browser':'Restore anonymous measurement';button.onclick=changeBasic}
+// No site-level switch for ordinary visitors. Only show restoration to browsers with an existing explicit off preference.
+function bindBasic(button){if(!button)return;let restore=false;try{restore=!privacySignal()&&localStorage.getItem(basicKey)==='no'}catch{}button.hidden=!restore;button.disabled=!restore;button.textContent='Restore anonymous measurement on this browser';button.onclick=restore?restoreBasic:null}
 g.OasisAnalytics={record,bindBasic,basicEnabled,status};
 if(page==='privacy')bindBasic(document.querySelector('#analytics-basic-control'));
 if(eligible&&!memberMedia&&!sensitive){
