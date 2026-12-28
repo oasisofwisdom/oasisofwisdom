@@ -1,16 +1,17 @@
-// Default identifier-free public-page counts; optional browser estimates use separate consent.
+// First-party anonymous counters. No consent gate, random browser identifier, analytics cookie or third-party script.
 (function(g){
 'use strict';
-const A=g.OasisAPI, key='oasis-analytics', basicKey='oasis-basic-analytics', browserKey='oasis-analytics-browser-v1';
+const C=g.OASIS_CONFIG||{}, A=g.OasisAPI, basicKey='oasis-basic-analytics';
 const pages=new Set(['home','about','ministries','calendar','media','live','gallery','news','prophecy','resources','bible-plan','bible','connect','giving','search','radio','programs','prayer','updates','article']);
 const path=location.pathname||'', route=path.match(/^\/(programs|prayer|updates)(?:\/|\.html|$)/)?.[1],page=/^\/radio-player(?:\/|\.html|$)/.test(path)?'radio':route||document.body.dataset.page;
 const memberMedia=/^\/member\/media(?:\/index\.html|\/|$)$/.test(path);
 const eligible=memberMedia||pages.has(page)&&!/^\/(?:member|admin|bbc(?:-quiz)?|first-timer|member-update|youth-update|form|reset-password)(?:\/|\.html|$)/.test(path);
 const sensitive=location.search&&/[?&](?:code|token|token_hash|access_token|refresh_token|error|error_code)=/i.test(location.search)||location.hash&&/(?:access_token|refresh_token|token_hash|error_code)=/i.test(location.hash);
 function privacySignal(){return navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true}
-function basicEnabled(){if(privacySignal())return false;try{const basic=localStorage.getItem(basicKey);if(basic!==null)return basic==='yes';return localStorage.getItem(key)!=='no'}catch{return true}}
-function consent(){if(!basicEnabled())return false;try{return localStorage.getItem(key)==='yes'}catch{return false}}
-function browser(){try{let saved=JSON.parse(localStorage.getItem(browserKey)||'null');if(!saved||!/^[a-f0-9-]{36}$/i.test(saved.id)||!Number.isFinite(saved.at)||Date.now()-saved.at>30*86400000){saved={id:crypto.randomUUID(),at:Date.now()};localStorage.setItem(browserKey,JSON.stringify(saved))}return saved.id}catch{return null}}
+// The retired preference was for OPTIONAL analytics only. It must not gate identifier-free counts.
+// Respect an explicit disable-all choice and browser privacy signals; discard the old browser identifier.
+function basicEnabled(){if(privacySignal())return false;try{return localStorage.getItem(basicKey)!=='no'}catch{return true}}
+try{localStorage.removeItem('oasis-analytics-browser-v1')}catch{}
 function source(){
  try{
   const host=new URL(document.referrer).hostname.toLowerCase();
@@ -21,27 +22,43 @@ function source(){
  }catch{return 'direct'}
 }
 function device(){const ua=navigator.userAgent||'';if(!ua)return 'unknown';if(/iPad|Tablet|Android(?!.*Mobile)/i.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)return 'tablet';return /Mobile|iPhone|Android/i.test(ua)?'mobile':'desktop'}
-let seenPage=false;
-function record(kind,item=''){
- if(!eligible||sensitive||!basicEnabled()||!A?.configured)return;
- if(memberMedia&&!['podcast_play','video_open','live_open'].includes(kind))return;
- if(kind==='page_view'){if(seenPage)return;seenPage=true}
- if(kind==='podcast_play'&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(item))return;
- if(['video_open','live_open'].includes(kind)&&!/^[A-Za-z0-9_-]{11}$/.test(item))return;
- const payload={p_kind:kind,p_page:memberMedia?'media':page,p_item:item,p_device:device(),p_source:memberMedia?'direct':source()};
- // Default counters contain no browser ID. Optional consent enables unique-browser estimation instead.
- const id=!memberMedia&&consent()?browser():null;
- const request=id?A.rpc('oasis_analytics_record',{...payload,p_browser:id}):A.rpc('oasis_analytics_count',payload);
- request.catch(()=>{});
+let seenPage=false,lastDelivery='not-sent';
+function deliver(payload){
+ // Use an anonymous request even when a member or staff session exists. keepalive lets a normal
+ // navigation finish delivering the event; it never sends a session, URL, form value or browser ID.
+ const base=String(C.supabaseUrl||'').replace(/\/$/,'');
+ if(/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(base)&&C.supabaseAnonKey&&typeof fetch==='function'){
+  const headers={apikey:C.supabaseAnonKey,'Content-Type':'application/json'};
+  if(C.supabaseAnonKey.startsWith('eyJ'))headers.Authorization='Bearer '+C.supabaseAnonKey;
+  return fetch(base+'/rest/v1/rpc/oasis_analytics_count',{method:'POST',headers,body:JSON.stringify(payload),keepalive:true,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'}).then(async r=>{if(!r.ok)throw Error('Analytics delivery failed ('+r.status+')');return await r.json()});
+ }
+ // Compatibility with the existing anonymous API abstraction for older browsers and tests.
+ if(A?.configured)return A.rpc('oasis_analytics_count',payload);
+ return Promise.reject(Error('Analytics connection is unavailable.'));
 }
-function changeOptional(){try{if(!basicEnabled())return;localStorage.setItem(basicKey,'yes');const enabled=consent();localStorage.setItem(key,enabled?'no':'yes');if(enabled)localStorage.removeItem(browserKey);location.reload()}catch{}}
-function changeBasic(){try{if(privacySignal())return;const enabled=basicEnabled();localStorage.setItem(basicKey,enabled?'no':'yes');if(enabled){localStorage.setItem(key,'no');localStorage.removeItem(browserKey)}location.reload()}catch{}}
-function bind(button){if(!button)return;button.hidden=!basicEnabled();button.textContent=consent()?'Disable optional analytics':'Allow optional analytics';button.onclick=changeOptional}
-function bindBasic(button){if(!button)return;button.hidden=false;button.disabled=privacySignal();button.textContent=privacySignal()?'Analytics blocked by browser privacy setting':basicEnabled()?'Disable all analytics':'Enable anonymous counts';button.onclick=changeBasic}
-g.OasisAnalytics={record,bind,bindBasic,consent,basicEnabled};
-if(page==='radio'){bind(document.querySelector('[data-analytics-radio-consent]'));bindBasic(document.querySelector('[data-analytics-basic]'))}
+function record(kind,item=''){
+ if(!eligible||sensitive||!basicEnabled())return Promise.resolve(false);
+ if(memberMedia&&!['podcast_play','video_open','live_open'].includes(kind))return Promise.resolve(false);
+ if(!['page_view','podcast_play','video_open','live_open'].includes(kind))return Promise.resolve(false);
+ if(kind==='page_view'){if(seenPage)return Promise.resolve(false);seenPage=true;item=''}
+ if(kind==='podcast_play'&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(item))return Promise.resolve(false);
+ if(['video_open','live_open'].includes(kind)&&!/^[A-Za-z0-9_-]{11}$/.test(item))return Promise.resolve(false);
+ const payload={p_kind:kind,p_page:memberMedia?'media':page,p_item:item,p_device:device(),p_source:memberMedia?'direct':source()};
+ const send=()=>{if(!basicEnabled())return Promise.resolve(false);lastDelivery='pending';return deliver(payload).then(saved=>{lastDelivery=saved===true?'recorded':'not-recorded';return saved===true}).catch(()=>{lastDelivery='failed';return false})};
+ // If the browser is definitely offline, defer until it reconnects while this page is open.
+ // Do not retry an ambiguous network failure, which could double count an already stored event.
+ if(navigator.onLine===false&&typeof g.addEventListener==='function'){lastDelivery='offline';g.addEventListener('online',()=>{send()},{once:true});return Promise.resolve(false)}
+ return send();
+}
+function changeBasic(){try{if(privacySignal())return;localStorage.setItem(basicKey,basicEnabled()?'no':'yes');location.reload()}catch{}}
+function status(){return {enabled:basicEnabled(),reason:privacySignal()?'browser-privacy':basicEnabled()?'active':'disabled-here',delivery:lastDelivery}}
+function bindBasic(button){if(!button)return;button.hidden=false;button.disabled=privacySignal();button.textContent=privacySignal()?'Anonymous measurement disabled by browser privacy setting':basicEnabled()?'Disable anonymous measurement on this browser':'Restore anonymous measurement';button.onclick=changeBasic}
+g.OasisAnalytics={record,bindBasic,basicEnabled,status};
+if(page==='privacy')bindBasic(document.querySelector('#analytics-basic-control'));
 if(eligible&&!memberMedia&&!sensitive){
  if(document.visibilityState==='prerender')document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')record('page_view')},{once:true});
  else record('page_view');
+ // Restoring a page from the back/forward cache is another real visit.
+ if(typeof g.addEventListener==='function')g.addEventListener('pageshow',e=>{if(e.persisted){seenPage=false;record('page_view')}});
 }
 })(window);
