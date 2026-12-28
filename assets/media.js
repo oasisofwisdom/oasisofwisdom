@@ -298,7 +298,7 @@ function ensurePlayer(){
   // A page without the full radio can still offer a recording after restoring the audio.
   function setRestoredVideos(archive){if(!host?.isConnected){linkedRows=combine(tracks,archive);paint()}}
   function pick(){if(!tracks.length)return null;if(!bag.length){bag=tracks.filter(t=>tracks.length===1||t.id!==current?.id).slice();for(let i=bag.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()}
-  function requestPlay(){const id=generation;const result=audio.play();if(result?.catch)result.catch(()=>{if(id===generation&&current){message='Press play to continue listening.';persist(true);paint()}})}
+  function requestPlay(){stopInlineVideo();const id=generation;const result=audio.play();if(result?.catch)result.catch(()=>{if(id===generation&&current){message='Press play to continue listening.';persist(true);paint()}})}
   function play(track,resume=null){if(!track||!https(track.audio))return;if(!resume&&current&&https(current.audio)===https(track.audio)&&!audio.ended){requestPlay();return}
    meter.flush();generation++;pending=null;saveNotice='';if(!downloading){downloadMessage='';downloadFailed=false}current=track;tracked=resume?.tracked===true;pendingSeek=resume?Math.max(0,Number(resume.position)||0):null;bag=bag.filter(x=>x.id!==track.id);
    if(resume){rate=speeds.includes(Number(resume.rate))?Number(resume.rate):getSavedRate();auto=resume.auto!==false}
@@ -324,7 +324,7 @@ function ensurePlayer(){
   $('#mini-next',dock).onclick=()=>play(pick());$('#mini-close',dock).onclick=close;$('#mini-back',dock).onclick=()=>skip(-15);$('#mini-forward',dock).onclick=()=>skip(15);$('#mini-speed',dock).onchange=e=>setRate(e.target.value);$('#mini-toggle',dock).onclick=toggle;$('#mini-download',dock).onclick=download;$('#mini-save',dock).onclick=saveCurrent;$('#mini-watch',dock).onclick=watchCurrent;bindProgress(dock,'mini');
   applyPlaybackRate(audio,rate);audio.addEventListener('loadedmetadata',()=>{applyPlaybackRate(audio,rate);if(pendingSeek!==null){try{audio.currentTime=clampedPosition(pendingSeek,audio.duration)}catch{}pendingSeek=null;persist(true)}paintProgress();syncMediaSession(true)});audio.addEventListener('durationchange',()=>{paintProgress();syncMediaSession(true)});audio.addEventListener('timeupdate',()=>{if(!audio.paused&&!audio.seeking)meter.sample(audio.currentTime,audio.playbackRate);persist();paintProgress();syncMediaSession()});audio.addEventListener('seeking',()=>meter.reset());audio.addEventListener('seeked',()=>{meter.reset();persist(true);paintProgress();syncMediaSession(true)});audio.addEventListener('ratechange',()=>{if(speeds.includes(audio.playbackRate)&&audio.playbackRate!==rate){rate=audio.playbackRate;try{localStorage.setItem(rateKey,String(rate))}catch{}persist(true);paint()}});
   audio.addEventListener('play',()=>{if(current)paint()});
-  audio.addEventListener('playing',()=>{if(!current)return;meter.reset();meter.sample(audio.currentTime,audio.playbackRate);message='Now playing';paint();if(!tracked){tracked=true;recordMedia('podcast_play',String(current.id||'').toLowerCase())}persist(true)});
+  audio.addEventListener('playing',()=>{if(!current)return;stopInlineVideo();meter.reset();meter.sample(audio.currentTime,audio.playbackRate);message='Now playing';paint();if(!tracked){tracked=true;recordMedia('podcast_play',String(current.id||'').toLowerCase())}persist(true)});
   audio.addEventListener('pause',()=>{meter.flush();if(current&&!audio.ended){message='Paused';persist(true);paint()}});
   audio.addEventListener('ended',()=>{meter.flush();if(!current)return;if(auto&&tracks.length)play(pick());else{message='Message ended';persist(true);paint()}});
   audio.addEventListener('waiting',()=>{meter.reset();if(current&&!audio.paused){message='Buffering audio…';paint()}});
@@ -356,7 +356,7 @@ const videoIdOK=id=>/^[A-Za-z0-9_-]{11}$/.test(id||'');
 // Only use the library's established audio/video association, never a loose title search.
 function matchedTrackVideo(track,rows){const audio=https(track?.audio);if(!audio)return null;const matches=rows.filter(row=>https(row.audio)===audio);return matches.length===1&&videoIdOK(matches[0].videoId)&&!podcastVideoIds.has(matches[0].videoId)?matches[0]:null}
 function saveLink(url,title,id=''){return '/member/#save='+encodeURIComponent(url)+'&title='+encodeURIComponent(String(title||'Saved sermon').slice(0,300))+(publicEpisodeId.test(id)||videoIdOK(id)?'&media_id='+encodeURIComponent(id):'')}
-let ytAPI=null,activeVideo=null,videoRows=[];
+let ytAPI=null,activeVideo=null,inlineVideo=null,videoRows=[];
 function youtubeAPI(){
  if(global.YT?.Player)return Promise.resolve(global.YT);
  if(ytAPI)return ytAPI;
@@ -378,7 +378,7 @@ function closeVideo(){
 }
 function openVideo(row,radio=player,embeddedOnly=false){
  if(!videoIdOK(row.videoId))return;const id=row.videoId,live=!!row.live;
- radio?.pause();
+ stopInlineVideo();radio?.pause();
  if(portalMode){global.open('/media/#video='+encodeURIComponent(id),'_blank','noopener,noreferrer');return}
  closeVideo();
  const eligible=row.analytics!==false;
@@ -406,6 +406,93 @@ function openVideo(row,radio=player,embeddedOnly=false){
   }})}catch{}
  }).catch(()=>{}); // Even without the optional API, YouTube's native player remains usable.
 }
+// A recording-focused playlist, using the already classified and associated catalogue.
+// Multiple distinct recordings of one sermon remain selectable; RSS artwork videos never enter it.
+function videoPlaylistRows(rows){
+ const unique=new Map();
+ for(const row of rows||[]){
+  for(const recording of row.recordings?.length?row.recordings:[row]){
+   const id=recording.videoId;if(!videoIdOK(id)||podcastVideoIds.has(id)||unique.has(id))continue;
+   unique.set(id,{...row,...recording,title:recording.title||row.title,videoId:id,audio:row.audio||'',audioDuration:row.audio?row.duration:'',duration:recording.duration||'',date:recording.date||row.date||'',audioTitle:row.audio?row.title:row.audioTitle,recordings:undefined});
+  }
+ }
+ return [...unique.values()].sort((a,b)=>(a.streamOrder??Infinity)-(b.streamOrder??Infinity)||(b.published||b.date||'').localeCompare(a.published||a.date||''));
+}
+function stopInlineVideo(){
+ const session=inlineVideo;if(!session)return;inlineVideo=null;
+ try{session.finish?.();session.instance?.destroy()}catch{}
+ session.restore?.();
+}
+function createVideoChannel(host,radio,root=''){
+ if(!host)return null;
+ host.innerHTML='<div class="sermon-video-layout"><div class="sermon-video-main"><div id="sermon-video-stage" class="sermon-video-stage"></div><div class="sermon-video-details"><h3 id="sermon-video-now">Ready to watch?</h3><p id="sermon-video-meta">Select a recording from the list.</p><p id="sermon-video-notice" class="oasis-video-status" role="status"></p><div class="sermon-video-controls"><button class="btn gold" type="button" id="sermon-video-random" disabled>Play random video</button><button class="btn light" type="button" id="sermon-video-next" disabled>Next video</button></div><div class="sermon-video-actions" id="sermon-video-actions"></div></div></div><div class="sermon-video-queue"><div class="sermon-video-queue-heading"><h3>Browse sermon videos</h3><label class="sr-only" for="sermon-video-search">Search videos</label><input id="sermon-video-search" type="search" placeholder="Search titles or ministers" aria-label="Search videos" autocomplete="off"><p id="sermon-video-count" role="status">Loading videos…</p></div><div class="sermon-video-list" id="sermon-video-list" aria-label="Available sermon videos" tabindex="0"></div></div></div>';
+ const stage=$('#sermon-video-stage',host),title=$('#sermon-video-now',host),meta=$('#sermon-video-meta',host),notice=$('#sermon-video-notice',host),actions=$('#sermon-video-actions',host),search=$('#sermon-video-search',host),list=$('#sermon-video-list',host),count=$('#sermon-video-count',host),random=$('#sermon-video-random',host),next=$('#sermon-video-next',host);
+ let rows=[],matches=[],current=null,signature='',disposed=false;
+ const detail=r=>{const p=titleParts(r.title);return [p.speaker||r.preacher,dateLabel(r.date)||r.age,durationLabel(r.duration)].filter(Boolean).join(' · ')};
+ const thumb=r=>https(r?.thumbnail)||(r?.videoId?'https://i.ytimg.com/vi/'+r.videoId+'/mqdefault.jpg':root+'assets/gallery/go-4.webp');
+ function poster(){
+  if(disposed)return;
+  stage.innerHTML='<img src="'+esc(thumb(current))+'" alt="" decoding="async" loading="lazy">'+(current?'<button class="sermon-video-play" type="button" aria-label="Play '+esc(titleParts(current.title).name)+'">'+icon('play')+'</button>':'<div class="sermon-video-placeholder">Choose a sermon to watch</div>');
+ }
+ function paintDetails(){
+  title.textContent=current?titleParts(current.title).name:'Ready to watch?';meta.textContent=current?detail(current):'Select a recording from the list.';
+  const url=current?'https://www.youtube.com/watch?v='+current.videoId:'';
+  actions.innerHTML=current?(current.audio?'<button class="video-action" type="button" data-inline-listen>Listen to audio</button>':'')+'<a class="video-action" href="'+esc(saveLink(url,current.title,current.videoId))+'">'+icon('save')+'Save to My Oasis</a><a class="video-source-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>':'';
+ }
+ function paintList(reset=false){
+  const previous=list.scrollTop;
+  matches=rows.filter(r=>!search.value.trim()||sermonMatches(r,search.value));
+  count.textContent=matches.length+' '+(matches.length===1?'video':'videos')+(search.value.trim()?' found':'');
+  random.disabled=next.disabled=!matches.length;
+  list.innerHTML=matches.length?matches.map(r=>{
+   const p=titleParts(r.title),selected=current?.videoId===r.videoId;
+   return '<button class="sermon-video-item" type="button" data-inline-video="'+esc(r.videoId)+'" aria-current="'+selected+'"><span class="sermon-video-thumb"><img src="'+esc(thumb(r))+'" alt="" loading="lazy" decoding="async" width="160" height="90"><span aria-hidden="true">▶</span></span><span class="sermon-video-item-copy"><strong>'+esc(p.name)+'</strong><small>'+esc(detail(r))+'</small>'+(r.audio?'<small class="sermon-video-audio-label">Audio also available</small>':'')+'</span></button>';
+  }).join(''):'<p class="sermon-video-empty">'+(rows.length?'No videos match your search. Try another title or minister.':'No sermon videos are available right now.')+'</p>';
+  list.scrollTop=reset?0:previous;
+ }
+ function markCurrent(){
+  list.querySelectorAll('[data-inline-video]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.inlineVideo===current?.videoId)));
+ }
+ function start(row,fromList=false){
+  if(disposed||!row||!videoIdOK(row.videoId)||podcastVideoIds.has(row.videoId))return;
+  if(inlineVideo?.id===row.videoId){if(fromList)stage.scrollIntoView?.({behavior:'smooth',block:'nearest'});return}
+  stopInlineVideo();closeVideo();radio?.pause();current=row;paintDetails();markCurrent();notice.textContent='';
+  const id=row.videoId,src=new URL('https://www.youtube-nocookie.com/embed/'+id);
+  for(const [k,v] of Object.entries({autoplay:'1',playsinline:'1',enablejsapi:'1',origin:location.origin,rel:'0',controls:'1',fs:'1'}))src.searchParams.set(k,v);
+  stage.innerHTML='<iframe title="'+esc(titleParts(row.title).name)+'" src="'+esc(src.href)+'" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share; autoplay; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  const session={id,instance:null,restore:poster};inlineVideo=session;
+  recordMedia('video_open',id);
+  const track=trackVideoPlayback(id,false),measure=playbackMeter(seconds=>recordExtra('video_duration',id,seconds));let sampleTimer=null;
+  const sample=()=>{try{if(session.instance?.getPlayerState()===1)measure.sample(session.instance.getCurrentTime(),session.instance.getPlaybackRate()||1);else measure.reset()}catch{measure.reset()}};
+  const stop=()=>{if(sampleTimer!==null){global.clearInterval?.(sampleTimer);sampleTimer=null}measure.flush()};
+  session.finish=()=>{stop();global.removeEventListener?.('pagehide',stop)};global.addEventListener?.('pagehide',stop);
+  const begin=()=>{if(sampleTimer!==null)return;measure.reset();sample();sampleTimer=global.setInterval?.(sample,3000)??null};
+  youtubeAPI().then(YT=>{
+   if(inlineVideo!==session||disposed)return;
+   try{session.instance=new YT.Player(stage.querySelector('iframe'),{events:{
+    onReady:e=>{if(inlineVideo===session)try{const state=e.target.getPlayerState();track(state);if(state===1){radio?.pause();begin()}}catch{}},
+    onStateChange:e=>{if(inlineVideo!==session)return;if(e.data===1){radio?.pause();begin()}else if(e.data===0||e.data===2){stop()}else measure.reset();track(e.data)},
+    onError:()=>{if(inlineVideo===session){stop();notice.textContent='This recording cannot play here. Use Open on YouTube or choose another video.'}}
+   }})}catch{}
+  }).catch(()=>{}); // Native embed remains usable if the optional analytics API is unavailable.
+  if(fromList&&global.matchMedia?.('(max-width: 800px)').matches)stage.scrollIntoView?.({behavior:'smooth',block:'start'});
+ }
+ stage.addEventListener('click',e=>{if(e.target.closest('.sermon-video-play'))start(current)});
+ list.addEventListener('click',e=>{const b=e.target.closest('[data-inline-video]');if(b)start(rows.find(r=>r.videoId===b.dataset.inlineVideo),true)});
+ actions.addEventListener('click',e=>{if(e.target.closest('[data-inline-listen]')&&current?.audio){const row=current;stopInlineVideo();radio?.play({...row,title:row.audioTitle||row.title,duration:row.audioDuration||''});document.getElementById('radio')?.scrollIntoView({behavior:'smooth',block:'nearest'})}});
+ search.addEventListener('input',()=>paintList(true));
+ random.onclick=()=>{const choices=matches.filter(r=>matches.length===1||r.videoId!==current?.videoId);if(choices.length)start(choices[Math.floor(Math.random()*choices.length)])};
+ next.onclick=()=>{if(matches.length)start(matches[(matches.findIndex(r=>r.videoId===current?.videoId)+1)%matches.length])};
+ poster();
+ return {set(combined){
+  const updated=videoPlaylistRows(combined),oldId=current?.videoId;
+  const newSignature=JSON.stringify(updated.map(r=>[r.videoId,r.title,r.date,r.age,r.duration,r.audio,r.thumbnail,r.preacher]));
+  rows=updated;current=rows.find(r=>r.videoId===oldId)||rows[0]||null;
+  if(oldId!==current?.videoId){stopInlineVideo();poster();notice.textContent=''}
+  paintDetails();if(signature!==newSignature){signature=newSignature;paintList()}else markCurrent();
+ },destroy(){disposed=true;stopInlineVideo();stage.innerHTML=''}};
+}
+
 function watchTile(id,title,live=false){
  const row=videoRows.find(r=>r.videoId===id||r.recordings?.some(v=>v.videoId===id));
  openVideo({...row,videoId:id,title:row?.title||title||'Oasis sermon',live},player);
@@ -476,7 +563,8 @@ async function mediaStatus(){if(!global.OasisAPI?.configured)throw Error('Media 
 async function mount(settings={},opts={}){
  disposeMount();const root=opts.root||'',el=document.getElementById('radio-player-host');if(!el)return;
  let disposed=false;const cleanups=[];disposeMount=()=>{disposed=true;cleanups.forEach(fn=>fn());closeVideo()};
- const radio=createRadio(el,root),library=createLibrary(radio,opts.manual||[],root),discovery=createRadioDiscovery(el,radio,opts.manual||[]),refreshButton=document.getElementById('refresh-episodes'),savedPlayer=createSavedPlayer(radio,opts);
+ const radio=createRadio(el,root),library=createLibrary(radio,opts.manual||[],root),discovery=createRadioDiscovery(el,radio,opts.manual||[]),refreshButton=document.getElementById('refresh-episodes'),savedPlayer=createSavedPlayer(radio,opts),videoChannel=!opts.portal?createVideoChannel(document.getElementById('oasis-video-player-host'),radio,root):null;
+ if(videoChannel)cleanups.push(()=>videoChannel.destroy());
  let data={podcast:[],video:[],artwork:''},cache=getCache(),lastAttempt=0,inFlight=false,fresh=false,archive=[],remote=null;
  if(cache?.podcast?.length)data={...data,...cache};
  const requested=!opts.portal?new URLSearchParams(location.hash.slice(1)).get('video'):null;let openedRequested=false;
@@ -487,7 +575,7 @@ async function mount(settings={},opts={}){
   openVideo(row?{...row,videoId:requested,live:remote?.live?.status==='live'&&remote.live.videoId===requested}:{videoId:requested,title:'Saved sermon video',analytics:false},radio);
   try{history.replaceState(null,'',location.pathname+location.search+'#sermons')}catch{}
  }
- function update(){if(disposed)return;videoRows=combine(data.podcast,data.video,opts.manual||[]);radio.setTracks(data.podcast,data.artwork,videoRows);discovery.set(data.podcast,data.video);library?.set(data.podcast,data.video,data.artwork,fresh);savedPlayer?.set(data.podcast,data.video,opts.manual||[]);openRequested()}
+ function update(){if(disposed)return;videoRows=combine(data.podcast,data.video,opts.manual||[]);videoChannel?.set(videoRows);radio.setTracks(data.podcast,data.artwork,videoRows);discovery.set(data.podcast,data.video);library?.set(data.podcast,data.video,data.artwork,fresh);savedPlayer?.set(data.podcast,data.video,opts.manual||[]);openRequested()}
  if(data.podcast.length)update();
  let mediaFlight=false;
  async function refreshMedia(){if(disposed||mediaFlight)return;mediaFlight=true;try{const before=podcastVideoIds.size;const current=await mediaStatus();if(disposed)return;const next=mergeVideo(current.videos,archive);const changed=JSON.stringify(next)!==JSON.stringify(data.video);remote=current;data.video=next;setLiveStream(current,settings,root);setRecentStream(next,current.live?.status==='live'?current.live:null,root);if(changed||before!==podcastVideoIds.size)update()}catch{if(!disposed)setLiveStream(remote,settings,root)}finally{mediaFlight=false}}
@@ -532,6 +620,6 @@ function restore(settings={},root='/'){
   return radio.active();
  })().finally(()=>{restoreFlight=null});return restoreFlight;
 }
-global.OasisMedia={mount,clockLabel,clampedPosition,configurePortal,restore,hasHandoff:()=>!!readHandoff(),close:()=>{if(player)player.close();else clearHandoff()},savePosition:()=>player?.persist(true),unmount:()=>disposeMount(),active:()=>!!player?.active(),pause:()=>player?.pause(),latestAudio,sermonMatches,combine,parseRSS,normal,durationLabel,radioMarkup,applyPlaybackRate,setRecentStream,videoThumbnail,mergeVideo,setLiveStream,videoIdFromText,resolveSaved,downloadFilename,downloadSources,watchTile,openVideo,trackVideoPlayback,saveLink,recordSave,playbackMeter,matchedTrackVideo,rememberPodcastIds};
+global.OasisMedia={mount,clockLabel,clampedPosition,configurePortal,restore,hasHandoff:()=>!!readHandoff(),close:()=>{if(player)player.close();else clearHandoff()},savePosition:()=>player?.persist(true),unmount:()=>disposeMount(),active:()=>!!player?.active(),pause:()=>player?.pause(),latestAudio,sermonMatches,combine,parseRSS,normal,durationLabel,radioMarkup,applyPlaybackRate,setRecentStream,videoThumbnail,mergeVideo,setLiveStream,videoIdFromText,resolveSaved,downloadFilename,downloadSources,watchTile,openVideo,trackVideoPlayback,saveLink,recordSave,playbackMeter,matchedTrackVideo,rememberPodcastIds,videoPlaylistRows,createVideoChannel};
 })(window);
 

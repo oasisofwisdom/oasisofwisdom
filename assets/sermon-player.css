@@ -155,3 +155,53 @@
 .mini-player-bottom .podcast-watch{min-height:32px;font-size:.72rem;padding:4px 7px;white-space:nowrap;flex:none}
 .mini-player-bottom #mini-status{min-width:0;flex:1;overflow-wrap:anywhere}
 @media(max-width:359px){.mini-player-bottom{flex-wrap:wrap}.mini-player-bottom #mini-status{flex:1 1 100%}}
+
+/* Oasis Sermon Video: a native in-page theatre and immediately browsable queue. */
+#oasis-video-player-host{margin:0 0 24px;scroll-margin-top:100px}
+.watch-grid+#oasis-video-player-host{margin:24px 0 0}
+.sermon-video-layout{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;padding:20px;background:#153c2d;color:#f6f8f2;border-radius:16px;align-items:stretch}
+.sermon-video-main,.sermon-video-queue{min-width:0}
+.sermon-video-main{display:flex;flex-direction:column;gap:0;align-self:start}
+.sermon-video-stage{aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:11px;background:#091b13;scroll-margin-top:90px}
+.sermon-video-stage>img,.sermon-video-stage>iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;object-fit:cover}
+.sermon-video-stage>img{filter:brightness(.78)}
+.sermon-video-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:72px;height:72px;border:1px solid #f0dca3;border-radius:50%;background:#d9b760;color:#102d20;cursor:pointer;box-shadow:0 12px 30px #0006}
+.sermon-video-play svg{width:31px;height:31px;margin-left:3px}
+.sermon-video-play:hover{background:#ecd291}
+.sermon-video-placeholder{position:absolute;inset:auto 12px 12px;padding:10px;background:#102b20d9;border-radius:8px;text-align:center;color:white;font-weight:650}
+.sermon-video-details{padding:17px 2px 0}
+.sermon-video-details h3{font:700 clamp(1.12rem,2vw,1.55rem)/1.3 system-ui,sans-serif;color:#f5f7f1;overflow-wrap:anywhere;margin:0 0 6px}
+.sermon-video-details #sermon-video-meta{font-size:.85rem;color:#c9d9cf;margin:0 0 12px}
+.sermon-video-controls{display:flex;gap:9px;margin-top:15px}
+.sermon-video-controls .btn{flex:1;text-align:center;white-space:normal;min-height:44px}
+.sermon-video-controls .btn:disabled{opacity:.45;cursor:not-allowed}
+.sermon-video-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:12px}
+.sermon-video-actions:empty{display:none}
+.sermon-video-queue{display:flex;flex-direction:column;min-height:0;background:#102e22;border:1px solid #ffffff17;border-radius:12px;overflow:hidden;max-height:610px}
+.sermon-video-queue-heading{padding:14px 14px 8px;border-bottom:1px solid #ffffff17;flex:none}
+.sermon-video-queue-heading h3{font:700 1.05rem/1.35 system-ui,sans-serif;color:#f5f7f1;margin:0 0 11px}
+.sermon-video-queue-heading input{box-sizing:border-box;width:100%;min-width:0;min-height:43px;border:1px solid #7a9b8794;border-radius:8px;background:#204b39;color:white;padding:10px 12px;font:inherit}
+.sermon-video-queue-heading input::placeholder{color:#c1d1c7;opacity:1}
+.sermon-video-queue-heading p{font-size:.77rem;color:#b9d0bf;margin:8px 0 0}
+.sermon-video-list{flex:1 1 auto;min-height:0;max-height:470px;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-color:#6d8d79 #102e22}
+.sermon-video-item{display:grid;grid-template-columns:112px minmax(0,1fr);gap:11px;align-items:center;width:100%;min-height:83px;border:0;border-bottom:1px solid #ffffff12;background:transparent;color:inherit;text-align:left;padding:10px 13px;cursor:pointer;font:inherit}
+.sermon-video-item:hover{background:#ffffff0e}
+.sermon-video-item[aria-current=true]{background:#d7b25921;box-shadow:inset 3px 0 #d7b259}
+.sermon-video-thumb{display:block;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#0b1f16}
+.sermon-video-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.sermon-video-thumb>span{position:absolute;right:5px;bottom:5px;border-radius:4px;background:#000b;padding:2px 6px;font-size:.72rem;color:#fff}
+.sermon-video-item-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+.sermon-video-item-copy strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:.83rem;line-height:1.35;overflow-wrap:anywhere}
+.sermon-video-item-copy small{font-size:.7rem;line-height:1.35;color:#bbd1c1;overflow-wrap:anywhere}
+.sermon-video-item-copy .sermon-video-audio-label{color:#e4c878;font-size:.68rem}
+.sermon-video-empty{padding:14px;color:#c9d9cf;font-size:.86rem}
+.sermon-video-layout :is(button,a,input,[tabindex]):focus-visible{outline:2px solid #e8ca79;outline-offset:-2px}
+@media(max-width:800px){
+ .sermon-video-layout{grid-template-columns:minmax(0,1fr);padding:14px;gap:16px}
+ .sermon-video-queue{max-height:440px}
+ .sermon-video-list{max-height:335px}
+ .sermon-video-details{padding:14px 0 0}
+ .sermon-video-play{width:61px;height:61px}
+ .sermon-video-item{grid-template-columns:114px minmax(0,1fr)}
+}
+@media(max-width:359px){.sermon-video-layout{padding:10px}.sermon-video-item{grid-template-columns:94px minmax(0,1fr);gap:8px;padding:9px}.sermon-video-controls .btn{font-size:.8rem}}
