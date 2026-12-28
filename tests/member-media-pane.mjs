@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+function element(){const nodes=new Map();return {innerHTML:'',textContent:'',value:'',hidden:false,isConnected:true,children:nodes,dataset:{},querySelector(s){if(!nodes.has(s))nodes.set(s,element());return nodes.get(s)},querySelectorAll(){return[]},addEventListener(){},contains(){return true},setAttribute(){},focus(){},scrollIntoView(){}}}
+const doc=element(),root=doc.querySelector('#portal');doc.body=element();doc.getElementById=id=>doc.querySelector('#'+id);
+const account={user_id:'99999999-9999-4999-8999-999999999999',display_name:'Test Member',state:'approved',member_id:'11111111-1111-4111-8111-111111111111'},saved={id:'s1',title:'Saved message',url:'https://example.invalid/sermon.mp3'};
+const home={profile:{full_name:'Test Member',birthday_month_day:'01-02',gender:'Female'},reading:[],registrations:[],units:[],leader_units:[],saved:[saved],care:[],changes:[],bbc:[]};
+const calls=[],navigation=[],wire=[];const els=(s)=>String(s??'');
+const U={rpc:async(name)=>({account:{account},portal_home:home,portal_programmes:[]}[name]||[]),E:els,Q:(r,s)=>r.querySelector(s),date:els,day:els,localDate:()=> '2027-01-01',btn:(label,action,id)=>'<button data-op="'+action+'" data-id="'+(id||'')+'">'+label+'</button>',field:()=>'',select:()=>'',check:()=>'',badge:els,empty:els,table:(h,rows)=>rows.flat().join(' '),stat:(a,b)=>a+' '+b,modal(){},status(){},bindForm(){},form:els,qrDialog(){},certificate(){},uuid:()=>false};
+const c=vm.createContext({document:doc,location:{origin:'https://www.oowbc.com.ng',href:'https://www.oowbc.com.ng/member/',pathname:'/member/',hash:'',search:'',assign:u=>navigation.push(u)},history:{replaceState(){}},URL,URLSearchParams,Date,Intl,Map,Set,Number,String,JSON,Math,console,navigator:{},sessionStorage:{getItem:()=>null,removeItem(){},setItem(){}},localStorage:{getItem:()=>null,setItem(){}},setTimeout(){},setInterval(){},addEventListener(){},OasisOpsUI:U,OasisBible:{},OasisBirthday:{label:els},OasisAPI:{configured:true,hasSession:()=>true,needsMfa:async()=>false,authUser:async()=>({user_metadata:{}}),loadContent:async()=>({items:[]}),rpc:async(n,p,a)=>{wire.push([n,p,a]);return n==='oasis_profile_context'?{has_family:false,extras:{}}:n==='oasis_member_activity'?{summary:{attended:0,not_recorded:0}}:n==='oasis_claim_registration'?{references:[]}:[]}},OasisAttendance:{membershipCard(){}},OasisConnect:{rpc:async()=>({unread:0}),inbox(panel){panel.innerHTML='My notifications'}},OasisMedia:{configurePortal(fn){calls.push('configure');this.open=fn},hasHandoff:()=>false,unmount(){calls.push('unmount')},mount(settings,opts){calls.push(opts)},close(){calls.push('close')},active:()=>true}});
+c.window=c;vm.runInContext(read('assets/member-portal.js'),c);
+for(let i=0;i<5;i++)await new Promise(r=>setImmediate(r));
+assert(root.innerHTML.includes('Welcome, Test.'));
+const panel=root.querySelector('#portal-pane');
+const click=async dataset=>root.onclick({target:{closest:s=>s==='button'?{dataset,disabled:false}:null}});
+await click({pane:'media'});assert(panel.innerHTML.includes('radio-player-host'));assert(panel.innerHTML.includes('sermon-list'));assert.equal(calls.at(-1).portal,true);assert.deepEqual(navigation,[]);
+await click({pane:'profile'});assert(panel.innerHTML.includes('My profile'));assert.equal(calls.at(-1),'unmount');assert(!calls.includes('close'));
+await click({pane:'notifications'});assert(panel.innerHTML.includes('My notifications'));
+await click({pane:'word'});assert(panel.innerHTML.includes('Play in Media Centre'));await click({op:'play-saved',id:'s1'});assert.equal(calls.at(-1).saved.url,saved.url);assert.equal(calls.at(-1).saved.title,saved.title);assert.deepEqual(navigation,[]);
+c.OasisMedia.open();assert(panel.innerHTML.includes('radio-player-host'));assert.deepEqual(navigation,[]);assert(!calls.includes('close'));
+console.log('Signed-in My Oasis mock: Media Centre, profile, notifications, saved sermons and mini-player return all stay in the same document.');
