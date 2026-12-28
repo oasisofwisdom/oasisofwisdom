@@ -1,0 +1,74 @@
+(function(g){
+'use strict';
+const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>v==null?'—':Number(v).toLocaleString('en-NG');
+const pretty=s=>({home:'Homepage',programs:'Programmes',prayer:'Prayer',updates:'Updates',article:'Articles',live:'Watch live',media:'Media centre',radio:'Sermon radio',direct:'Direct / unknown',internal:'Within Oasis',google:'Google',facebook:'Facebook',instagram:'Instagram',whatsapp:'WhatsApp',youtube:'YouTube',other_search:'Other search',other_referral:'Other referrals',video_open:'Video opened',live_open:'Live player opened',podcast_play:'Podcast played'}[s]||String(s||'').replace(/_/g,' ').replace(/^./,x=>x.toUpperCase()));
+const lagos=()=>{const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(t=>parts.find(p=>p.type===t).value).join('-')};
+const iso=d=>d.toISOString().slice(0,10);
+const days=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+const dateLabel=s=>new Date(s+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const stat=(label,n,note='')=>'<div class="card analytics-stat"><span>'+E(label)+'</span><strong>'+fmt(n)+'</strong>'+(note?'<small>'+E(note)+'</small>':'')+'</div>';
+const group=(title,body,note='')=>'<section class="card analytics-panel"><h3>'+E(title)+'</h3>'+(note?'<p class="ops-note">'+E(note)+'</p>':'')+body+'</section>';
+const empty=(s='No recorded activity in this period.')=>'<p class="analytics-empty">'+E(s)+'</p>';
+function bars(rows,label=pretty){
+ if(!rows?.length)return empty();
+ const max=Math.max(1,...rows.map(r=>Number(r.total)));
+ return '<div class="analytics-bars">'+rows.map(r=>'<div class="analytics-bar"><span>'+E(label(r.label))+'</span><strong>'+fmt(r.total)+'</strong><div class="analytics-track" aria-hidden="true"><i style="width:'+Math.max(0,Math.min(100,Number(r.total)/max*100))+'%"></i></div></div>').join('')+'</div>';
+}
+function timeseries(rows,from,to,key,label,fill=false){
+ if(!rows?.length)return empty(key==='total'?'No membership snapshots saved in this period.':'No opted-in visits recorded in this period.');
+ const map=new Map(rows.map(r=>[r.day,r])), data=[];
+ if(fill){for(let d=from;d<=to;d=days(d,1))data.push({day:d,[key]:map.get(d)?.[key]||0})}else data.push(...rows);
+ const max=Math.max(1,...data.map(r=>Number(r[key]))),w=640,h=180,left=40,right=10,top=12,bottom=24,base=h-bottom,span=base-top;
+ const x=i=>left+(w-left-right)*(data.length===1?.5:i/(data.length-1)),y=v=>base-span*Number(v)/max;
+ const points=data.map((r,i)=>x(i).toFixed(2)+','+y(r[key]).toFixed(2)).join(' ');
+ const labels=[0,Math.round(max/2),max].filter((v,i,a)=>a.indexOf(v)===i);
+ const grid=labels.map(v=>'<line x1="'+left+'" y1="'+y(v)+'" x2="'+(w-right)+'" y2="'+y(v)+'" stroke="currentColor" opacity=".15"/><text x="'+(left-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+fmt(v)+'</text>').join('');
+ return '<div class="analytics-chart"><svg role="img" aria-label="'+E(label)+'" viewBox="0 0 '+w+' '+h+'">'+grid+'<polyline points="'+points+'" fill="none" stroke="#28956c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+(data.length===1?'<circle cx="'+x(0)+'" cy="'+y(data[0][key])+'" r="4" fill="#28956c"/>':'')+'<text x="'+left+'" y="'+(h-4)+'">'+E(data[0].day)+'</text><text x="'+(w-right)+'" y="'+(h-4)+'" text-anchor="end">'+E(data.at(-1).day)+'</text></svg></div><details class="analytics-detail"><summary>View data table</summary>'+table(['Date',label],data.map(r=>[dateLabel(r.day),fmt(r[key])]))+'</details>';
+}
+function table(headers,rows){return rows.length?'<div class="table-scroll"><table><thead><tr>'+headers.map(x=>'<th>'+E(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+E(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':empty()}
+function csvCell(v){let s=String(v??'');if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+function exportReport(data,titles){
+ const rows=[['Section','Metric','Date or category','Value','Other value'],['Report','Selected range',data.from+' to '+data.to,'','']];
+ for(const [section,values] of Object.entries(data))if(values&&typeof values==='object'&&!Array.isArray(values)){
+  for(const [metric,v] of Object.entries(values)){
+   if(Array.isArray(v))for(const r of v)rows.push([section,metric,[r.day,r.label||titles.get(r.item)||r.item,r.kind].filter(Boolean).join(' · '),r.total??r.views??r.registered??'',r.browsers??r.attended??'']);
+   else rows.push([section,metric,'',v,'']);
+  }
+ }
+ const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})); const a=document.createElement('a');a.href=url;a.download='Oasis-Analytics-'+data.from+'-to-'+data.to+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function renderReport(d,titles){
+ const w=d.website,m=d.membership,c=d.church,media=d.media,n=d.communication;
+ const comparison=w.previous_views!=null&&w.previous_views>0&&w.first_recorded&&w.first_recorded<=days(d.from,-(Math.round((Date.parse(d.to)-Date.parse(d.from))/86400000)+1))?((w.views-w.previous_views)/w.previous_views*100):null;
+ const prior=comparison===null?'Previous comparable period not available':(comparison>=0?'+':'')+comparison.toFixed(1)+'% vs prior equal-length period';
+ return '<div class="analytics-report"><p class="analytics-period">Reporting period: '+E(dateLabel(d.from))+' – '+E(dateLabel(d.to))+' (WAT)</p><h2>Website engagement</h2><div class="analytics-kpis">'+stat('Page views',w.views,prior)+stat('Estimated browsers',w.browsers,'Opted-in, anonymous browser identifiers')+stat('Podcast starts',media.podcast_plays)+stat('Video / live opens',media.video_opens+media.live_opens)+'</div>'+
+ '<p class="ops-note">'+(w.first_recorded?'First recorded activity: '+E(dateLabel(w.first_recorded))+'. ': 'Website traffic tracking is new; no historical visits have been reconstructed. ')+'Counts cover consented public pages, not all visitors. Browser identifiers renew every 30 days; a person may use multiple browsers. Location is not collected.'+(w.capped_days?' Daily storage limit reached on '+fmt(w.capped_days)+' day(s); counts may be incomplete.':'')+'</p>'+
+ group('Daily website visits',timeseries(w.daily,d.from,d.to,'views','Page views',true))+
+ '<div class="analytics-columns">'+group('Most visited pages',bars(w.pages))+group('Device types',bars(w.devices))+group('Traffic sources',bars(w.sources),'Direct / unknown includes referrers that browsers and messaging apps withhold.')+'</div>'+
+ '<h2>Membership & My Oasis</h2><p class="ops-note">Current totals and demographics are snapshots today, not historical headcounts for the selected period.</p><div class="analytics-kpis">'+stat('Member records',m.members)+stat('Portal accounts',m.accounts)+stat('Email-verified accounts',m.verified_accounts)+stat('Approved linked accounts',m.linked)+stat('New portal accounts',m.new_accounts,'Selected period')+stat('Missing contact information',m.missing_contact)+stat('Gender not recorded',m.missing_gender)+'</div>'+
+ group('Membership growth',timeseries(m.growth,d.from,d.to,'total','Recorded members'),'Actual saved snapshots only; gaps are not invented.')+
+ '<div class="analytics-columns">'+group('Gender',bars(m.gender,x=>x))+group('Recorded age groups',bars(m.groups,x=>x),'Age categories only; exact ages are not inferred.')+group('My Oasis account status',bars(m.account_states))+group('Confirmed departments',bars(m.departments,x=>x),'Active department records; one member may belong to more than one department.')+'</div>'+
+ '<h2>Church activity</h2><div class="analytics-kpis">'+stat('First-time visitor submissions',c.visitors)+stat('Membership form submissions',c.membership_forms)+stat('Completed service records',c.services.length)+stat('Event registrations',c.events.reduce((a,r)=>a+r.registered,0))+'</div>'+
+ '<div class="analytics-columns">'+group('Visitor follow-up',bars(c.followup))+group('Service attendance',table(['Date','Service','Recorded check-ins'],c.services.map(r=>[dateLabel(r.day),r.label,fmt(r.total)])),'Completed, non-test service records only.')+'</div>'+
+ group('Programme registrations & attendance',table(['Date','Programme','Registered','Check-ins','Attendance status'],c.events.map(r=>[dateLabel(r.day),r.label,fmt(r.registered),fmt(r.attended),r.complete?'Complete':'Not finalised'])),'Published, non-test events starting in the selected period.')+
+ '<h2>Media engagement</h2><div class="analytics-kpis">'+stat('Podcast starts',media.podcast_plays)+stat('Sermon video opens',media.video_opens)+stat('Live player opens',media.live_opens)+'</div>'+group('Most accessed recordings',table(['Recording','Activity','Count'],media.top.map(r=>[titles.get(r.item)||('Recording '+r.item),pretty(r.kind),fmt(r.total)])),'Video opens are not confirmed YouTube plays or watch time; audio starts are recorded when playback begins. External platform activity is not included.')+
+ '<h2>Communication</h2><div class="analytics-kpis">'+stat('Push subscribers',n.subscribers,'Current unique accounts')+stat('Enabled devices',n.devices,'Current')+stat('Inbox notices',n.inbox_notices)+stat('Read notices',n.read_notices)+stat('Emails sent',n.emails_sent)+'</div><div class="analytics-columns">'+group('Email status',bars(n.email_states))+group('Push queue status',bars(n.push_states),'Sent means accepted for sending, not necessarily read or received.')+'</div></div>';
+}
+function mount(el,{role,demo=false}={}){
+ if(!el||role!=='owner'||demo){if(el)el.textContent='Analytics requires an authenticated full access administrator.';return}
+ const today=lagos(),titles=new Map();let generation=0,report=null;
+ el.innerHTML='<div class="card analytics-toolbar"><p>View website activity and private church statistics, without exporting personal records.</p><div class="analytics-controls"><label>Period<select data-analytics-period><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 365 days</option><option value="month">This month</option><option value="custom">Custom range</option></select></label><label>From<input type="date" data-analytics-from required></label><label>To<input type="date" data-analytics-to required></label><button class="btn" type="button" data-analytics-refresh>Apply filter</button><button class="btn outline" type="button" data-analytics-csv disabled>Export CSV (Excel)</button><button class="btn outline" type="button" data-analytics-print disabled>Print / Save PDF</button></div><p data-analytics-status role="status" aria-live="polite"></p></div><div data-analytics-report></div>';
+ const q=s=>el.querySelector(s),from=q('[data-analytics-from]'),to=q('[data-analytics-to]'),period=q('[data-analytics-period]'),status=q('[data-analytics-status]'),out=q('[data-analytics-report]'),csv=q('[data-analytics-csv]'),print=q('[data-analytics-print]');
+ from.min=to.min=days(today,-399);from.max=to.max=today;
+ function preset(){if(period.value==='custom')return;to.value=today;from.value=period.value==='month'?today.slice(0,7)+'-01':days(today,1-Number(period.value))}
+ const catalog=fetch('/assets/sermon-catalog.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Catalogue unavailable');return r.json()}).then(data=>{for(const a of data.podcast||[])if(a.id&&a.title)titles.set(a.id,a.title);for(const v of data.video||[])if(v.videoId&&v.title)titles.set(v.videoId,v.title)}).catch(()=>{});
+ async function load(){const token=++generation;report=null;csv.disabled=print.disabled=true;out.innerHTML='';if(!from.value||!to.value||from.value>to.value||from.value<from.min||to.value>today||Date.parse(to.value)-Date.parse(from.value)>365*86400000){status.textContent='Choose a valid range of up to 366 days within the last 400 days.';return}status.textContent='Loading analytics…';
+  try{const result=await g.OasisAPI.rpc('oasis_analytics_report',{p_from:from.value,p_to:to.value},true);if(token!==generation||!el.isConnected)return;if(!result?.website||!result?.membership||!result?.church||!result?.media||!result?.communication)throw Error('Incomplete analytics response');report=result;out.innerHTML=renderReport(report,titles);status.textContent='Report updated.';csv.disabled=print.disabled=false;catalog.then(()=>{if(token===generation&&el.isConnected&&report===result)out.innerHTML=renderReport(report,titles)})}
+  catch(e){if(token===generation&&el.isConnected)status.textContent='Unable to load analytics. Check your full access and internet connection, then try again.'}
+ }
+ period.onchange=()=>{preset();load()};from.onchange=to.onchange=()=>{period.value='custom';generation++;report=null;csv.disabled=print.disabled=true;out.innerHTML='';status.textContent='Apply the selected dates to view the report.'};q('[data-analytics-refresh]').onclick=load;
+ csv.onclick=()=>{if(report)exportReport(report,titles)};print.onclick=()=>{if(report){document.body.classList.add('analytics-print');try{g.print()}finally{document.body.classList.remove('analytics-print')}}};preset();load();
+}
+g.OasisAnalyticsAdmin={mount,renderReport};
+})(window);

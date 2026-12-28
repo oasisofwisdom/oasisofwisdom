@@ -1,0 +1,28 @@
+.analytics-toolbar{margin-bottom:24px}
+.analytics-toolbar p{margin:0 0 12px}
+.analytics-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.analytics-controls label{display:grid;gap:5px;min-width:140px;flex:1;font-weight:600}
+.analytics-controls input,.analytics-controls select{min-width:0;width:100%}
+.analytics-controls button{flex:0 1 auto}
+[data-analytics-status]{margin:12px 0 0!important}
+.analytics-report h2{font-size:1.45rem;margin:28px 0 12px}
+.analytics-period{font-weight:600}
+.analytics-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:12px;margin-bottom:16px}
+.analytics-stat{display:flex;flex-direction:column;gap:5px;min-width:0}
+.analytics-stat span{font-size:.88rem;font-weight:600}
+.analytics-stat strong{font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--accent,#28845f)}
+.analytics-stat small{opacity:.8}
+.analytics-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:14px;margin-bottom:14px}
+.analytics-panel{min-width:0;margin-bottom:14px}
+.analytics-panel h3{margin:0 0 9px;font-size:1.05rem}
+.analytics-bars{display:grid;gap:12px}
+.analytics-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center;font-size:.9rem}
+.analytics-track{grid-column:1/-1;border-radius:5px;background:rgba(115,150,130,.19);height:8px;overflow:hidden}
+.analytics-track i{height:100%;display:block;border-radius:5px;background:#28845f}
+.analytics-chart{width:100%;overflow:hidden}
+.analytics-chart svg{display:block;width:100%;height:auto;color:inherit;font-size:11px;fill:currentColor}
+.analytics-empty,.analytics-detail{font-size:.9rem;opacity:.85}
+.analytics-report .table-scroll{max-height:420px;overflow:auto}
+.analytics-report td,.analytics-report th{white-space:normal}
+@media(max-width:600px){.analytics-controls label{flex-basis:calc(50% - 12px)}.analytics-controls button{flex:1 1 135px}.analytics-controls label:first-child{flex-basis:100%}.analytics-report h2{font-size:1.2rem}}
+@media print{body.analytics-print .admin-sidebar,body.analytics-print .admin-content> .split,body.analytics-print #admin-status,body.analytics-print .analytics-toolbar{display:none!important}body.analytics-print .admin-shell{display:block!important}body.analytics-print .admin-content{padding:0!important;width:100%!important}body.analytics-print .analytics-panel,body.analytics-print .analytics-stat{break-inside:avoid}body.analytics-print .analytics-report .table-scroll{max-height:none;overflow:visible}body.analytics-print .analytics-report h2{break-after:avoid}body.analytics-print{color:#111;background:white}}
