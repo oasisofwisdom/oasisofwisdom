@@ -48,7 +48,7 @@ function showIdentity(r,request){pending={...request,matchKey:r.match_key};form.
  $('identity-message').textContent=match?'We found your registered details. Please confirm that this is your record.':'We found possible or conflicting details but could not identify one record safely. Check the registered name and contact details, or ask an usher to review your attendance.';
  $('identity-name').textContent=hasRegistered?r.registered_name:request.values.full_name;
  $('identity-contact').textContent=hasRegistered?(r.phone_hint?'Registered phone: '+r.phone_hint:'The phone entered was not matched to this record.'):maskPhone(request.values.phone);
- const emailLine=$('identity-email');emailLine.hidden=!(hasRegistered&&r.email_hint);emailLine.textContent=hasRegistered&&r.email_hint?'Registered email: '+r.email_hint:'';
+ const emailLine=$('identity-email');emailLine.hidden=!(hasRegistered&&(r.email_hint||r.email_registered===false));emailLine.textContent=hasRegistered?(r.email_hint?'Registered email: '+r.email_hint:(r.email_registered===false?'No email registered.':'')):'';
  $('identity-yes').hidden=!match;$('identity-no').hidden=!match;$('identity-review').hidden=match;say('');$('identity-title').focus()
 }
 async function sendRequest(request,response=''){
