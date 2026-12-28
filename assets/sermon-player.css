@@ -5,7 +5,7 @@
 .radio-now .radio-cover h3{font-size:1.13rem;line-height:1.35;margin:0;color:#fff;overflow-wrap:anywhere}
 .radio-now .radio-cover p{font-size:.8rem;line-height:1.4;color:#c4d6c9;margin:4px 0 0}
 .podcast-progress{min-width:0;margin:0}
-.podcast-progress input[type=range]{appearance:none;display:block;width:100%;min-width:0;height:23px;box-sizing:border-box;margin:0;padding:0;background:transparent;cursor:pointer}
+.podcast-progress input[type=range]{appearance:none;display:block;width:100%;min-width:0;height:23px;box-sizing:border-box;margin:0;padding:0;border:0;box-shadow:none;background:transparent;cursor:pointer}
 .podcast-progress input::-webkit-slider-runnable-track{height:4px;background:linear-gradient(to right,#e7d3a0 0 var(--played,0%),#a6b9ac66 var(--played,0%) 100%);border-radius:10px}
 .podcast-progress input::-moz-range-track{height:4px;background:linear-gradient(to right,#e7d3a0 0 var(--played,0%),#a6b9ac66 var(--played,0%) 100%);border-radius:10px}
 .podcast-progress input::-webkit-slider-thumb{appearance:none;width:13px;height:13px;margin-top:-4.5px;background:#e7d3a0;border-radius:50%;border:0}
@@ -95,3 +95,5 @@
 .portal-media-layout #sermon-search{width:100%;min-width:0;box-sizing:border-box}
 .portal-media-layout .center-action{margin-top:12px}
 @media(max-width:850px){.portal-media-layout{grid-template-columns:minmax(0,1fr)}.portal-media-layout .radio-panel{padding:18px}}
+
+.podcast-original{color:#e8d4a2;text-decoration:underline;white-space:normal}

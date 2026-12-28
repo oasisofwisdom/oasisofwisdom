@@ -64,7 +64,7 @@ portalDoc.body.appended.querySelector('#mini-next').onclick();assert.equal(porta
 portalDoc.media.close();assert(!storage.has('oasis-podcast-handoff-v1'));
 const privateDoc=handoffFixture(new Map(),true,true);await privateDoc.media.mount({},{root:'/',portal:true});privateDoc.host.querySelector('#shuffle-sermon').onclick();assert.equal(privateDoc.wire.length,0);
 const memberSource=fs.readFileSync(new URL('../assets/member-portal.js',import.meta.url),'utf8'),memberPage=fs.readFileSync(new URL('../member/index.html',import.meta.url),'utf8');
-assert(memberSource.includes('media:portalMedia'));assert(memberSource.includes("data-pane=\"media\""));assert(!memberSource.includes("if(id==='media'){location.assign"));assert(memberSource.includes("g.OasisMedia?.unmount()"));assert(memberSource.includes("g.OasisMedia?.close()"));assert(memberSource.includes("portal:true,saved:pendingSavedSermon"));assert(memberPage.includes("frame-src 'none'"));assert(memberPage.includes("form-action 'none'"));assert(memberPage.includes('/assets/media.js?v=20261228podcast2'));assert(!memberPage.includes('analytics-tracker.js'));
+assert(memberSource.includes('media:portalMedia'));assert(memberSource.includes("data-pane=\"media\""));assert(!memberSource.includes("if(id==='media'){location.assign"));assert(memberSource.includes("g.OasisMedia?.unmount()"));assert(memberSource.includes("g.OasisMedia?.close()"));assert(memberSource.includes("portal:true,saved:pendingSavedSermon"));assert(memberPage.includes("frame-src 'none'"));assert(memberPage.includes("form-action 'none'"));assert(memberPage.includes('/assets/media.js?v=20261228podcast3'));assert(!memberPage.includes('analytics-tracker.js'));
 console.log('Secure My Oasis: public episode handoff, exact position, no duplicated start, persistent portal player, anonymous media-only analytics, privacy signal, close and security invariants passed.');
 
 // New feed checks must run even when a recently saved catalogue is available.
@@ -85,13 +85,13 @@ freshDocument.body=freshBody;freshDocument.getElementById=id=>id==='radio-player
 freshDocument.createElement=tag=>{const n=new Node();if(tag==='a'){n.click=()=>downloads.push({name:n.download,href:n.href});n.remove=()=>{}}return n};
 function rssField(localName,textContent='',attrs={}){return {localName,textContent,children:[],getAttribute:k=>attrs[k]||null}}
 function rssItem(row){return {localName:'item',children:[rssField('title',row.title),rssField('guid',row.id),rssField('pubDate',row.published),rssField('duration','00:30:00'),rssField('enclosure','',{type:'audio/mpeg',url:row.audio})]}}
-let feed=[first],now=Date.now(),poll;
+let feed=[first],now=Date.now(),poll,blockDirect=false;
 class TestDate extends Date {static now(){return now}}
 class TestParser {parseFromString(){return {querySelector:k=>k==='channel'?{children:[rssField('title','Oasis'),...feed.map(rssItem)]}:null}}}
 class TestURL extends URL {static createObjectURL(){return 'blob:fixture'}static revokeObjectURL(){}}
 store.set('oasis-podcast-catalog-v1',JSON.stringify({podcast:pod,saved:now}));
 const freshContext=vm.createContext({document:freshDocument,URL:TestURL,URLSearchParams,DOMParser:TestParser,Date:TestDate,Math,Number,Set,Map,JSON,Intl,AbortSignal,location:{hash:''},navigator:{},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},fetch:async(u,opts)=>{
- fetches.push([u,opts]);if(u.includes('sermon-catalog'))return {ok:true,json:async()=>({podcast:pod,video,artwork:''})};
+ fetches.push([u,opts]);if(blockDirect&&(u.includes('cloudfront.net')||u.includes('/podcast/play/')))throw Error('Cross-origin response unavailable');if(u.includes('sermon-catalog'))return {ok:true,json:async()=>({podcast:pod,video,artwork:''})};
  if(u.includes('/podcast/rss'))return {ok:true,text:async()=>'<rss/>'};
  return {ok:true,url:u,headers:{get:()=> 'audio/mpeg'},blob:async()=>({size:123})};
 },setInterval:fn=>{poll=fn;return 1},clearInterval(){},setTimeout(){},addEventListener:(k,fn)=>refreshEvents[k]=fn,removeEventListener(){}});
@@ -110,3 +110,12 @@ assert.equal(freshAudio.src,official);assert.equal(freshAudio.currentTime,31);as
 now+=1000;feed=[first];freshDocument.hidden=false;freshDocument.emit('visibilitychange');await new Promise(r=>setImmediate(r));
 assert(!freshHost.querySelector('#latest-audio-list').innerHTML.includes('New message'),'foreground return refreshes even within polling interval');
 console.log('Podcast freshness: cached entry revalidation, scheduled updates and foreground refresh; full timestamps, named downloads, download origin restrictions, and uninterrupted current track passed.');
+
+freshContext.OASIS_CONFIG={supabaseUrl:'https://example.supabase.co',supabaseAnonKey:'publishable-fixture'};
+blockDirect=true;await freshDock.querySelector('#mini-download').onclick();
+assert.equal(downloads.at(-1).name,'Hope A New Day - Rev. Test.mp3');
+const relayCall=fetches.find(([u])=>u.includes('/functions/v1/oasis-sermon-download'));
+assert(relayCall&&relayCall[0].endsWith('?id='+first.id));
+assert.equal(relayCall[1].headers.apikey,'publishable-fixture');
+assert.equal(relayCall[1].credentials,'omit');assert(!relayCall[1].headers.Authorization);
+console.log('Cross-origin denial falls back to the catalogue-only relay using a public ID and publishable key, not a member token.');
