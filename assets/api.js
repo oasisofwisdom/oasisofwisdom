@@ -4,7 +4,7 @@ const configured=typeof C.supabaseUrl==='string'&&/^https:\/\/[a-z0-9-]+\.supaba
 let session=null,refreshInFlight=null;try{session=JSON.parse(sessionStorage.getItem(sessionKey)||'null')}catch{}
 const base=(C.supabaseUrl||'').replace(/\/$/,'');
 function saveSession(s){if(s?.access_token&&!s.expires_at&&s.expires_in)s.expires_at=Math.floor(Date.now()/1000)+s.expires_in;session=s;try{if(s)sessionStorage.setItem(sessionKey,JSON.stringify(s));else sessionStorage.removeItem(sessionKey)}catch{}}
-async function request(path,{method='GET',body,auth=false,headers={},transientToken=''}={}){
+async function request(path,{method='GET',body,auth=false,headers={},transientToken='',timeout=12000}={}){
  if(!configured)throw Error('The church database is not connected yet.');
  if(auth&&!session)throw Error('Please sign in.');
  if(auth&&session.expires_at&&Date.now()/1000>session.expires_at-60&&session.refresh_token){
@@ -13,7 +13,7 @@ async function request(path,{method='GET',body,auth=false,headers={},transientTo
  const h={apikey:C.supabaseAnonKey,'Content-Type':'application/json',...headers};if(transientToken)h.Authorization='Bearer '+transientToken;else if(auth)h.Authorization='Bearer '+session.access_token;
  // Legacy anon keys are JWTs; modern publishable keys use apikey only.
  else if(C.supabaseAnonKey.startsWith('eyJ'))h.Authorization='Bearer '+C.supabaseAnonKey;
- const r=await fetch(base+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(12000):undefined});
+ const r=await fetch(base+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(timeout):undefined});
  const s=await r.text();let result;try{result=s?JSON.parse(s):null}catch{result=s}
  if(!r.ok){if(r.status===401&&auth)saveSession(null);const error=Error(result?.message||result?.msg||result?.error_description||result?.error||'Request failed ('+r.status+').');error.code=result?.error_code||result?.code||'';error.status=r.status;throw error}return result;
 }
@@ -37,9 +37,12 @@ const authUser=()=>request('/auth/v1/user',{auth:true});
 function assurance(){try{return JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).aal||'aal1'}catch{return 'aal1'}}
 async function verifiedFactors(){const user=await authUser();return (user?.factors||[]).filter(f=>f.status==='verified')}
 async function needsMfa(){return assurance()!=='aal2'&&(await verifiedFactors()).length>0}
-async function enrollMfa(){return request('/auth/v1/factors',{method:'POST',auth:true,body:{factor_type:'totp',friendly_name:'Oasis authenticator'}})}
+async function enrollMfa(name='Oasis authenticator'){return request('/auth/v1/factors',{method:'POST',auth:true,body:{factor_type:'totp',friendly_name:String(name).slice(0,60)}})}
+const recoveryContext=()=>rpc('oasis_mfa_recovery_context',{},true);
+async function recoveryAction(body){const r=await request('/functions/v1/oasis-auth-recovery',{method:'POST',auth:true,body,timeout:60000});if(!r?.ok)throw Error(r?.message||'Recovery is unavailable.');return r}
+async function removeAuthenticator(id){if(!/^[a-f0-9-]{36}$/i.test(id))throw Error('Invalid device.');const factors=await verifiedFactors();if(factors.length<2||!factors.some(f=>f.id===id)||assurance()!=='aal2')throw Error('Keep at least one verified authenticator and verify your current device first.');return request('/auth/v1/factors/'+id,{method:'DELETE',auth:true})}
 async function verifyMfa(id,code){if(!/^[0-9a-f-]{36}$/i.test(id)||!/^\d{6}$/.test(code))throw Error('Enter the six-digit authenticator code.');const c=await request('/auth/v1/factors/'+id+'/challenge',{method:'POST',auth:true,body:{}});const result=await request('/auth/v1/factors/'+id+'/verify',{method:'POST',auth:true,body:{challenge_id:c.id,code}});if(!result?.access_token)throw Error('Verification did not return a session');saveSession(result)}
-async function login(email,password){await signIn(email,password);if(await needsMfa())return 'mfa_required';return role()}
+async function login(email,password){await signIn(email,password);if(await needsMfa())return 'mfa_required';const c=await recoveryContext();if(c.needs_enrollment||(c.protected&&!c.factors))return 'mfa_setup_required';return role()}
 async function role(){if(!session)return null;const r=await rpc('my_role',{},true);if(!r){saveSession(null);return null}return r}
 async function logout(){try{if(session)await request('/auth/v1/logout?scope=local',{method:'POST',auth:true})}finally{saveSession(null)}}
 async function uploadFile(file,pdf=false){if(!configured||!session)throw Error('Please sign in.');const bucket=pdf?'resources':'gallery';if(pdf?(file.type!=='application/pdf'||file.size>6*1024*1024):(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)||file.size>3*1024*1024))throw Error(pdf?'Only public PDF documents under 6 MB are accepted.':'Only JPG, PNG, GIF or WebP images under 3 MB are accepted.');const ext=file.type.split('/')[1].replace('jpeg','jpg'),path=crypto.randomUUID()+'.'+ext,r=await fetch(base+'/storage/v1/object/'+bucket+'/'+path,{method:'POST',headers:{apikey:C.supabaseAnonKey,Authorization:'Bearer '+session.access_token,'Content-Type':file.type,'x-upsert':'false'},body:file});if(!r.ok)throw Error('Image upload failed. Check storage policies and file size.');return base+'/storage/v1/object/public/'+bucket+'/'+path}
@@ -54,7 +57,7 @@ async function leadershipFile(id,file){
  if(!r.ok)throw Error(file?'Private upload failed. Check the file and try again.':'Document access is unavailable or has been revoked.');
  return file?true:r.blob();
 }
-window.OasisAPI={leadershipFile,configured,rest,rpc,match,contentRow,flatten,loadContent,getForm,login,signIn,signUp,resendSignup,verifySignupCode,verifySignupHash,checkSignupLink,authUser,verifiedFactors,needsMfa,enrollMfa,verifyMfa,role,logout,uploadFile,hasSession:()=>!!session,submit:(form,body,trap)=>rpc('submit_form',{p_slug:form.slug,p_version:form.version,p_data:body,p_honeypot:trap||'',p_consent:true})};
+window.OasisAPI={leadershipFile,configured,assurance,recoveryContext,recoveryAction,removeAuthenticator,rest,rpc,match,contentRow,flatten,loadContent,getForm,login,signIn,signUp,resendSignup,verifySignupCode,verifySignupHash,checkSignupLink,authUser,verifiedFactors,needsMfa,enrollMfa,verifyMfa,role,logout,uploadFile,hasSession:()=>!!session,submit:(form,body,trap)=>rpc('submit_form',{p_slug:form.slug,p_version:form.version,p_data:body,p_honeypot:trap||'',p_consent:true})};
 })();
 
 
