@@ -1,0 +1,2 @@
+-- Retain aggregate devotional counters for the same 400-day window as website analytics.
+select cron.schedule('oasis-devotional-analytics-retention','26 3 * * *',$cron$delete from oasis_private.devotional_activity where day < (now() at time zone 'Africa/Lagos')::date-399;$cron$);

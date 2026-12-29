@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const w={OasisAPI:{hasSession:()=>false}};
+const ctx=vm.createContext({window:w,Date,Intl,URLSearchParams});
+for(const p of ['devotional.js','devotional-admin.js'])vm.runInContext(fs.readFileSync(new URL('../assets/'+p,import.meta.url),'utf8'),ctx);
+const D=w.OasisDevotional,M=w.OasisDevotionalAdmin;
+const x={id:'sample',title:'Title <unsafe>',publish_day:'2027-01-01',scripture_ref:'Test scripture',scripture_text:'Example',message:'Example message',prayer:'Original point',declaration:'Example declaration',source_book:'Test book',source_point:1,source_author:'Test author'};
+const html=D.article(x);for(const label of ['Title &lt;unsafe&gt;','Test scripture','Original point','Daily declaration','Test book','Prayer point 1','Sign in to save or mark as read','Share devotional'])assert.ok(html.includes(label),label);
+assert.ok(!html.includes('<unsafe>'));assert.match(D.article(null),/No devotional published yet/);
+assert.match(D.article(x,{member:true,approved:true,status:{read_at:'date',saved_at:'date'}}),/Read ✓/);
+assert.match(D.article(x,{member:true,approved:true,status:{read_at:'date',saved_at:'date'}}),/Remove from saved/);
+assert.equal(D.href('not a date'),'/resources/devotionals/');
+const r=[{...x,state:'draft'},{...x,id:'b',state:'approved',publish_day:'2027-01-02'},{...x,id:'c',state:'archived'}];
+assert.deepEqual(M.filterRows(r,'','scheduled','2027-01-01').map(x=>x.id),['b']);
+assert.deepEqual(M.filterRows(r,'','draft','2027-01-01').map(x=>x.id),['sample']);
+assert.match(D.reportMarkup({opens:0,reads:0,saves:0,shares:0,active_readers:0,repeat_readers:0,top:[],daily:[]}),/No devotional activity yet/);
+console.log('Devotional public rendering, safe text, member controls, draft/schedule filtering, empty archive and analytics passed');
