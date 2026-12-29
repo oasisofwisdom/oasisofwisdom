@@ -16,7 +16,9 @@ async function catalog(refresh=false){
  if(inflight)return inflight;
  inflight=A.rpc('oasis_library_catalog',{},false).then(rows=>{if(!Array.isArray(rows))throw Error('The library could not be loaded.');cache=rows.filter(x=>validId(x.id)&&fileId(x.drive_id));cacheAt=Date.now();return cache}).finally(()=>{inflight=null});return inflight;
 }
+const bundledPDF=row=>row.drive_id==='1AevoFh28GBa5VRWdwWfPw1YVa9g4h4ij'?'/assets/publications/510-prophetic-prayer-points.pdf':'';
 function driveURL(row,kind){
+ if(bundledPDF(row))return bundledPDF(row);
  if(!fileId(row.drive_id))return '';
  const u=kind==='download'?new URL('https://drive.google.com/uc'):new URL('https://drive.google.com/file/d/'+row.drive_id+(kind==='preview'?'/preview':'/view'));
  if(kind==='download'){u.searchParams.set('export','download');u.searchParams.set('id',row.drive_id)}
@@ -93,11 +95,11 @@ function bindReader(result,item,reading){
  if(typeof ResizeObserver!=='undefined'){observer=new ResizeObserver(()=>{const width=paper.clientWidth;if(ready&&Math.abs(width-lastWidth)>2){lastWidth=width;queueResize()}});observer.observe(paper)}
  g.addEventListener('pagehide',dispose,{once:true,signal:signal.signal});
  (async()=>{try{
-  const key=await readerConfig();if(disposed||!shell.isConnected)return;
+  const local=bundledPDF(item),key=local?'':await readerConfig();if(disposed||!shell.isConnected)return;
   const mod=await import('/assets/vendor/pdfjs-5.6.205/pdf.min.mjs');g.OasisPdfModule=mod;mod.GlobalWorkerOptions.workerSrc='/assets/vendor/pdfjs-5.6.205/pdf.worker.min.mjs';
   const settings={withCredentials:false,isEvalSupported:false,useSystemFonts:true,useWasm:false,disableAutoFetch:true,disableStream:true,maxImageSize:16000000,canvasMaxAreaInBytes:36000000};
   async function open(source){loadingTask=mod.getDocument({...settings,...source});let t;try{return await Promise.race([loadingTask.promise,new Promise((_,reject)=>{t=setTimeout(()=>reject(Error('PDF loading timed out')),20000)})])}finally{clearTimeout(t)}}
-  if(key){try{
+  if(local){pdf=await open({url:local})}else if(key){try{
    const url=new URL('https://www.googleapis.com/drive/v3/files/'+item.drive_id);url.searchParams.set('alt','media');url.searchParams.set('key',key);
    const headers=item.resource_key?{'X-Goog-Drive-Resource-Keys':item.drive_id+'/'+item.resource_key}:{};
    pdf=await open({url:url.toString(),httpHeaders:headers});
