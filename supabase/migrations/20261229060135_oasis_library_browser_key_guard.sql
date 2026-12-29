@@ -1,0 +1,1 @@
+alter table oasis_private.library_settings add constraint library_reader_google_browser_key check(reader_api_key='' or reader_api_key ~ '^AIza[A-Za-z0-9_-]{30,100}$');

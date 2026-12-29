@@ -1,0 +1,2 @@
+alter table oasis_private.analytics_daily_counts drop constraint analytics_daily_counts_page_check;
+alter table oasis_private.analytics_daily_counts add constraint analytics_daily_counts_page_check check(page in ('home','about','ministries','calendar','media','live','gallery','news','prophecy','resources','library','bible-plan','bible','connect','giving','search','radio','programs','prayer','updates','article'));

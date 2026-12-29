@@ -2,7 +2,7 @@
 'use strict';
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>v==null?'—':Number(v).toLocaleString('en-NG');
-const pretty=s=>({home:'Homepage',programs:'Programmes',prayer:'Prayer',updates:'Updates',article:'Articles',live:'Watch live',media:'Media centre',radio:'Sermon radio',direct:'Direct / unknown',internal:'Within Oasis',google:'Google',facebook:'Facebook',instagram:'Instagram',whatsapp:'WhatsApp',youtube:'YouTube',other_search:'Other search',other_referral:'Other referrals',video_open:'Video opened',live_open:'Live player opened',podcast_play:'Podcast played',video_play:'Video played',live_play:'Live stream played'}[s]||String(s||'').replace(/_/g,' ').replace(/^./,x=>x.toUpperCase()));
+const pretty=s=>({home:'Homepage',programs:'Programmes',prayer:'Prayer',updates:'Updates',article:'Articles',live:'Watch live',media:'Media centre',radio:'Sermon radio',library:'Digital Library',direct:'Direct / unknown',internal:'Within Oasis',google:'Google',facebook:'Facebook',instagram:'Instagram',whatsapp:'WhatsApp',youtube:'YouTube',other_search:'Other search',other_referral:'Other referrals',video_open:'Video opened',live_open:'Live player opened',podcast_play:'Podcast played',video_play:'Video played',live_play:'Live stream played'}[s]||String(s||'').replace(/_/g,' ').replace(/^./,x=>x.toUpperCase()));
 const lagos=()=>{const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(t=>parts.find(p=>p.type===t).value).join('-')};
 const iso=d=>d.toISOString().slice(0,10);
 const days=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return iso(d)};
@@ -112,12 +112,25 @@ function exportReport(data,titles){
   for(const [metric,v] of Object.entries(values)){
    if(section==='media'&&metric==='recordings'){for(const r of v){for(const [label,key] of [['Podcast starts','podcast_plays'],['Video starts','video_plays'],['Live starts','live_plays'],['Video opens','video_opens'],['Live opens','live_opens'],['Downloads','downloads'],['Saves','saves'],['Audio measured seconds','audio_seconds'],['Audio samples','audio_samples'],['Video measured seconds','video_seconds'],['Video samples','video_samples']])if(Number(r[key]))rows.push(['Media',label,recordingTitle(r,titles),r[key],''])}continue;}
    if(section==='media'&&metric==='daily'){for(const r of v)for(const k of ['podcast_plays','video_plays','live_plays','downloads','saves'])rows.push(['Media trend',k,r.day,r[k]??0,'']);continue;}
+   if(section==='library'&&metric==='publications'){for(const r of v)for(const k of ['opens','engaged','downloads','saves','completions','page_turns'])rows.push(['Digital Library',k,r.title+' · '+r.author,r[k]??0,'']);continue;}
+   if(section==='library'&&metric==='daily'){for(const r of v)for(const k of ['catalog','opens','engaged','downloads'])rows.push(['Digital Library trend',k,r.day,r[k]??0,'']);continue;}
    if(Array.isArray(v))for(const r of v)rows.push([section,metric,[r.day,r.label||titles.get(r.item)||r.item,r.kind].filter(Boolean).join(' · '),r.total??r.views??r.registered??'',r.browsers??r.attended??'']);
    else rows.push([section,metric,'',v,'']);
   }
  }
  const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})); const a=document.createElement('a');a.href=url;a.download='Oasis-Analytics-'+data.from+'-to-'+data.to+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
+
+function libraryPerformance(d){
+ const l=d.library;if(!l)return '<h2>Digital Library</h2>'+empty('Library analytics are not available yet.');
+ const docs=Array.isArray(l.publications)?l.publications:[],rank=[...docs].sort((a,b)=>Number(b.engaged)-Number(a.engaged)||Number(b.opens)-Number(a.opens)||Number(b.downloads)-Number(a.downloads)||String(a.title).localeCompare(String(b.title)));
+ const groupCounts=(key)=>{const counts=new Map();for(const p of docs){const label=p[key]||'Not recorded';counts.set(label,(counts.get(label)||0)+Number(p.opens||0))}return [...counts].filter(([,n])=>n>0).map(([label,total])=>({label,total})).sort((a,b)=>b.total-a.total)};
+ return '<h2>Digital Library</h2><div class="analytics-kpis">'+stat('Publications available',l.published,'Current catalogue')+stat('Library visits',l.catalog)+stat('Document opens',l.opens)+stat('Reading visits ≥30 sec',l.engaged,'Estimated reader engagement')+stat('Download clicks',l.downloads)+stat('Saved to My Oasis',l.saves)+stat('Marked complete',l.completions)+stat('Page turns',l.page_turns,'Enhanced page reader only')+'</div>'+
+ '<p class="ops-note">'+(l.first_recorded?'First recorded library activity: '+E(dateLabel(l.first_recorded))+'. ':'Library measurement starts with this update. ')+'Counts are anonymous actions, not unique people. Reading visits are estimated from reader time in view, not proof that someone finished a document. Downloads are clicks, and completion is a member action. Google preview does not expose PDF page turns. Browser privacy choices are respected.'+(l.capped_days?' Daily count limit reached on '+fmt(l.capped_days)+' day(s).':'')+'</p>'+
+ group('Publication performance',table(['Publication','Minister / author','Opens','Reading visits','Downloads','Saves','Completed','Page turns'],rank.map(p=>[p.title+(p.state==='archived'?' (Archived)':''),p.author,fmt(p.opens),fmt(p.engaged),fmt(p.downloads),fmt(p.saves),fmt(p.completions),fmt(p.page_turns)])),'Ranked by reading visits, opens and downloads in the selected period.')+
+ '<div class="analytics-columns">'+group('Document opens by day',timeseries(l.daily,d.from,d.to,'opens','Document opens',true))+group('Reading visits by day',timeseries(l.daily,d.from,d.to,'engaged','Reading visits',true))+group('Most opened ministers / authors',bars(groupCounts('author'),s=>s))+group('Most opened categories',bars(groupCounts('category'),s=>s))+'</div>';
+}
+
 function renderReport(d,titles,metadata=new Map(),mediaState=initialMediaState()){
  const w=d.website,m=d.membership,c=d.church,media=d.media,n=d.communication;
  const comparison=w.previous_views!=null&&w.previous_views>0&&w.first_recorded&&w.first_recorded<=days(d.from,-(Math.round((Date.parse(d.to)-Date.parse(d.from))/86400000)+1))?((w.views-w.previous_views)/w.previous_views*100):null;
@@ -126,7 +139,7 @@ function renderReport(d,titles,metadata=new Map(),mediaState=initialMediaState()
  '<p class="ops-note">'+(w.first_recorded?'First recorded activity: '+E(dateLabel(w.first_recorded))+'. ': 'Website traffic tracking is new; no historical visits have been reconstructed. ')+'Public-page and sermon activity counts are automatic, without opt-in or visitor identifiers. Repeat page visits are counted separately. The report includes earlier recorded totals, not unique people, and does not collect location. Explicit browser privacy choices are respected.'+(w.capped_days?' Daily storage limit reached on '+fmt(w.capped_days)+' day(s); counts may be incomplete.':'')+'</p>'+
  group('Daily website visits',timeseries(w.daily,d.from,d.to,'views','Page views',true))+
  '<div class="analytics-columns">'+group('Most visited pages',bars(w.pages))+group('Device types',bars(w.devices))+group('Traffic sources',bars(w.sources),'Direct / unknown includes referrers that browsers and messaging apps withhold.')+'</div>'+
- mediaPerformance(d,titles,metadata,mediaState)+
+ mediaPerformance(d,titles,metadata,mediaState)+libraryPerformance(d)+
  '<h2>Membership & My Oasis</h2><p class="ops-note">Current totals and demographics are snapshots today, not historical headcounts for the selected period.</p><div class="analytics-kpis">'+stat('Member records',m.members)+stat('Portal accounts',m.accounts)+stat('Email-verified accounts',m.verified_accounts)+stat('Approved linked accounts',m.linked)+stat('New portal accounts',m.new_accounts,'Selected period')+stat('Missing contact information',m.missing_contact)+stat('Gender not recorded',m.missing_gender)+'</div>'+
  group('Membership growth',timeseries(m.growth,d.from,d.to,'total','Recorded members'),'Actual saved snapshots only; gaps are not invented.')+
  '<div class="analytics-columns">'+group('Gender',bars(m.gender,x=>x))+group('Recorded age groups',bars(m.groups,x=>x),'Age categories only; exact ages are not inferred.')+group('My Oasis account status',bars(m.account_states))+group('Confirmed departments',bars(m.departments,x=>x),'Active department records; one member may belong to more than one department.')+'</div>'+

@@ -2,7 +2,7 @@
 (function(g){
 'use strict';
 const C=g.OASIS_CONFIG||{}, A=g.OasisAPI, basicKey='oasis-basic-analytics';
-const pages=new Set(['home','about','ministries','calendar','media','live','gallery','news','prophecy','resources','bible-plan','bible','connect','giving','search','radio','programs','prayer','updates','article']);
+const pages=new Set(['home','about','ministries','calendar','media','live','gallery','news','prophecy','resources','library','bible-plan','bible','connect','giving','search','radio','programs','prayer','updates','article']);
 let page,memberMedia,eligible,sensitive,internalNavigation=false;
 function readRoute(){
  const path=location.pathname||'',route=path.match(/^\/(programs|prayer|updates)(?:\/|\.html|$)/)?.[1];
