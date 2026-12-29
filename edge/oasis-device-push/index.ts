@@ -55,7 +55,7 @@ Deno.serve(async(req:Request)=>{
  for(const row of rows){
   let state="failed",mode=row.title&&row.body?"missing_keys":"private";
   if(valid(row.endpoint)){try{
-   const audience=new URL(row.endpoint).origin,claims=js64({aud:audience,exp:Math.floor(Date.now()/1000)+3600,sub:"mailto:oasisofwisdomchurch1@gmail.com"});
+   const audience=new URL(row.endpoint).origin,claims=js64({aud:audience,exp:Math.floor(Date.now()/1000)+3600,sub:"mailto:info@oowbc.com.ng"});
    const unsigned=js64({typ:"JWT",alg:"ES256"})+"."+claims;
    const signature=new Uint8Array(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},privateKey,enc.encode(unsigned)));
    const jwt=unsigned+"."+b64url(signature);
@@ -71,4 +71,5 @@ Deno.serve(async(req:Request)=>{
  }
  return reply(200,{ok:true,sent});
 });
+
 
