@@ -17,7 +17,20 @@ for(const p of ['admin/index.html','member/index.html']){
 }
 const c={window:{OasisAPI:{rpc:async()=>({eligible:true,secure:false,owner:true})},OasisOpsUI:{E:v=>String(v??'')}}};vm.createContext(c);vm.runInContext(read('assets/leadership-resources.js'),c);
 const el={classList:{add(){}},isConnected:true,innerHTML:''};
-c.window.OasisLeadershipResources.mount(el,{mode:'care'});await new Promise(r=>setTimeout(r,0));assert(el.innerHTML.includes('Two-step verification required'));
+c.window.OasisLeadershipResources.mount(el,{mode:'care'});await new Promise(r=>setTimeout(r,0));assert(el.innerHTML.includes('Security verification required for this account'));
+const mailSql=read('supabase/migrations/20261229035241_oasis_leadership_optional_mfa_email.sql');
+assert(mailSql.includes('oasis_private.mfa_ok()')&&mailSql.includes('oasis_private.my_role() is not null'));
+assert(mailSql.includes('leadership_email_summary_hash')&&mailSql.includes("email_state='skipped'"));
+assert(mailSql.includes("a.user_id=n.user_id")&&mailSql.includes("email_reviewed_message"));
+const source=read('assets/leadership-resources.js');
+assert(source.includes('Include the reviewed message in the email')&&source.includes('email_reviewed_message:f.elements.email_reviewed_message.checked'));
+assert(read('assets/member-portal.js').includes("params.has('private-leadership')"));
+assert(read('assets/connect-tools.js').includes('Open Private leadership inbox'));
+assert(read('edge/oasis-notifications/index.ts').includes('#private-leadership'));
+let calls=[];
+const cLeader={window:{OasisAPI:{rpc:async(n,p)=>{calls.push(p.p_action);return p.p_action==='availability'?{eligible:true,secure:true,owner:false}:{care:[{id:'synthetic',category:'prayer',subject:'Synthetic assignment',summary:'Reviewed message',case_status:'assigned',status:'new'}],documents:[]}}},OasisOpsUI:{E:v=>String(v??''),stat:(a,b)=>a+': '+b,badge:v=>String(v),day:v=>String(v)}}};vm.createContext(cLeader);vm.runInContext(source,cLeader);
+const inbox={classList:{add(){}},isConnected:true,innerHTML:''};cLeader.window.OasisLeadershipResources.mount(inbox,{mode:'inbox'});await new Promise(r=>setTimeout(r,0));
+assert(inbox.innerHTML.includes('Private leadership inbox')&&inbox.innerHTML.includes('Synthetic assignment'));assert.deepEqual(calls,['availability','inbox']);
 const c2={window:{}};vm.createContext(c2);vm.runInContext(read('assets/analytics-admin.js'),c2);
 const h=c2.window.OasisAnalyticsAdmin.mediaInsights({podcast_plays:7,video_plays:3,audio_seconds:3600,audio_samples:4,video_seconds:100,video_samples:1,daily:[{day:'2026-12-27',podcast_plays:7,video_plays:3}]},[{name:'Example',speaker:'Minister',podcast_plays:7,video_plays:3,audio_seconds:3600,audio_samples:4,video_seconds:100,video_samples:1}], '2026-12-27','2026-12-28');
 assert(h.includes('70.0%')&&h.includes('Sunday')&&h.includes('1h 0m')&&h.includes('Minister'));
