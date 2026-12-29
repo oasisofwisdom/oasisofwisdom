@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';import vm from 'node:vm';
+const source=fs.readFileSync(new URL('../supabase/functions/oasis-library-pdf/index.ts',import.meta.url),'utf8');
+const key=JSON.parse(source.match(/const currentPublicKey = (".*?");/)[1]);
+let handler,calls=[],record={ok:true,drive_id:'validDriveFile123',limit:65536},mode='pdf';
+const fetchMock=async (url,opt)=>{calls.push(String(url));if(String(url).includes('/rest/v1/rpc/'))return Response.json(record);
+ if(mode==='redirect')return new Response(null,{status:302,headers:{location:'https://evil.example/file.pdf'}});
+ if(mode==='html')return new Response('<html>not public</html>',{headers:{'content-type':'text/html'}});
+ if(mode==='oversize')return new Response(new Uint8Array(65537));
+ return new Response('%PDF-1.7\n test PDF',{headers:{'Content-Type':'application/pdf'}});
+};
+const ctx=vm.createContext({Deno:{env:{get:n=>({SUPABASE_URL:'https://example.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'secret-test'}[n])},serve:h=>handler=h},URL,Set,Response,Request,AbortSignal,TextDecoder,Uint8Array,fetch:fetchMock});
+vm.runInContext(source,ctx);
+const id='11111111-1111-4111-8111-111111111111';const req=(i=id,origin='https://www.oowbc.com.ng',apikey=key)=>new Request('https://example.supabase.co/functions/v1/oasis-library-pdf?id='+i,{headers:{origin,apikey}});
+assert.equal((await handler(req(id,'https://evil.example'))).status,403);assert.equal(calls.length,0);
+assert.equal((await handler(req(id,undefined,'invalid'))).status,401);assert.equal(calls.length,0);
+assert.equal((await handler(req('bad'))).status,400);assert.equal(calls.length,0);
+record={ok:false,reason:'unavailable'};assert.equal((await handler(req())).status,404);assert.equal(calls.length,1);
+record={ok:false,reason:'quota'};assert.equal((await handler(req())).status,429);
+record={ok:true,drive_id:'validDriveFile123',limit:65536};let r=await handler(req());assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'application/pdf');assert.match(await r.text(),/%PDF/);assert.equal(r.headers.get('cache-control'),'private, no-store');
+for(const m of ['redirect','html','oversize']){mode=m;assert.ok((await handler(req())).status>=400)}
+assert.ok(!calls.some(c=>c.includes('evil.example')));
+console.log('Public PDF relay: origin, key, publication allowlist, quota, stream limit, PDF format, redirect protection passed');

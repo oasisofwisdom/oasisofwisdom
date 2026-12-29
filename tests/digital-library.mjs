@@ -23,16 +23,17 @@ for(const invalid of ['https://evil.example/file/d/exampleFile1234','https://dri
 const h=host();L.mountPublic(h);await tick();assert.match(h.querySelector('[data-dl-results]').innerHTML,/A &amp; B/);
 h.querySelector('[data-dl-search]').events.input({target:{value:'Other author'}});assert.doesNotMatch(h.querySelector('[data-dl-results]').innerHTML,/A &amp; B/);assert.match(h.querySelector('[data-dl-results]').innerHTML,/Other/);
 await h.onclick({target:{closest:s=>s==='[data-dl-save]'?({dataset:{dlSave:id}}):null}});assert.equal(assigned,'/member/#library&save_publication='+id);
-location.search='?publication='+id;const detail=host();L.mountPublic(detail);await tick();assert.match(detail.querySelector('[data-dl-results]').innerHTML,/iframe src="https:\/\/drive.google.com\/file\/d\/exampleFile1234\/preview/);
+location.search='?publication='+id;const detail=host();L.mountPublic(detail);await tick();assert.match(detail.querySelector('[data-dl-results]').innerHTML,/iframe data-src="https:\/\/drive.google.com\/file\/d\/exampleFile1234\/preview/);
 const rel=element();L.related(rel,{videoId:'abcdefghijk'});await tick();assert.match(rel.innerHTML,new RegExp(id));assert.doesNotMatch(rel.innerHTML,new RegExp(other));
 session=true;const member=host();L.mountMember(member,{approved:true,saveId:id});await tick();assert.match(member.querySelector('[data-dlm-results]').innerHTML,/Last page read/);assert.ok(calls.some(c=>c.args.p_action==='save'&&c.args.p_data.id===id));
 data=[];location.search='';const empty=host();L.mountPublic(empty);await tick();assert.match(empty.querySelector('[data-dl-results]').innerHTML,/The library is ready/);
 console.log('Digital Library catalogue, search, reader, validated Drive links, related media and member save: passed');
 
 
-assert.match(detail.querySelector('[data-dl-results]').innerHTML,/Full screen/);
+assert.match(detail.querySelector('[data-dl-results]').innerHTML,/Oasis Digital Library/);
 assert.match(detail.querySelector('[data-dl-results]').innerHTML,/Download PDF/);
 assert.match(detail.querySelector('[data-dl-results]').innerHTML,/data-dl-native-controls hidden/);
+for(const label of ['Previous','Next','Fit width','125%','150%','200%','Open original PDF','Save to My Oasis']) assert.ok(detail.querySelector('[data-dl-results]').innerHTML.includes(label));
 await L.libraryCount('download',id);assert.ok(wire.some(x=>JSON.parse(x.opt.body).p_kind==='download'));
 const payload=wire.find(x=>JSON.parse(x.opt.body).p_kind==='open');assert.equal(payload.opt.credentials,'omit');assert.equal(payload.opt.referrerPolicy,'no-referrer');assert.deepEqual(JSON.parse(payload.opt.body),{p_kind:'open',p_id:id});assert.equal(payload.opt.headers.Authorization,undefined);
 const before=wire.length;navigator.doNotTrack='1';await L.libraryCount('open',id);assert.equal(wire.length,before);navigator.doNotTrack='0';navigator.globalPrivacyControl=true;await L.libraryCount('open',id);assert.equal(wire.length,before);navigator.globalPrivacyControl=false;

@@ -43,26 +43,20 @@ let readerConfigPromise;
 function readerConfig(){if(!readerConfigPromise)readerConfigPromise=A.rpc('oasis_library_reader_config',{},false).then(v=>typeof v==='string'?v:'').catch(()=> '');return readerConfigPromise}
 function readerMarkup(item,saved,reading){
  const links=[['Listen to sermon',item.audio_url],['Watch sermon',item.video_url]].filter(x=>https(x[1]));
- return '<article class="dl-reading-shell" data-dl-reading><header class="dl-reading-header"><a class="dl-reading-back" href="'+base+'">← All publications</a><p class="dl-meta">'+E(item.category)+(item.series?' · '+E(item.series):'')+'</p><h1>'+E(item.title)+'</h1><p class="dl-reading-byline">'+E(item.author)+(item.page_count?' · '+E(item.page_count)+' pages':'')+'</p><div class="dl-reading-actions"><button type="button" class="btn" data-dl-focus>Full screen</button><a class="btn outline" data-dl-download="'+E(item.id)+'" href="'+E(driveURL(item,'download'))+'" target="_blank" rel="noopener noreferrer">Download PDF</a><button type="button" class="btn outline" data-dl-save="'+E(item.id)+'" '+(saved?'disabled':'')+'>'+(saved?'Saved to My Oasis':'Save to My Oasis')+'</button></div></header>'+
- '<section class="dl-reading-view" aria-label="Publication reader"><div class="dl-view-header"><div class="dl-view-title"><strong>'+E(item.title)+'</strong><span data-dl-mode>PDF reader</span></div><button class="btn outline small" type="button" data-dl-close-focus hidden>Exit full screen</button></div><div class="dl-native-controls" data-dl-native-controls hidden><button class="dl-control" type="button" data-dl-prev aria-label="Previous page">← Previous</button><label class="dl-page-number">Page <input data-dl-page type="number" min="1" inputmode="numeric" value="1" aria-label="Page number"><span data-dl-page-total></span></label><button class="dl-control" type="button" data-dl-next aria-label="Next page">Next →</button><div class="dl-zoom-controls"><button class="dl-control" type="button" data-dl-smaller aria-label="Zoom out">A−</button><button class="dl-control" type="button" data-dl-fit>Fit width</button><button class="dl-control" type="button" data-dl-larger aria-label="Zoom in">A+</button></div></div><div class="dl-reading-paper" data-dl-paper><iframe src="'+E(driveURL(item,'preview'))+'" title="'+E(item.title)+' PDF document" loading="eager" referrerpolicy="no-referrer" allowfullscreen></iframe><div class="dl-native-page" data-dl-native hidden tabindex="0" aria-label="PDF page"><div class="dl-canvas-sheet" data-dl-sheet><canvas data-dl-canvas aria-hidden="true"></canvas><div data-dl-text class="dl-text-layer" aria-hidden="true"></div></div><div class="dl-screen-reader" data-dl-accessible></div></div></div><div class="dl-reader-foot"><p data-dl-reader-message role="status">Scroll inside the document to read. Use Full screen for a larger view.</p><a href="'+E(driveURL(item,'view'))+'" target="_blank" rel="noopener noreferrer">Open document separately ↗</a><button type="button" data-dl-fallback class="btn outline small" hidden>Use Google preview</button></div></section>'+
+ const download=E(driveURL(item,'download')),original=E(driveURL(item,'view'));
+ return '<article class="dl-reading-shell dl-book-reader" data-dl-reading><div class="dl-book-top"><a href="'+base+'">← Library</a><span>Oasis Digital Library</span><a class="dl-book-download" data-dl-download="'+E(item.id)+'" href="'+download+'" target="_blank" rel="noopener noreferrer">Download PDF</a></div><header class="dl-reading-header"><p class="dl-meta">'+E(item.category)+(item.series?' · '+E(item.series):'')+'</p><h1>'+E(item.title)+'</h1><div class="dl-book-meta"><p class="dl-reading-byline">'+E(item.author)+'</p><button type="button" class="btn outline small" data-dl-save="'+E(item.id)+'" '+(saved?'disabled':'')+'>'+(saved?'Saved to My Oasis':'Save to My Oasis')+'</button></div></header>'+
+ '<section class="dl-reading-view" aria-label="Publication reader"><div class="dl-book-toolbar"><div class="dl-native-controls" data-dl-native-controls hidden><div class="dl-page-navigation"><button class="dl-control" type="button" data-dl-prev>← Previous</button><label class="dl-page-number">Page <input data-dl-page type="number" min="1" inputmode="numeric" value="1" aria-label="Page number"><span data-dl-page-total></span></label><button class="dl-control" type="button" data-dl-next>Next →</button></div><label class="dl-book-zoom">Zoom <select class="dl-control" data-dl-zoom><option value="1">Fit width</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label></div><a class="dl-original" href="'+original+'" target="_blank" rel="noopener noreferrer">Open original PDF ↗</a><p data-dl-reader-message role="status">Preparing your book…</p></div><div class="dl-reading-paper" data-dl-paper><iframe data-src="'+E(driveURL(item,'preview'))+'" title="'+E(item.title)+' PDF document" hidden referrerpolicy="no-referrer" allowfullscreen></iframe><div class="dl-native-page" data-dl-native hidden aria-label="PDF page"><div class="dl-canvas-sheet" data-dl-sheet><canvas data-dl-canvas aria-hidden="true"></canvas><div data-dl-text class="dl-text-layer" aria-hidden="true"></div></div><div class="dl-screen-reader" data-dl-accessible></div></div></div><div class="dl-book-bottom" data-dl-bottom hidden><button class="dl-control" type="button" data-dl-bottom-prev>← Previous page</button><span data-dl-bottom-page></span><button class="dl-control" type="button" data-dl-bottom-next>Next page →</button></div></section>'+
  '<section class="dl-reading-info"><details'+(item.description?'':' hidden')+'><summary>About this publication</summary><p>'+E(item.description||'')+'</p></details><div class="dl-reading-actions">'+links.map(([label,url])=>'<a class="btn outline" href="'+E(https(url))+'" target="_blank" rel="noopener noreferrer">'+E(label)+'</a>').join('')+(reading?'<button type="button" class="btn outline" data-dl-complete>Mark as completed</button><a class="btn outline" href="'+E(memberLink(item.id))+'">My reading progress</a>':'')+'</div></section></article>';
 }
 function bindReader(result,item,reading){
  const shell=result.querySelector('[data-dl-reading]');if(!shell||!shell.querySelector)return;
- const q=s=>shell.querySelector(s),view=q('.dl-reading-view'),paper=q('[data-dl-paper]'),native=q('[data-dl-native]'),controls=q('[data-dl-native-controls]'),msg=q('[data-dl-reader-message]'),mode=q('[data-dl-mode]'),frame=paper.querySelector('iframe'),fallback=q('[data-dl-fallback]'),focus=q('[data-dl-focus]'),close=q('[data-dl-close-focus]');
- let focused=false,priorOverflow='',pdf=null,loadingTask=null,renderTask=null,textTask=null,renderEpoch=0,zoom=1,page=Math.max(1,Number(reading?.last_page)||1),shownPage=0,ready=false,completed=reading?.reading_state==='completed',disposed=false,progressTimer,resizeTimer,elapsed=0,engaged=false,visibilityTick=Date.now(),observer;
+ const q=s=>shell.querySelector(s),view=q('.dl-reading-view'),paper=q('[data-dl-paper]'),native=q('[data-dl-native]'),controls=q('[data-dl-native-controls]'),msg=q('[data-dl-reader-message]'),frame=paper.querySelector('iframe'),bottom=q('[data-dl-bottom]');
+ let pdf=null,loadingTask=null,renderTask=null,textTask=null,renderEpoch=0,zoom=1,page=Math.max(1,Number(new URLSearchParams((location.hash||'').slice(1)).get('page'))||Number(reading?.last_page)||1),shownPage=0,ready=false,completed=reading?.reading_state==='completed',disposed=false,progressTimer,resizeTimer,elapsed=0,engaged=false,visibilityTick=Date.now(),observer,lastWidth=0;
  const signal=new AbortController(),opts={signal:signal.signal};
  const say=t=>{msg.textContent=t};
- function focusMode(on){
-  if(focused===on)return;focused=on;view.classList.toggle('dl-full-reader',on);close.hidden=!on;focus.textContent=on?'Exit full screen':'Full screen';
-  if(on){priorOverflow=document.body.style.overflow;document.body.style.overflow='hidden';close.focus()}
-  else{document.body.style.overflow=priorOverflow;focus.focus()}
-  if(ready)queueResize();
- }
- focus.onclick=()=>focusMode(!focused);close.onclick=()=>focusMode(false);
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&focused)focusMode(false);if(!ready||e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'||e.target.tagName==='A')return;if(e.key==='ArrowLeft'&&page>1){e.preventDefault();go(page-1)}if(e.key==='ArrowRight'&&page<pdf.numPages){e.preventDefault();go(page+1)}},opts);
+ document.addEventListener('keydown',e=>{if(!ready||e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'||e.target.tagName==='A'||e.target.tagName==='SELECT'||e.target.isContentEditable)return;if(e.key==='ArrowLeft'&&page>1){e.preventDefault();go(page-1)}if(e.key==='ArrowRight'&&page<pdf.numPages){e.preventDefault();go(page+1)}},opts);
  function updateControls(){
-  q('[data-dl-page]').value=page;q('[data-dl-page]').max=pdf.numPages;q('[data-dl-page-total]').textContent='of '+pdf.numPages;q('[data-dl-prev]').disabled=page===1;q('[data-dl-next]').disabled=page===pdf.numPages;q('[data-dl-smaller]').disabled=zoom<=.75;q('[data-dl-larger]').disabled=zoom>=2.5;
+  q('[data-dl-page]').value=page;q('[data-dl-page]').max=pdf.numPages;q('[data-dl-page-total]').textContent='of '+pdf.numPages;q('[data-dl-prev]').disabled=page===1;q('[data-dl-next]').disabled=page===pdf.numPages;q('[data-dl-bottom-prev]').disabled=page===1;q('[data-dl-bottom-next]').disabled=page===pdf.numPages;q('[data-dl-bottom-page]').textContent=page+' / '+pdf.numPages;
  }
  function savePage(){
   if(!reading||completed)return;
@@ -72,7 +66,7 @@ function bindReader(result,item,reading){
   if(!pdf||disposed)return;const epoch=++renderEpoch;if(renderTask)try{renderTask.cancel()}catch{}if(textTask)try{textTask.cancel()}catch{}updateControls();say('Loading page '+page+'…');const current=page;
   try{
    const docPage=await pdf.getPage(current);if(disposed||epoch!==renderEpoch)return;
-   const natural=docPage.getViewport({scale:1}),width=Math.min(920,Math.max(240,native.clientWidth-20)),fit=width/natural.width;
+   const natural=docPage.getViewport({scale:1}),width=Math.min(850,Math.max(180,native.clientWidth-20)),fit=width/natural.width;
    const vp=docPage.getViewport({scale:Math.max(.2,fit*zoom)}),pixel=Math.min(window.devicePixelRatio||1,2,Math.sqrt(9000000/Math.max(1,vp.width*vp.height)));
    const canvas=q('[data-dl-canvas]'),sheet=q('[data-dl-sheet]'),textLayer=q('[data-dl-text]');
    const next=document.createElement('canvas');next.setAttribute('aria-hidden','true');next.dataset.dlCanvas='';next.width=Math.ceil(vp.width*pixel);next.height=Math.ceil(vp.height*pixel);next.style.width=vp.width+'px';next.style.height=vp.height+'px';
@@ -81,7 +75,7 @@ function bindReader(result,item,reading){
    sheet.style.width=vp.width+'px';sheet.style.height=vp.height+'px';canvas.replaceWith(next);textLayer.innerHTML='';textLayer.style.setProperty('--scale-factor',vp.scale);textLayer.style.setProperty('--total-scale-factor',vp.scale);textLayer.style.width=vp.width+'px';textLayer.style.height=vp.height+'px';
    try{const contents=await docPage.getTextContent();if(disposed||epoch!==renderEpoch)return;const text=contents.items.filter(x=>typeof x.str==='string').map(x=>x.str+(x.hasEOL?'\n':' ')).join('');q('[data-dl-accessible]').textContent='Page '+current+' of '+pdf.numPages+'. '+text; if(g.OasisPdfModule?.TextLayer){textTask=new g.OasisPdfModule.TextLayer({textContentSource:contents,container:textLayer,viewport:vp});await textTask.render()}}catch{}
    if(disposed||epoch!==renderEpoch)return;
-   if(shownPage!==current){if(shownPage!==0||pageChanged)libraryCount('page_turn',item.id);shownPage=current;savePage();native.scrollTop=0;native.scrollLeft=0}
+   if(shownPage!==current){if(shownPage!==0||pageChanged)libraryCount('page_turn',item.id);shownPage=current;try{history.replaceState(null,'',location.pathname+location.search+'#page='+current)}catch{}savePage();native.scrollLeft=0;if(pageChanged)view.scrollIntoView({block:'start',behavior:'instant'})}
    say('Page '+current+' of '+pdf.numPages);
   }catch(e){if(disposed||epoch!==renderEpoch||e?.name==='RenderingCancelledException')return;useFallback('This page could not be displayed. You can still read it in the Google preview.')}
  }
@@ -89,23 +83,34 @@ function bindReader(result,item,reading){
  function go(n){if(!ready||!Number.isFinite(n))return;page=Math.min(pdf.numPages,Math.max(1,Math.round(n)));draw(true)}
  function useFallback(message){
   ready=false;renderEpoch++;if(renderTask)try{renderTask.cancel()}catch{}if(textTask)try{textTask.cancel()}catch{}if(loadingTask)try{loadingTask.destroy().catch(()=>{})}catch{}pdf=null;loadingTask=null;
-  controls.hidden=native.hidden=true;fallback.hidden=true;frame.hidden=false;mode.textContent='Google PDF preview';say(message||'Scroll inside the document to read. Use Full screen for a larger view.'); 
+  controls.hidden=native.hidden=bottom.hidden=true;frame.src=frame.dataset.src;frame.hidden=false;paper.classList.add('dl-preview-fallback');say(message||'The original PDF is available. Open it separately for a full-page view.'); 
  }
  q('[data-dl-prev]').onclick=()=>go(page-1);q('[data-dl-next]').onclick=()=>go(page+1);q('[data-dl-page]').onchange=e=>go(Number(e.target.value));
- q('[data-dl-smaller]').onclick=()=>{zoom=Math.max(.75,zoom-.25);draw()};q('[data-dl-larger]').onclick=()=>{zoom=Math.min(2.5,zoom+.25);draw()};q('[data-dl-fit]').onclick=()=>{zoom=1;draw()};fallback.onclick=()=>useFallback();
+ q('[data-dl-bottom-prev]').onclick=()=>go(page-1);q('[data-dl-bottom-next]').onclick=()=>go(page+1);q('[data-dl-zoom]').onchange=e=>{zoom=Number(e.target.value)||1;draw()};
  const complete=q('[data-dl-complete]');if(complete){if(completed){complete.textContent='Completed';complete.disabled=true}complete.onclick=async()=>{try{complete.disabled=true;await api('progress',{id:item.id,page:ready?page:'',state:'completed'});completed=true;complete.textContent='Completed';libraryCount('complete',item.id);say('Marked as completed in My Oasis.')}catch(e){complete.disabled=false;say(e.message)}}}
- const timer=setInterval(()=>{const now=Date.now();if(!shell.isConnected){dispose();return}if(document.visibilityState==='visible'&&(!document.hasFocus||document.hasFocus())&&(focused||view.getBoundingClientRect().bottom>0&&view.getBoundingClientRect().top<window.innerHeight)){elapsed+=Math.min(1500,now-visibilityTick);if(!engaged&&elapsed>=30000){engaged=true;libraryCount('engaged',item.id)}}visibilityTick=now},1000);
- function dispose(){if(disposed)return;disposed=true;signal.abort();clearInterval(timer);clearTimeout(progressTimer);clearTimeout(resizeTimer);observer?.disconnect();if(focused)document.body.style.overflow=priorOverflow;if(loadingTask)try{loadingTask.destroy().catch(()=>{})}catch{}}
- if(typeof ResizeObserver!=='undefined'){observer=new ResizeObserver(()=>{if(ready)queueResize()});observer.observe(native)}
+ const timer=setInterval(()=>{const now=Date.now();if(!shell.isConnected){dispose();return}if(document.visibilityState==='visible'&&(!document.hasFocus||document.hasFocus())&&(view.getBoundingClientRect().bottom>0&&view.getBoundingClientRect().top<window.innerHeight)){elapsed+=Math.min(1500,now-visibilityTick);if(!engaged&&elapsed>=30000){engaged=true;libraryCount('engaged',item.id)}}visibilityTick=now},1000);
+ function dispose(){if(disposed)return;disposed=true;signal.abort();clearInterval(timer);clearTimeout(progressTimer);clearTimeout(resizeTimer);observer?.disconnect();if(loadingTask)try{loadingTask.destroy().catch(()=>{})}catch{}}
+ if(typeof ResizeObserver!=='undefined'){observer=new ResizeObserver(()=>{const width=paper.clientWidth;if(ready&&Math.abs(width-lastWidth)>2){lastWidth=width;queueResize()}});observer.observe(paper)}
  g.addEventListener('pagehide',dispose,{once:true,signal:signal.signal});
- (async()=>{const key=await readerConfig();if(disposed||!shell.isConnected||!key)return;try{
-  mode.textContent='Preparing easy reader…';
+ (async()=>{try{
+  const key=await readerConfig();if(disposed||!shell.isConnected)return;
   const mod=await import('/assets/vendor/pdfjs-5.6.205/pdf.min.mjs');g.OasisPdfModule=mod;mod.GlobalWorkerOptions.workerSrc='/assets/vendor/pdfjs-5.6.205/pdf.worker.min.mjs';
-  const url=new URL('https://www.googleapis.com/drive/v3/files/'+item.drive_id);url.searchParams.set('alt','media');url.searchParams.set('key',key);
-  const headers=item.resource_key?{'X-Goog-Drive-Resource-Keys':item.drive_id+'/'+item.resource_key}:{};
-  loadingTask=mod.getDocument({url:url.toString(),httpHeaders:headers,withCredentials:false,isEvalSupported:false,useSystemFonts:true,useWasm:false,disableAutoFetch:true,disableStream:true,maxImageSize:16000000,canvasMaxAreaInBytes:36000000});
-  pdf=await Promise.race([loadingTask.promise,new Promise((_,reject)=>setTimeout(()=>reject(Error('PDF loading timed out')),20000))]);if(disposed||!shell.isConnected)return;page=Math.min(pdf.numPages,page);native.hidden=false;frame.hidden=true;controls.hidden=false;fallback.hidden=false;mode.textContent='Oasis page reader';ready=true;updateControls();await draw();
- }catch{if(!disposed)useFallback('Google preview is available. Use Full screen or open the document separately.')}})();
+  const settings={withCredentials:false,isEvalSupported:false,useSystemFonts:true,useWasm:false,disableAutoFetch:true,disableStream:true,maxImageSize:16000000,canvasMaxAreaInBytes:36000000};
+  async function open(source){loadingTask=mod.getDocument({...settings,...source});let t;try{return await Promise.race([loadingTask.promise,new Promise((_,reject)=>{t=setTimeout(()=>reject(Error('PDF loading timed out')),20000)})])}finally{clearTimeout(t)}}
+  if(key){try{
+   const url=new URL('https://www.googleapis.com/drive/v3/files/'+item.drive_id);url.searchParams.set('alt','media');url.searchParams.set('key',key);
+   const headers=item.resource_key?{'X-Goog-Drive-Resource-Keys':item.drive_id+'/'+item.resource_key}:{};
+   pdf=await open({url:url.toString(),httpHeaders:headers});
+  }catch{try{await loadingTask?.destroy()}catch{}loadingTask=null}}
+  if(!pdf){
+   if(disposed)return;
+   const C=g.OASIS_CONFIG||{},url=new URL(C.supabaseUrl+'/functions/v1/oasis-library-pdf');url.searchParams.set('id',item.id);
+   const r=await fetch(url.toString(),{headers:{apikey:C.supabaseAnonKey},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(24000)});
+   if(!r.ok)throw Error('PDF unavailable');
+   const bytes=new Uint8Array(await r.arrayBuffer());if(disposed)return;pdf=await open({data:bytes});
+  }
+  if(disposed||!shell.isConnected){try{await loadingTask?.destroy()}catch{}return}page=Math.min(pdf.numPages,page);native.hidden=false;controls.hidden=false;bottom.hidden=false;ready=true;lastWidth=paper.clientWidth;updateControls();await draw();
+ }catch{if(!disposed)useFallback('The original PDF is available below. For a larger view, select Open original PDF.')}})();
 }
 
 function mountPublic(host){
@@ -123,7 +128,7 @@ function mountPublic(host){
   if(detailId){
    toolbar.hidden=true;more.hidden=true;const item=rows.find(x=>x.id===detailId);
    if(!item){result.innerHTML='<div class="card"><h2>Publication unavailable</h2><p>It may have been unpublished.</p><a class="btn" href="'+base+'">Browse the library</a></div>';textStatus(status,'');return}
-   result.innerHTML=readerMarkup(item,saved.has(item.id),readingRows.get(item.id)||null);try{bindReader(result,item,readingRows.get(item.id)||null)}catch{}libraryVisit('open',item.id);
+   result.innerHTML=readerMarkup(item,saved.has(item.id),readingRows.get(item.id)||null);try{bindReader(result,item,readingRows.get(item.id)||null)}catch{const frame=result.querySelector?.('iframe[data-src]');if(frame){frame.src=frame.dataset.src;frame.hidden=false;frame.parentElement?.classList.add('dl-preview-fallback')}const msg=result.querySelector?.('[data-dl-reader-message]');if(msg)msg.textContent='Open the original PDF to read.'}libraryVisit('open',item.id);
    textStatus(status,'');return;
   }
   toolbar.hidden=false;

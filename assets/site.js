@@ -433,12 +433,12 @@ async function restoreListeningDocument(){
  if(!window.OasisMedia){
   const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/sermon-player.css?v=20261228sermonvideo2';document.head.append(css);
   const mediaCss=document.createElement('link');mediaCss.rel='stylesheet';mediaCss.href='/assets/media-presentation.css?v=20261228radiogallery1';document.head.append(mediaCss);
-  await loadListeningScript('/assets/media.js?v=20261229reader2');
+  await loadListeningScript('/assets/media.js?v=20261229book3');
  }
  await window.OasisMedia?.restore(settings,'/');
 }
 async function ensureListeningPage(next){
- if(['media','live','library'].includes(next)){if(!document.querySelector('link[href*="digital-library.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/digital-library.css?v=20261229reader2';document.head.append(css)}if(!window.OasisDigitalLibrary)await loadListeningScript('/assets/digital-library.js?v=20261229reader2')}
+ if(['media','live','library'].includes(next)){if(!document.querySelector('link[href*="digital-library.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/digital-library.css?v=20261229book3';document.head.append(css)}if(!window.OasisDigitalLibrary)await loadListeningScript('/assets/digital-library.js?v=20261229book3')}
  if(['bible','bible-plan'].includes(next)&&!window.OasisBible){await loadListeningScript('/assets/bible-data.js?v=20261223r18');await loadListeningScript('/assets/bible.js?v=20261225urls1');if(!window.OasisBible)throw Error('Bible reader unavailable')}
 }
 function closeListeningDialogs(){document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('#navigation')?.classList.remove('open');$('#menu')?.setAttribute('aria-expanded','false')}
