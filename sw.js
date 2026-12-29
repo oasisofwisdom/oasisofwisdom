@@ -1,8 +1,8 @@
 // Public content only. Never intercept form, admin, API, third-party or exam traffic.
-const VERSION='20261229prayers3',CACHE='oasis-public-'+VERSION;
-const assetVersion=p=>p==='assets/site.js'?'20261229prayers3':['assets/digital-library.js','assets/prayer-room.js','assets/prayer-room.css'].includes(p)?'20261229prayers2':['assets/site.js','assets/devotional.js','assets/devotional.css'].includes(p)?'20261229devotional1':['assets/media.js','assets/site.js','assets/digital-library.js','assets/digital-library.css'].includes(p)?'20261229book3':p==='assets/sermon-player.css'?'20261228sermonvideo2':p==='assets/analytics-tracker.js'?'20261229book3':p==='assets/media-presentation.css'?'20261228radiogallery1':p==='assets/data.js'?'20261228attendance1':p==='assets/style.css'?'20261227church1':p==='assets/api.js'?'20261229authrecovery1':p==='assets/bible.js'?'20261225urls1':'20261223r18';
+const VERSION='20261229maint1',CACHE='oasis-public-'+VERSION;
+const assetVersion=p=>'20261229maint1';
 const LEGACY_HTML=['index.html','about.html','ministries.html','calendar.html','programs.html','media.html','watch-live.html','gallery.html','news.html','updates.html','prophecy.html','prayer.html','resources.html','bible-plan.html','bible.html','connect.html','giving.html','privacy.html','search.html','radio-player.html'];
-const HTML=['resources/library/prayers/','resources/library/prayers/index.html','resources/devotionals/','resources/devotionals/index.html','resources/library/','resources/library/index.html',...LEGACY_HTML,...LEGACY_HTML.filter(p=>p!=='index.html').flatMap(p=>[p.replace(/\.html$/,'/'),p.replace(/\.html$/,'/index.html')])];
+const HTML=['help/','help/index.html','resources/library/prayers/','resources/library/prayers/index.html','resources/devotionals/','resources/devotionals/index.html','resources/library/','resources/library/index.html',...LEGACY_HTML,...LEGACY_HTML.filter(p=>p!=='index.html').flatMap(p=>[p.replace(/\.html$/,'/'),p.replace(/\.html$/,'/index.html')])];
 const ASSETS=['assets/prayer-room.js','assets/prayer-room.css','assets/prayer-room.json','assets/style.css','assets/config.js','assets/data.js','assets/api.js','assets/site.js','assets/birthday.js','assets/media.js','assets/media-presentation.css','assets/sermon-player.css','assets/analytics-tracker.js','assets/sermon-catalog.json','assets/qr.js','assets/digital-library.js','assets/digital-library.css','assets/devotional.js','assets/devotional.css','assets/bible-data.js','assets/bible.js','assets/logo.png','assets/logo-small.webp','assets/gallery/church-39-640.webp','assets/rev-fawenu.jpg','assets/favicon.png','assets/icon-192.png','assets/icon-512.png','manifest.webmanifest'];
 const critical=['index.html','gallery/','media/','watch-live/','radio-player/','assets/style.css','assets/config.js','assets/data.js','assets/api.js','assets/site.js','assets/birthday.js','assets/media.js','assets/media-presentation.css','assets/sermon-player.css','assets/analytics-tracker.js','assets/qr.js','assets/logo-small.webp','assets/favicon.png','manifest.webmanifest'];
 const assetUrl=p=>new URL(p+(/\.(?:js|css)$/.test(p)?'?v='+assetVersion(p):''),self.registration.scope).href;
@@ -45,6 +45,9 @@ self.addEventListener('fetch',event=>{
  const cacheable=!u.search||(isAsset&&version===assetVersion(path));
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE).catch(()=>null),keys=isPage?pageKeys(path,base):[r];
+  // Public HTML, unversioned assets and old release URLs remain online-first.
+  // An exact current-release immutable asset can reuse its verified cached response.
+  if(isAsset&&versioned&&version===assetVersion(path)&&cache){const hit=await cache.match(r).catch(()=>null);if(hit)return hit;}
   // A working network response always wins. Storage failures are not network failures.
   let response;
   try{response=await fetch(r,{cache:isPage?'no-store':'no-cache'})}catch{try{response=await fetch(r)}catch{}}

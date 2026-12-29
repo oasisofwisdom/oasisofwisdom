@@ -19,6 +19,7 @@ for(const p of ['/member/','/admin/','/reset-password/','/form/','/bbc-quiz/','/
 assert.equal(await request('/media/','navigate','POST'),null);
 assert.equal(await request('https://example.invalid/','navigate'),null);
 networkOnline=true;assert.equal(await (await request('/gallery/')).text(),'Network response');
+const releasePath='/assets/site.js?v=20261229maint1';await request(releasePath,'cors');const before=networkCalls;assert.equal(await (await request(releasePath,'cors')).text(),'Network response');assert.equal(networkCalls,before,'matching immutable public assets must reuse their cache');
 serverStatus=404;assert.equal((await request('/gallery/')).status,404);
 serverStatus=503;assert.equal(await (await request('/gallery/')).text(),'Network response');
 console.log('Offline recovery passes: online response wins even if cache write fails, aliases and old assets work offline, retry screen is available, recovery is online again, and private/auth/POST routes are excluded.');

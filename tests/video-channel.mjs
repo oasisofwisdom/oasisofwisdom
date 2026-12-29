@@ -42,6 +42,6 @@ assert(host.querySelector('#sermon-video-actions').innerHTML.includes('Listen to
 host.querySelector('#sermon-video-actions').emit('click',{target:{closest:()=>true}});assert.equal(listen.audio,catalog[0].audio);assert.equal(listen.duration,catalog[0].duration);assert(!stage.innerHTML.includes('<iframe'));
 channel.destroy();assert.equal(stage.innerHTML,'');
 for(const path of ['../media/index.html','../media.html','../watch-live/index.html','../watch-live.html']){
- const html=fs.readFileSync(new URL(path,import.meta.url),'utf8');assert.equal((html.match(/id="oasis-video-player-host"/g)||[]).length,1);assert(html.includes('20261228sermonvideo2'));
+ const html=fs.readFileSync(new URL(path,import.meta.url),'utf8');assert.equal((html.match(/id="oasis-video-player-host"/g)||[]).length,1);assert(html.includes('20261229maint1'));
 }
 console.log('Video playlist: complete recording list, podcast exclusion, search, lazy inline playback, analytics, next/random, audio handoff and cleanup passed.');

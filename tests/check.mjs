@@ -7,14 +7,14 @@ const dir=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
 const scripts=['config','data','qr','api','bible-data','bible','birthday','site'];
 const es=new Map();
 function fake(selector){
- if(!es.has(selector))es.set(selector,{innerHTML:'',textContent:'',elements:{code:{disabled:false,innerHTML:'',value:''}},value:selector==='#evmonth'?'0':selector==='#evtype'?'annual':'',hidden:false,disabled:false,dataset:{},classList:{toggle:()=>false},addEventListener(){},setAttribute(){},append(){},replaceChildren(){},scrollIntoView(){},remove(){},querySelectorAll:()=>[],querySelector:()=>fake('nested'),showModal(){},close(){}});
+ if(!es.has(selector))es.set(selector,{innerHTML:'',textContent:'',elements:{code:{disabled:false,innerHTML:'',value:''}},value:selector==='#evmonth'?'0':selector==='#evtype'?'annual':'',hidden:false,disabled:false,dataset:{},classList:{toggle:()=>false,contains:()=>false},addEventListener(){},setAttribute(){},append(){},replaceChildren(){},scrollIntoView(){},remove(){},querySelectorAll:()=>[],querySelector:()=>fake('nested'),showModal(){},close(){}});
  return es.get(selector);
 }
 const pages=['home','about','ministries','calendar','media','live','gallery','news','prophecy','resources','bible-plan','bible','connect','visitor','member','form','giving','bbc','privacy','search','404','thanks'];
 for(const page of pages){
  es.clear();
  const logs=[];
- const doc={body:{dataset:{page,root:''},classList:{toggle(){}}},documentElement:{dataset:{}},querySelector:fake,querySelectorAll:()=>[],getElementById:fake,addEventListener(){},createElement:()=>fake('created')};
+ const doc={body:{dataset:{page,root:''},classList:{toggle(){},contains(){return false}}},documentElement:{dataset:{}},querySelector:fake,querySelectorAll:()=>[],getElementById:fake,addEventListener(){},createElement:()=>fake('created')};
  const loc={href:'https://www.oowbc.com.ng/index.html'+(page==='form'?'?f=youth-update':''),origin:'https://www.oowbc.com.ng',search:page==='form'?'?f=youth-update':'',hash:'',protocol:'https:'};
  const c=vm.createContext({document:doc,location:loc,URL,URLSearchParams,Intl,Date,console,JSON,Math,AbortSignal,navigator:{},localStorage:{getItem:()=>null,setItem(){}},sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},setTimeout:()=>0,setInterval:()=>0,clearInterval(){},addEventListener(){},fetch:async()=>{throw Error('Unexpected network request')}});
  c.window=c;

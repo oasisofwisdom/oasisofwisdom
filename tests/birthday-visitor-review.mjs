@@ -20,5 +20,5 @@ const seed=JSON.parse(read('db/seed.json'));
 for(const slug of ['first-timer','member-update','youth-update']){const b=seed.forms.find(f=>f.slug===slug).fields.find(x=>x.key==='birthday_month_day');assert.equal(b.type,'birthday');assert.equal(b.required,false)}
 const sql=read('db/birthday-visitor-review.sql'),admin=read('assets/admin.js');
 for(const token of ["new.category in ('membership','visitor')","where category='visitor' and status<>'merged'","Visitor-only answers stay","no year is needed","valid_birthday"])assert(sql.includes(token),token);
-for(const token of ["matchBadge(x,k)","BD.monthMatch","BD.label(m.details?.birthday_month_day)","MR.profileData(x)","memberExportRow(m)","mode==='duplicates'?['membership','visitor']"])assert(admin.includes(token),token);
+for(const token of ["matchBadge(x,k=MR.matchType(x,cache.members))","BD.monthMatch","BD.label(m.details?.birthday_month_day)","MR.profileData(x)","memberExportRow(m)","mode==='duplicates'?['membership','visitor']"])assert(admin.includes(token),token);
 console.log('Birthday day/month validation, birthday filters, new visitor matches, cross-form duplicate flag and selective visitor review verified.');

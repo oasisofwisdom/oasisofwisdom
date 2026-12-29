@@ -3,7 +3,7 @@ do $t$
 declare u uuid:=gen_random_uuid(); o uuid:=gen_random_uuid(); p uuid:=gen_random_uuid(); s uuid:=gen_random_uuid(); so uuid:=gen_random_uuid(); sp uuid:=gen_random_uuid(); f uuid:=gen_random_uuid(); fo uuid:=gen_random_uuid(); fp uuid:=gen_random_uuid(); h text:=repeat('a',64); r jsonb; id uuid; protected_id uuid; d jsonb; od jsonb; pd jsonb;
 begin
  insert into auth.users(id,email,email_confirmed_at,created_at,updated_at,aud,role) select v,'mfa-rollback-'||v||'@example.invalid',now(),now(),now(),'authenticated','authenticated' from unnest(array[u,o,p]) v;
- insert into public.admin_roles(user_id,role,protected_owner,assigned_roles) values(o,'owner',false,array['owner']),(p,'editor',false,array['editor']);
+ insert into public.admin_roles(user_id,role,protected_owner,assigned_roles) values(o,'owner',false,array['owner']),(p,'owner',false,array['owner']);
  insert into auth.mfa_factors(id,user_id,friendly_name,factor_type,status,created_at,updated_at) values(f,u,'test','totp','verified',now(),now()),(fo,o,'test','totp','verified',now(),now()),(fp,p,'test','totp','verified',now(),now());
  insert into auth.sessions(id,user_id,created_at,updated_at,aal,factor_id) values(s,u,now(),now(),'aal1',null),(so,o,now(),now(),'aal2',fo),(sp,p,now(),now(),'aal1',null);
  insert into auth.mfa_amr_claims(id,session_id,created_at,updated_at,authentication_method) values(gen_random_uuid(),s,now(),now(),'password'),(gen_random_uuid(),so,now(),now(),'totp'),(gen_random_uuid(),sp,now(),now(),'password');
