@@ -1,5 +1,5 @@
 // Public content only. Never intercept form, admin, API, third-party or exam traffic.
-const VERSION='20261228leadership1',CACHE='oasis-public-'+VERSION;
+const VERSION='20261229contact1',CACHE='oasis-public-'+VERSION;
 const assetVersion=p=>['assets/media.js','assets/site.js','assets/sermon-player.css'].includes(p)?'20261228sermonvideo2':p==='assets/analytics-tracker.js'?'20261228performance1':p==='assets/media-presentation.css'?'20261228radiogallery1':p==='assets/data.js'?'20261228attendance1':p==='assets/style.css'?'20261227church1':p==='assets/api.js'?'20261228leadership1':p==='assets/bible.js'?'20261225urls1':'20261223r18';
 const LEGACY_HTML=['index.html','about.html','ministries.html','calendar.html','programs.html','media.html','watch-live.html','gallery.html','news.html','updates.html','prophecy.html','prayer.html','resources.html','bible-plan.html','bible.html','connect.html','giving.html','privacy.html','search.html','radio-player.html'];
 const HTML=[...LEGACY_HTML,...LEGACY_HTML.filter(p=>p!=='index.html').flatMap(p=>[p.replace(/\.html$/,'/'),p.replace(/\.html$/,'/index.html')])];
