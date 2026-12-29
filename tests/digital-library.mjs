@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const id='11111111-1111-4111-8111-111111111111', other='22222222-2222-4222-8222-222222222222';
+const row={id,drive_id:'exampleFile1234',resource_key:'0-test',title:'A & B',author:'Test author',category:'Sermon notes',series:'Series 1',publication_date:'2026-12-29',media_title:'A & B',video_url:'https://www.youtube.com/watch?v=abcdefghijk',audio_url:'https://example.org/sermon.mp3'};
+let calls=[],session=false,assigned='',data=[row,{...row,id:other,title:'Other',author:'Other author',series:'Series 2',media_title:'Other',video_url:'',audio_url:''}];
+function element(){return {dataset:{},innerHTML:'',textContent:'',hidden:false,isConnected:true,classList:{toggle(){}},events:{},addEventListener(name,fn){this.events[name]=fn}}}
+function host(){const nodes=new Map();return Object.assign(element(),{querySelector(s){if(!nodes.has(s))nodes.set(s,element());return nodes.get(s)}})}
+const admin=host();
+const window={OasisAPI:{hasSession:()=>session,rpc:async(name,args)=>{calls.push({name,args});if(name==='oasis_library_catalog')return data;if(args.p_action==='saved')return [{...row,reading_state:'reading',last_page:3,page_count:10}];return {ok:true}}}};
+const location={search:'',assign(s){assigned=s}};
+const ctx=vm.createContext({window,URL,URLSearchParams,location,document:{querySelector:()=>admin},console});
+for(const f of ['digital-library.js','digital-library-admin.js'])vm.runInContext(fs.readFileSync(new URL('../assets/'+f,import.meta.url),'utf8'),ctx);
+const L=window.OasisDigitalLibrary;
+const tick=()=>new Promise(r=>setImmediate(r));
+assert.equal(L.validId(id),true);assert.equal(L.validId('bad'),false);
+assert.equal(L.driveURL(row,'preview'),'https://drive.google.com/file/d/exampleFile1234/preview?resourcekey=0-test');
+assert.match(L.driveURL(row,'download'),/export=download&id=exampleFile1234&resourcekey=0-test/);
+assert.equal(L.driveURL({...row,drive_id:'https://evil.example'},'preview'),'');
+const link=window.OasisDigitalLibraryAdmin.driveLink;
+assert.equal(link('https://drive.google.com/file/d/exampleFile1234/view?resourcekey=0-test').resource_key,'0-test');
+for(const invalid of ['https://evil.example/file/d/exampleFile1234','https://drive.google.com/drive/folders/exampleFile1234','http://drive.google.com/file/d/exampleFile1234/view'])assert.throws(()=>link(invalid));
+const h=host();L.mountPublic(h);await tick();assert.match(h.querySelector('[data-dl-results]').innerHTML,/A &amp; B/);
+h.querySelector('[data-dl-search]').events.input({target:{value:'Other author'}});assert.doesNotMatch(h.querySelector('[data-dl-results]').innerHTML,/A &amp; B/);assert.match(h.querySelector('[data-dl-results]').innerHTML,/Other/);
+await h.onclick({target:{closest:()=>({dataset:{dlSave:id}})}});assert.equal(assigned,'/member/#library&save_publication='+id);
+location.search='?publication='+id;const detail=host();L.mountPublic(detail);await tick();assert.match(detail.querySelector('[data-dl-results]').innerHTML,/iframe src="https:\/\/drive.google.com\/file\/d\/exampleFile1234\/preview/);
+const rel=element();L.related(rel,{videoId:'abcdefghijk'});await tick();assert.match(rel.innerHTML,new RegExp(id));assert.doesNotMatch(rel.innerHTML,new RegExp(other));
+session=true;const member=host();L.mountMember(member,{approved:true,saveId:id});await tick();assert.match(member.querySelector('[data-dlm-results]').innerHTML,/Last page read/);assert.ok(calls.some(c=>c.args.p_action==='save'&&c.args.p_data.id===id));
+data=[];location.search='';const empty=host();L.mountPublic(empty);await tick();assert.match(empty.querySelector('[data-dl-results]').innerHTML,/The library is ready/);
+console.log('Digital Library catalogue, search, reader, validated Drive links, related media and member save: passed');
