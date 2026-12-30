@@ -1,0 +1,15 @@
+import React,{useEffect,useState} from 'react';
+import {View} from 'react-native';
+import {router} from 'expo-router';
+import {useOasis} from '../lib/state';
+import {rpc,Item} from '../lib/api';
+import {Screen,Card,Title,Txt,Label,Empty,Button,Input,C,run} from '../components/ui';
+const fields=[['preferred_title','Preferred title'],['other_title','Other title'],['phone','Phone'],['whatsapp_phone','WhatsApp phone'],['email','Email'],['birthday_month_day','Birthday (MM-DD)'],['gender','Gender'],['marital_status','Marital status'],['wedding_date','Wedding date (YYYY-MM-DD)'],['area','Area of residence'],['work_study_status','Work / study status'],['occupation','Occupation'],['employer_business','Employer or business'],['school','School'],['course','Course'],['level','Level'],['student_status','Student status'],['expected_graduation','Expected graduation'],['graduation_date','Graduation date']];
+export default function Details(){const a=useOasis(),[extra,setExtra]=useState<Item>({}),[editing,setEditing]=useState(false),[draft,setDraft]=useState<Record<string,string>>({}),[busy,setBusy]=useState(false);
+ useEffect(()=>{if(!a.account)return;let active=true;rpc('oasis_profile_context').then(x=>{if(active)setExtra(x?.extras||{})}).catch(()=>{});return()=>{active=false}},[a.account?.user_id]);
+ const p={...a.home?.profile,...extra},value=(key:string)=>String(p[key]??'');
+ if(!a.account)return <Screen><Empty>Sign in to manage your membership profile.</Empty><Button label="Sign in" onPress={()=>router.replace('/profile')}/></Screen>;
+ if(!a.home?.profile)return <Screen><Empty>Your membership profile has not been linked yet.</Empty></Screen>;
+ function begin(){setDraft(Object.fromEntries(fields.map(([key])=>[key,value(key)])));setEditing(true)}
+ function submit(){const changes=Object.fromEntries(fields.filter(([key])=>draft[key]?.trim()&&draft[key].trim()!==value(key)).map(([key])=>[key,draft[key].trim()]));if(!Object.keys(changes).length){setEditing(false);return;}setBusy(true);void run(async()=>{await rpc('oasis_request_profile_extended',{p_data:changes});await a.refreshMember();setEditing(false)},'Your requested changes have been sent for church review.').finally(()=>setBusy(false))}
+ return <Screen refreshable={false}><Title>{p.full_name||a.account.display_name}</Title><Txt color={C.muted}>Membership information</Txt><Button label="Membership card" outline onPress={()=>router.push('/membership-card')}/>{editing?<Txt color={C.muted}>Changes are sent for verification before your membership record is updated.</Txt>:<Button label="Request profile changes" icon="create-outline" onPress={begin}/>}<Card>{fields.map(([key,label])=><View key={key} style={{gap:5,borderBottomWidth:1,borderColor:C.line,paddingBottom:10}}><Label>{label}</Label>{editing?<Input value={draft[key]||''} onChange={v=>setDraft(d=>({...d,[key]:v}))} placeholder={label}/>:<Txt>{value(key)||'Not provided'}</Txt>}</View>)}</Card>{editing&&<><Button label={busy?'Submitting…':'Submit changes'} disabled={busy} onPress={submit}/><Button label="Cancel" outline onPress={()=>setEditing(false)}/></>}</Screen>}

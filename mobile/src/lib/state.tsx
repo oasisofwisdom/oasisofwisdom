@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useAudioPlayer,useAudioPlayerStatus,setAudioModeAsync} from 'expo-audio';
 import {File,Paths} from 'expo-file-system';
 import {supabase,ops,connect,rpc,getPublished,Item,https,mediaCount,count,day} from './api';
-import {SUPABASE_URL,SUPABASE_KEY} from './config';
+import {openPDF} from './publications';
 type PublicData={content:Item[];media:Item;dev:Item;lib:Item[]};
 type Download={id:string;title:string;kind:'audio'|'pdf'|'devotional';uri?:string;item:Item};
 const empty:PublicData={content:[],media:{},dev:{},lib:[]};
@@ -61,7 +61,7 @@ export function OasisProvider({children}:{children:React.ReactNode}){
  async function play(item:Item,uri?:string){
   const source=uri||downloadRef.current.find(x=>x.kind==='audio'&&x.id===String(item.id))?.uri||item.audio;
   if(!source||(!https(source)&&!source.startsWith('file:')))throw new Error('Audio is not available.');
-  tracked.current=false;setTrack(item);player.replace(source);player.setActiveForLockScreen(true,{title:item.title,artist:'Oasis of Wisdom Bible Church',albumTitle:'Oasis Sermons',artworkUrl:https(data.media.podcast_artwork)?data.media.podcast_artwork:undefined});player.play();
+  if(track&&String(track.id)===String(item.id)){player.play();return;}tracked.current=false;setTrack(item);player.replace(source);player.setPlaybackRate(1);player.setActiveForLockScreen(true,{title:item.title,artist:'Oasis of Wisdom Bible Church',albumTitle:'Oasis Sermons',artworkUrl:https(data.media.podcast_artwork)?data.media.podcast_artwork:undefined});player.play();
  }
  function stop(){player.pause();player.setActiveForLockScreen(false);setTrack(null)}
  async function saveOffline(kind:Download['kind'],item:Item){
@@ -69,11 +69,11 @@ export function OasisProvider({children}:{children:React.ReactNode}){
   if(downloadRef.current.some(x=>x.id===id&&x.kind===kind))return;
   if(Platform.OS==='web'&&kind!=='devotional')throw new Error('File downloads are available in the installed app.');
   let uri:string|undefined;
-  if(kind!=='devotional'){
-   const url=kind==='audio'?item.audio:SUPABASE_URL+'/functions/v1/oasis-library-pdf?id='+encodeURIComponent(id);
+  if(kind==='pdf'){uri=(await openPDF(item,undefined,true)).uri;}else if(kind==='audio'){
+   const url=item.audio;
    if(!https(url))throw new Error('Download is unavailable.');
-   const file=new File(Paths.document,'oasis-'+id+(kind==='pdf'?'.pdf':'.mp3'));
-   try{const result=await File.downloadFileAsync(url,file,{headers:kind==='pdf'?{apikey:SUPABASE_KEY}:undefined,idempotent:true});if(!result.exists||!result.size)throw new Error('The download was empty.');if(kind==='pdf'&&!(await result.slice(0,5).text()).startsWith('%PDF-'))throw new Error('The server did not return a PDF.');uri=result.uri;}catch(e){if(file.exists)file.delete();throw e}
+   const file=new File(Paths.document,'oasis-'+id+'.mp3');
+   try{const result=await File.downloadFileAsync(url,file,{idempotent:true});if(!result.exists||!result.size)throw new Error('The download was empty.');uri=result.uri;}catch(e){if(file.exists)file.delete();throw e}
   }
   const next=[{id,kind,title:String(item.title||'Devotional'),uri,item},...downloadRef.current];downloadRef.current=next;setDownloads(next);await AsyncStorage.setItem('oasis-downloads-v1',JSON.stringify(next));
  }
