@@ -474,7 +474,7 @@ async function restoreListeningDocument(){
  }
  await window.OasisMedia?.restore(settings,'/');
 }
-let devotionalFlight=null;function ensureDevotional(){if(!document.querySelector('link[href*="devotional.css"]')){const c=document.createElement('link');c.rel='stylesheet';c.href='/assets/devotional.css?v=20261230lists1';document.head.append(c)}if(window.OasisDevotional)return Promise.resolve();if(!devotionalFlight)devotionalFlight=loadListeningScript('/assets/devotional.js?v=20261230lists1').finally(()=>{devotionalFlight=null});return devotionalFlight}
+let devotionalFlight=null;function ensureDevotional(){if(!document.querySelector('link[href*="devotional.css"]')){const c=document.createElement('link');c.rel='stylesheet';c.href='/assets/devotional.css?v=20261230reading1';document.head.append(c)}if(window.OasisDevotional)return Promise.resolve();if(!devotionalFlight)devotionalFlight=loadListeningScript('/assets/devotional.js?v=20261230reading1').finally(()=>{devotionalFlight=null});return devotionalFlight}
 async function ensureListeningPage(next){
  if(['home','resources','devotional'].includes(next))await ensureDevotional();
  if(['media','live','library'].includes(next)){if(!document.querySelector('link[href*="digital-library.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/digital-library.css?v=20261229maint1';document.head.append(css)}if(!window.OasisDigitalLibrary)await loadListeningScript('/assets/digital-library.js?v=20261229maint1')}
