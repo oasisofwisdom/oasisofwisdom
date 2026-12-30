@@ -67,7 +67,7 @@ async function graphicsPhoto(id,file,remove=false){
  if(!r.ok)throw Error(file?'Unable to save your profile picture.':remove?'Unable to remove your profile picture.':'No accessible profile picture.');
  return file||remove?true:r.blob();
 }
-window.OasisAPI={graphicsPhoto,leadershipFile,configured,assurance,recoveryContext,recoveryAction,removeAuthenticator,rest,rpc,match,contentRow,flatten,loadContent,getForm,login,signIn,signUp,resendSignup,verifySignupCode,verifySignupHash,checkSignupLink,authUser,verifiedFactors,needsMfa,enrollMfa,verifyMfa,role,logout,uploadFile,hasSession:()=>!!session,submit:(form,body,trap)=>rpc('submit_form',{p_slug:form.slug,p_version:form.version,p_data:body,p_honeypot:trap||'',p_consent:true})};
+window.OasisAPI={smsEdge:body=>request('/functions/v1/oasis-sms',{method:'POST',body,auth:true,timeout:30000}),graphicsPhoto,leadershipFile,configured,assurance,recoveryContext,recoveryAction,removeAuthenticator,rest,rpc,match,contentRow,flatten,loadContent,getForm,login,signIn,signUp,resendSignup,verifySignupCode,verifySignupHash,checkSignupLink,authUser,verifiedFactors,needsMfa,enrollMfa,verifyMfa,role,logout,uploadFile,hasSession:()=>!!session,submit:(form,body,trap)=>rpc('submit_form',{p_slug:form.slug,p_version:form.version,p_data:body,p_honeypot:trap||'',p_consent:true})};
 })();
 
 

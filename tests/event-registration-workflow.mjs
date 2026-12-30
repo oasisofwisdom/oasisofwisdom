@@ -11,9 +11,10 @@ assert.equal(ctx.responseLabel({status:'reviewed',followup_state:'new',category:
 assert.equal(ctx.responseLabel({status:'archived',followup_state:'resolved',category:'event'}),'Archived');
 assert.equal(ctx.responseLabel({status:'merged',followup_state:'resolved',category:'membership'}),'Processed');
 const markup=admin.slice(admin.indexOf('function responseReplyMarkup('),admin.indexOf('function bindResponseReply('));
-Object.assign(ctx,{role:'owner',E:String,sel:()=>'',f:()=>'',table:()=>'',empty:()=>''});vm.runInContext(markup,ctx);
+Object.assign(ctx,{role:'owner',demo:false,window:{OasisSMS:{can:()=>true}},E:String,sel:()=>'',f:()=>'',table:()=>'',empty:()=>''});vm.runInContext(markup,ctx);
 const base={form_title:'Test event',data:{email:'qa@example.invalid',phone:'08000000000'},category:'event'};
 assert.match(ctx.responseReplyMarkup(base),/Open SMS draft/);
+assert.match(ctx.responseReplyMarkup(base),/Send SMS from dashboard/);
 assert.doesNotMatch(ctx.responseReplyMarkup({...base,category:'visitor',data:{...base.data,follow_up:'No'}}),/Open SMS draft/);
 assert.match(ctx.responseReplyMarkup({...base,category:'visitor',data:{...base.data,follow_up:'Yes'}}),/Open SMS draft/);
 assert.equal(ctx.responseReplyMarkup({...base,category:'prayer'}),'');
