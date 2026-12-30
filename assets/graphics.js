@@ -115,7 +115,7 @@ function eventDate(p){const start=dateLabel(p.starts_at),end=dateLabel(p.ends_at
 function md(v){let s=String(v||'');return /^\d{4}-\d\d-\d\d$/.test(s)?s.slice(5):/^\d\d-\d\d$/.test(s)?s:''}
 function celebrationDate(v){let m=md(v);if(!m)return '';return new Date('2000-'+m+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',timeZone:'UTC'})}
 function anniversaryYears(v){const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());return Math.max(0,+now.slice(0,4)+(md(v)<now.slice(5)?1:0)-+String(v).slice(0,4))}
-function daysUntil(v){const value=md(v);if(!value)return 9999;const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());return Math.round((Date.parse(now.slice(0,4)+'-'+value)<Date.parse(now)?Date.parse((+now.slice(0,4)+1)+'-'+value):Date.parse(now.slice(0,4)+'-'+value))-Date.parse(now))/86400000}
+function daysUntil(v){const value=md(v);if(!value)return 9999;const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),[m,d]=value.split('-').map(Number);if(m<1||m>12||d<1||d>new Date(Date.UTC(2000,m,0)).getUTCDate())return 9999;const occurrence=y=>Date.UTC(y,m-1,Math.min(d,new Date(Date.UTC(y,m,0)).getUTCDate()));const y=+now.slice(0,4),today=Date.parse(now),thisYear=occurrence(y);return Math.round(((thisYear<today?occurrence(y+1):thisYear)-today)/86400000)}
 async function readPortrait(id){try{if(!id)return null;const blob=await API.graphicsPhoto(id);const u=URL.createObjectURL(blob);try{return await img(u)}finally{URL.revokeObjectURL(u)}}catch{return null}}
 async function own(){try{return await rpc('my_photo')}catch{return null}}
 function mountEditor(el,{kind,options,selected,values={},initialPhotos=[],onDownload=null,photoLoader=null,locked=false,customize=false,onSave=null,staff=false}){
@@ -273,5 +273,18 @@ async function admin(el){
  switchTo('birthday')
  }catch(e){if(el.isConnected)el.textContent=e.message}
 }
-g.OasisGraphics={admin,profile,publicGallery,ownCard,memberCard,printPDF,downloadIDPDF,templates,render,idCard,couples,daysUntil,designFor,fromFile,readPortrait,templateStudio};
+// Launch an individual celebration from the admin dashboard without exposing it in browser history.
+async function openCelebration(record){
+ if(!record||!['birthday','anniversary'].includes(record.kind))return;
+ const dlg=g.OasisOpsUI.modal(record.kind==='birthday'?'Birthday graphic':'Wedding anniversary graphic','<div data-celebration-compose><p>Preparing personalised design…</p></div>');
+ dlg.classList.add('gfx-celebration-modal');const host=q(dlg,'[data-celebration-compose]');
+ try{
+  const people=record.people||[],[settings,photos]=await Promise.all([rpc('settings'),Promise.all(people.map(m=>m.has_photo?readPortrait(m.id):null))]);if(!dlg.isConnected)return;
+  const years=record.kind==='anniversary'&&/^\d{4}-/.test(record.source_date||'')?Number(record.due.slice(0,4))-Number(record.source_date.slice(0,4)):0;
+  const date=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(record.due+'T12:00:00Z'));
+  host.innerHTML=(photos.some(p=>!p)?'<p class="gfx-note">A saved profile picture is unavailable for one or more members. Upload a photo for this design if needed.</p>':'')+'<div data-compose></div>';
+  mountEditor(q(host,'[data-compose]'),{kind:record.kind,options:[...templates,...settings.templates].filter(t=>t.kind===record.kind),values:{name:people.map(p=>p.name).join(' & '),date:date+(years>0?' · '+years+' '+(years===1?'year':'years')+' together':''),joint:false},initialPhotos:photos,staff:true});
+ }catch(e){if(host.isConnected)host.textContent=e.message||'Unable to prepare the design.'}
+}
+g.OasisGraphics={admin,profile,publicGallery,ownCard,memberCard,printPDF,downloadIDPDF,templates,render,idCard,couples,daysUntil,designFor,fromFile,readPortrait,templateStudio,openCelebration};
 })(window);

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const sandbox=vm.createContext({window:{OasisAPI:{}},Intl,Date});
+vm.runInContext(read('assets/celebrations.js'),sandbox);
+const C=sandbox.window.OasisCelebrations;
+const p={id:'fake',name:'Fictional Member',phone:'08012345678',whatsapp:'08012345678',notice_user:'test'},items=[{kind:'birthday',days:0,people:[p]},{kind:'anniversary',days:1,people:[p,{...p,name:'Fictional Partner'}]},{kind:'birthday',days:7,people:[p]},{kind:'birthday',days:8,people:[p]}];
+const g=C.partition(items);assert.equal(g.today.length,1);assert.equal(g.week.length,2);assert.equal(g.month.length,1);
+assert.equal(C.phone('0801 234-5678'),'08012345678');assert.equal(C.whatsapp('08012345678'),'2348012345678');assert.equal(C.whatsapp('+2348012345678'),'2348012345678');assert.equal(C.phone('not-a-number'),'');
+assert.ok(C.greeting(items[0]).body.includes('Fictional Member'));assert.ok(C.greeting(items[1]).body.includes('Fictional Member & Fictional Partner'));
+assert.equal(C.can('graphics'),true);assert.equal(C.can('communications'),true);assert.equal(C.can('usher'),false);assert.equal(C.can('media'),false);assert.equal(C.canGreet(items[0],{contact:false,notice:false}),false);assert.equal(C.canGreet(items[0],{contact:false,notice:true}),true);
+assert.ok(read('assets/admin.js').includes("['celebrations','Celebration Centre'"));assert.ok(read('assets/admin.js').includes('data-celebration-overview'));
+assert.ok(read('assets/graphics.js').includes('openCelebration'));assert.ok(read('admin/index.html').includes('celebrations.js?v=20261230celebrations1'));assert.ok(read('assets/celebrations.js').includes("call('preview',payload)")&&read('assets/celebrations.js').includes("call('send',payload)"));
+console.log('Celebration filtering, role visibility, message drafts, phone normalization and wiring passed.');
