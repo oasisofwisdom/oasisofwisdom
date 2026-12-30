@@ -9,5 +9,8 @@ const ctx=vm.createContext({window:{},URL,Date,Intl,console});vm.runInContext(fs
 const merge=ctx.window.OasisMedia.mergePodcast;
 const older={id:'old',title:'Old',audio:'https://example.org/old.mp3',date:'2026-12-25'};
 assert.deepEqual(Array.from(merge(c.podcast,[older,c.podcast[0]]),x=>x.id),[c.podcast[0].id,'old']);
+const supplement=ctx.window.OasisMedia.supplementPodcast;
+assert.deepEqual(Array.from(supplement(c.podcast,[older]),x=>x.id),[c.podcast[0].id]);
+assert.deepEqual(Array.from(supplement([older],c.podcast),x=>x.id),[c.podcast[0].id,'old']);
 const edge=fs.readFileSync(new URL('../edge/oasis-device-push/index.ts',import.meta.url),'utf8');assert(edge.includes('Math.min(90,')&&edge.includes('TTL:String(ttl)')&&edge.includes('live.status==="channel")&&active'));
 console.log('RSS cache parsing, playlist deduplication, latest-first ordering and live TTL guards passed.');

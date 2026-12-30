@@ -470,7 +470,7 @@ async function restoreListeningDocument(){
  if(!window.OasisMedia){
   const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/sermon-player.css?v=20261229maint1';document.head.append(css);
   const mediaCss=document.createElement('link');mediaCss.rel='stylesheet';mediaCss.href='/assets/media-presentation.css?v=20261229maint1';document.head.append(mediaCss);
-  await loadListeningScript('/assets/media.js?v=20261230media2');
+  await loadListeningScript('/assets/media.js?v=20261230media3');
  }
  await window.OasisMedia?.restore(settings,'/');
 }
