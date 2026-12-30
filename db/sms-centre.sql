@@ -196,7 +196,7 @@ grant execute on function public.oasis_sms_admin(text,jsonb) to authenticated;
 
 -- Service-role-only worker. Internal token is generated independently of the provider token.
 create function oasis_private.sms_worker(worker text,a text,p jsonb default '{}'::jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
-declare cfg oasis_private.sms_settings%rowtype; job oasis_private.sms_batches%rowtype; s oasis_private.sms_senders%rowtype; actual jsonb; r text; st text; cost numeric;
+declare cfg oasis_private.sms_settings%rowtype; job oasis_private.sms_batches%rowtype; st text; cost numeric;
 begin
  select * into cfg from oasis_private.sms_settings where id=true;
  if worker is null or worker is distinct from cfg.worker_token then raise exception 'Worker access denied' using errcode='42501';end if;
@@ -217,7 +217,7 @@ begin
   if not found then return 'null'::jsonb;end if;
   -- A deleted/revoked staff role, changed sender/price, changed recipient or programme stops a scheduled send.
   if not exists(select 1 from public.admin_roles ar join auth.users u on u.id=ar.user_id where ar.user_id=job.actor and u.email_confirmed_at is not null and not coalesce(u.is_anonymous,false) and job.actor_role=any(coalesce(ar.assigned_roles,array[ar.role])))
-   or not exists(select 1 from oasis_private.sms_senders s where s.sender_id=job.sender_id and s.active and s.approved and (job.actor_role='owner' or job.actor_role=any(s.roles)))
+   or not exists(select 1 from oasis_private.sms_senders ss where ss.sender_id=job.sender_id and ss.active and ss.approved and (job.actor_role='owner' or job.actor_role=any(ss.roles)))
    or (select coalesce(sum(b.pages*b.recipient_count),0) from oasis_private.sms_batches b where b.state in ('queued','processing','accepted','uncertain') and (b.due_at at time zone 'Africa/Lagos')::date=(job.due_at at time zone 'Africa/Lagos')::date)>cfg.daily_pages
    or (select coalesce(sum(greatest(b.estimate,coalesce(b.provider_cost,0))),0) from oasis_private.sms_batches b where b.state in ('queued','processing','accepted','uncertain') and (b.due_at at time zone 'Africa/Lagos')::date=(job.due_at at time zone 'Africa/Lagos')::date)>cfg.daily_budget
    or job.unit_price is distinct from cfg.unit_price or job.pages>cfg.max_pages or job.recipient_count>cfg.max_recipients

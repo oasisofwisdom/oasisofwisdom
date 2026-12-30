@@ -5,9 +5,13 @@ declare
  uid uuid:=gen_random_uuid(); sid uuid:=gen_random_uuid(); scheduled_id uuid:=gen_random_uuid(); now_id uuid:=gen_random_uuid();
  sender text:='Qa'||substr(replace(gen_random_uuid()::text,'-',''),1,9);
  request jsonb; preview jsonb; result jsonb; too_many boolean:=false;
- future_due timestamptz:=now()+interval '29 days'; existing_pages integer; existing_cost numeric;
+ future_due timestamptz:=now()+interval '29 days'; existing_pages integer; existing_cost numeric; worker_secret text; claimed jsonb;
 begin
  perform pg_advisory_xact_lock(hashtextextended('oasis_sms_budget',0));
+ -- Never claim a live queued or in-flight message in this test.
+ if exists(select 1 from oasis_private.sms_batches sb where sb.state in ('processing','uncertain') or (sb.state='queued' and sb.due_at<=now())) then
+  raise exception 'Defer rollback regression test until no live SMS is due or in flight';
+ end if;
  insert into auth.users(id,email,email_confirmed_at,created_at,updated_at,aud,role)
  values(uid,'sms-queue-qa-'||uid||'@example.invalid',now(),now(),now(),'authenticated','authenticated');
  insert into public.admin_roles(user_id,role,assigned_roles) values(uid,'forms',array['forms']);
@@ -54,6 +58,17 @@ begin
  if not (result->>'queued')::boolean or (result->>'scheduled')::boolean or not exists(
  select 1 from oasis_private.sms_batches sb where sb.id=now_id and sb.state='queued' and sb.pages=1 and sb.estimate=6.49)
  then raise exception 'Immediate message queue failed';end if;
+ -- Exercise the actual worker RPC and authorization recheck without any network request.
+ select worker_token into worker_secret from oasis_private.sms_settings where id=true;
+ claimed:=oasis_private.sms_worker(worker_secret,'claim','{}');
+ if claimed->>'id' is distinct from now_id::text or not exists(
+ select 1 from oasis_private.sms_batches sb where sb.id=now_id and sb.state='processing')
+ then raise exception 'Worker failed to claim the fictional queued SMS';end if;
+ if oasis_private.sms_worker(worker_secret,'claim','{}') is distinct from 'null'::jsonb then
+  raise exception 'Worker claimed a second message while one was processing';end if;
+ perform oasis_private.sms_worker(worker_secret,'finish',jsonb_build_object('id',now_id,'state','accepted','code','fictional_test','provider_id','fictional-test-reference','cost',6.49,'provider_pages',1,'provider_recipients',1));
+ if not exists(select 1 from oasis_private.sms_batches sb where sb.id=now_id and sb.state='accepted' and sb.provider_cost=6.49) then
+  raise exception 'Worker failed to save simulated provider acceptance';end if;
 end $test$;
-select true as sms_queue_schedule_immediate_budget_and_cancel_passed;
+select true as sms_queue_and_worker_claim_finish_passed;
 rollback;
