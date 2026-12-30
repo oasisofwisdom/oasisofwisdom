@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {stripTypeScriptTypes} from 'node:module';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const providerId='a0956a26-0fd5-4c78-ae17-9ec03d76ef05';
+const jobId='d3d7632e-6540-48ae-9ca2-3a94ccb44209';
+const calls=[];
+let handler, allowed=true;
+const report={message_id:providerId,summary:{total:3,delivered:0,pending:0,failed:3},reports:[{recipient:'2347012345678',delivery_status:'MSISDND'},{recipient:'2347012345679',delivery_status:'ERROR'},{recipient:'2347012345670',delivery_status:'error 2347012345670'}]};
+const ctx=vm.createContext({Deno:{env:{get:k=>({SUPABASE_URL:'https://db.example.invalid',SUPABASE_SERVICE_ROLE_KEY:'mock-service',BULKSMSNIGERIA_API_TOKEN:'mock-provider'}[k])},serve:fn=>{handler=fn}},Response,Request,AbortSignal,URLSearchParams,
+fetch:async(url,options)=>{
+ const path=new URL(url).pathname;
+ const data=options.body?JSON.parse(options.body):null;
+ calls.push({path,data,method:options.method});
+ const reply=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'content-type':'application/json'}});
+ if(path.endsWith('oasis_sms_worker'))return reply({ok:allowed},allowed?200:403);
+ if(path.endsWith('oasis_sms_provider_update'))return reply({ok:true});
+ if(path.endsWith('delivery-reports'))return reply({status:'success',data:report});
+ throw Error('Unexpected request');
+}});
+vm.runInContext(stripTypeScriptTypes(read('supabase/functions/oasis-sms/index.ts')),ctx);
+const invoke=()=>handler(new Request('https://example.invalid',{method:'POST',headers:{'content-type':'application/json','x-oasis-sms-worker':'a'.repeat(72)},body:JSON.stringify({action:'refresh_report',id:jobId,provider_id:providerId})}));
+let response=await invoke(); assert.equal(response.status,200);
+let data=await response.json();assert.deepEqual(data.summary.status_counts,{msisdnd:1,error:1,unknown:1});
+assert.equal(calls.filter(c=>c.path.endsWith('delivery-reports')&&c.method==='GET').length,1);
+assert.equal(calls.some(c=>c.path.endsWith('/sms')),false);
+assert.equal(JSON.stringify(calls.find(c=>c.path.endsWith('oasis_sms_provider_update')).data).includes('234701234567'),false);
+allowed=false;calls.length=0;response=await invoke();assert.equal(response.status,403);assert.equal(calls.length,1);
+const window={OasisAPI:{}};vm.runInNewContext(read('assets/sms-centre.js'),{window,Intl});
+const {deliveryLabel,deliveryReason}=window.OasisSMS;
+assert.equal(deliveryLabel({state:'accepted',delivery:{failed:1,delivered:0,pending:0}}),'Delivery failed');
+assert.equal(deliveryLabel({state:'accepted',delivery:{failed:0,delivered:1,pending:0}}),'Delivered');
+assert.equal(deliveryLabel({state:'accepted',delivery:{failed:1,delivered:1,pending:0}}),'Partially delivered');
+assert.equal(deliveryReason('msisdnd'),'Do Not Disturb (DND)');
+console.log('Delivery reports: verified internal auth, read-only provider request, PII-free histogram, and delivery labels.');

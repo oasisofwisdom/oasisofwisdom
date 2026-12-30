@@ -87,6 +87,35 @@ async function work(worker:string){
  await finish("uncertain",{code:safeCode(code,"unknown_delivery"),provider_id:typeof d?.message_id==="string"?d.message_id:undefined,cost});
  return {ok:true,ready:true,state:"uncertain"};
 }
+// Use the provider's aggregate counts, plus a bounded histogram of its delivery
+// status codes. No recipient numbers, names, or arbitrary provider messages are stored.
+function deliverySummary(data:Obj){
+ const sm=data?.summary;
+ if(!sm)return null;
+ const counts={total:numeric(sm.total),delivered:numeric(sm.delivered),pending:numeric(sm.pending),failed:numeric(sm.failed)};
+ if(Object.values(counts).some(n=>n===null||!Number.isInteger(n)))return null;
+ const statusCounts:Record<string,number>=Object.create(null);
+ if(Array.isArray(data.reports)){
+  for(const item of data.reports.slice(0,1000)){
+   const raw=typeof item?.delivery_status==="string"?item.delivery_status.trim().toLowerCase():"";
+   const code=/^[a-z][a-z0-9 _-]{0,39}$/.test(raw)&&!/[0-9]{6,}/.test(raw)?raw:"unknown";
+   const key=Object.hasOwn(statusCounts,code)||Object.keys(statusCounts).length<40?code:"other";
+   statusCounts[key]=(statusCounts[key]||0)+1;
+  }
+ }
+ return {...counts,status_counts:statusCounts};
+}
+async function refreshReport(job:Obj){
+ const q=new URLSearchParams({message_id:job.provider_id,per_page:"1000"});
+ const rep=await provider("/api/v2/delivery-reports?"+q,LEGACY);
+ if(!good(rep.http)||rep.body?.status!=="success")return {ok:false,message:"Provider delivery report not yet available"};
+ const data=rep.body.data;
+ if(data?.message_id&&data.message_id!==job.provider_id)return {ok:false,message:"Provider report reference mismatch"};
+ const summary=deliverySummary(data);
+ if(!summary)return {ok:false,message:"Unknown provider report format"};
+ await rpc("oasis_sms_provider_update",{p_action:"delivery",p_payload:{id:job.id,provider_id:job.provider_id,summary}});
+ return {ok:true,summary};
+}
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get("origin")||"";
  if(req.method==="OPTIONS")return ORIGINS.has(origin)?new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":origin,"Vary":"Origin","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type"}}):json(403,{ok:false});
@@ -108,6 +137,13 @@ Deno.serve(async(req:Request)=>{
     return json(200,{ok:true,sandbox_http:sent.http,sandbox_status:safeCode(sent.body?.status,"unknown"),sandbox_code:safeCode(sent.body?.code,"unknown"),message_ref_present:typeof data?.message_id==="string",cost:numeric(data?.cost),pages:numeric(data?.page_count)});
    }
    if(body.action==="work")return json(200,await work(worker));
+   if(body.action==="refresh_report"){
+    // Internal maintenance only. Both identifiers come from an existing accepted SMS batch.
+    const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if(typeof body.id!=="string"||!uuid.test(body.id)||typeof body.provider_id!=="string"||!uuid.test(body.provider_id))return json(400,{ok:false});
+    const result=await refreshReport({id:body.id,provider_id:body.provider_id});
+    return json(result.ok?200:502,result);
+   }
    return json(400,{ok:false});
   }
   if(!ORIGINS.has(origin))return json(403,{ok:false},origin);
@@ -124,14 +160,8 @@ Deno.serve(async(req:Request)=>{
   if(body.action==="report"){
    const job=await rpc("oasis_sms_admin",{action:"report_job",payload:{id:body.id}},jwt);
    if(!job.provider_id||typeof job.provider_id!=="string"||job.provider_id.length>100)return json(409,{ok:false,message:"No provider reference available"},origin);
-   const q=new URLSearchParams({message_id:job.provider_id,per_page:"1000"});
-   const rep=await provider("/api/v2/delivery-reports?"+q,LEGACY);
-   if(!good(rep.http)||rep.body?.status!=="success"||!rep.body?.data?.summary)return json(502,{ok:false,message:"Provider delivery report not yet available"},origin);
-   const sm=rep.body.data.summary;
-   const summary={total:numeric(sm.total),delivered:numeric(sm.delivered),pending:numeric(sm.pending),failed:numeric(sm.failed)};
-   if(Object.values(summary).some(n=>n===null))return json(502,{ok:false,message:"Unknown provider report format"},origin);
-   await rpc("oasis_sms_provider_update",{p_action:"delivery",p_payload:{id:job.id,provider_id:job.provider_id,summary}});
-   return json(200,{ok:true,summary},origin);
+   const result=await refreshReport(job);
+   return json(result.ok?200:502,result,origin);
   }
   return json(400,{ok:false,message:"Unknown SMS action"},origin);
  } catch {return json(403,{ok:false,message:"SMS request failed or access denied"},origin)}
