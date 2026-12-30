@@ -50,25 +50,22 @@ async function probe(){
  const senders=good(ids.http)&&Array.isArray(rawSenders)?rawSenders.filter((x:Obj)=>x&&typeof x.sender_id==="string"&&/^[A-Za-z][A-Za-z0-9]{0,10}$/.test(x.sender_id)).map((x:Obj)=>({id:x.sender_id,status:safeCode(x.status,"unknown")})).slice(0,100):[];
  return {sender_http:ids.http,sender_count:numeric(ids.body?.data?.total),sender_list_recognized:Array.isArray(rawSenders),provider_senders:senders,status:b2!==null?"v2_ready":b3!==null?"v3_balance_only":"unavailable",balance:b2??b3,v3_http:v3.http,v2_http:v2.http,modern_configured:!!MODERN,legacy_configured:!!Deno.env.get("BULKSMSNIGERIA_LEGACY_TOKEN"),v3_shape:v3.body?Object.keys(v3.body).slice(0,20):[],v3_data_shape:v3.body?.data&&typeof v3.body.data==="object"?Object.keys(v3.body.data).slice(0,20):[]};
 }
-function senderApproved(o:Obj|null,sender:string){
- if(!o||o.status==="error")return false;
- const source=o.data?.sender_ids??o.sender_ids;
- return Array.isArray(source)&&source.some((x:Obj)=>typeof x==="object"&&x.sender_id===sender&&String(x.status).toLowerCase()==="approved");
-}
 async function work(worker:string){
  const call=(action:string,payload:Obj={})=>rpc("oasis_sms_worker",{worker,action,payload});
  const job=await call("claim");if(!job)return {ok:true,ready:false};
  const finish=(state:string,info:Obj={})=>call("finish",{id:job.id,state,...info});
- // Known valid job and a final read-only provider balance/sender check. No request to
- // a send endpoint if balance, registered sender or protocol cannot be established.
- const [bal,ids]=await Promise.all([provider("/api/v2/balance",LEGACY),provider("/api/v2/sender-ids",LEGACY)]);
+ // The claim RPC rechecks the current owner-authorized sender and staff roles.
+ // The standard direct-refund route accepts a dynamic sender name; provider
+ // registration is informational, not a prerequisite for this route. Never
+ // bypass provider restrictions or switch to another route automatically.
+ if(typeof job.sender_id!=="string"||!/^[A-Za-z][A-Za-z0-9]{0,10}$/.test(job.sender_id)){
+  await finish("rejected",{code:"invalid_sender_id"});
+  return {ok:true,ready:true,state:"rejected"};
+ }
+ const bal=await provider("/api/v2/balance",LEGACY);
  const b=good(bal.http)&&bal.body?balanceValue(bal.body):null;
  if(b===null||b<job.estimate){
   await finish("rejected",{code:b===null?"balance_check_failed":"insufficient_balance"});
-  return {ok:true,ready:true,state:"rejected"};
- }
- if(!good(ids.http)||!senderApproved(ids.body,job.sender_id)){
-  await finish("rejected",{code:"sender_not_verified"});
   return {ok:true,ready:true,state:"rejected"};
  }
  if(!Array.isArray(job.recipients)||job.recipients.length!==job.count||job.recipients.some((n:unknown)=>typeof n!=="string"||!/^234[789]\d{9}$/.test(n))){
