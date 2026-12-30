@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {parseEpisodes,parsePodcastCatalogue} from '../edge/oasis-device-push/rss.mjs';
+const xml=`<?xml version="1.0"?><rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>Oasis</title><itunes:image href="https://example.org/art.png"/><item><title>Day 2 &amp; Prayer</title><guid>2e260ad3-12c0-49a4-83b4-133f23b1c3c9</guid><pubDate>Wed, 30 Dec 2026 17:17:33 GMT</pubDate><itunes:duration>00:41:02</itunes:duration><enclosure url="https://example.org/audio.mp3?a=1&amp;b=2" type="audio/mpeg"/><link>https://example.org/sermon</link><description>https://www.youtube.com/watch?v=wrVeAb0BWr0</description></item><item><title>Invalid</title><guid>invalid</guid><pubDate>Wed, 30 Dec 2026 18:17:33 GMT</pubDate><enclosure url="http://example.org/invalid.mp3" type="audio/mpeg"/></item></channel></rss>`;
+const c=parsePodcastCatalogue(xml);assert.equal(c.podcast.length,1);assert.equal(c.artwork,'https://example.org/art.png');assert.equal(c.podcast[0].title,'Day 2 & Prayer');assert.equal(c.podcast[0].audio,'https://example.org/audio.mp3?a=1&b=2');assert.equal(c.podcast[0].youtubeId,'wrVeAb0BWr0');assert.equal(c.podcast[0].published,'2026-12-30T17:17:33.000Z');assert.equal(c.podcast[0].duration,'00:41:02');
+assert.equal((await parseEpisodes(xml))[0].id.length,64);
+const ctx=vm.createContext({window:{},URL,Date,Intl,console});vm.runInContext(fs.readFileSync(new URL('../assets/media.js',import.meta.url),'utf8'),ctx);
+const merge=ctx.window.OasisMedia.mergePodcast;
+const older={id:'old',title:'Old',audio:'https://example.org/old.mp3',date:'2026-12-25'};
+assert.deepEqual(Array.from(merge(c.podcast,[older,c.podcast[0]]),x=>x.id),[c.podcast[0].id,'old']);
+const edge=fs.readFileSync(new URL('../edge/oasis-device-push/index.ts',import.meta.url),'utf8');assert(edge.includes('Math.min(90,')&&edge.includes('TTL:String(ttl)')&&edge.includes('live.status==="channel")&&active'));
+console.log('RSS cache parsing, playlist deduplication, latest-first ordering and live TTL guards passed.');

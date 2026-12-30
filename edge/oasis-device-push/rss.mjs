@@ -13,3 +13,22 @@ export async function parseEpisodes(xml){
  }
  if(!out.length)throw Error('No valid RSS items');return out;
 }
+
+const https=s=>{try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}};
+const attr=(tag,key)=>plain(tag.match(new RegExp('(?:^|\\s)'+key+'\\s*=\\s*(["\'])([\\s\\S]*?)\\1','i'))?.[2]||'');
+export function parsePodcastCatalogue(xml){
+ if(!/<rss[\s>]/i.test(xml)||!/<channel[\s>]/i.test(xml))throw Error('Invalid RSS feed');
+ const out=[],seen=new Set();
+ for(const [,item] of xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item\s*>/gi)){
+  const tag=item.match(/<enclosure\b[^>]*>/i)?.[0]||'',audio=https(attr(tag,'url')),type=attr(tag,'type');
+  const title=plain(field(item,'title')).slice(0,500),id=plain(field(item,'guid'))||audio,published=Date.parse(plain(field(item,'pubDate')));
+  if(!audio||!type.startsWith('audio/')||!title||!id||!Number.isFinite(published)||seen.has(id)||audio.length>3000)continue;
+  seen.add(id);const date=new Date(published).toISOString();
+  const notes=plain(field(item,'description')+' '+field(item,'content:encoded'));
+  const youtubeId=notes.match(/(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/i)?.[1]||'';
+  out.push({id:id.slice(0,500),title,date:date.slice(0,10),published:date,duration:plain(field(item,'itunes:duration')).slice(0,30),audio,url:https(plain(field(item,'link'))),youtubeId});
+ }
+ if(!out.length)throw Error('No playable podcast items');
+ const header=xml.split(/<item(?:\s|>)/i)[0],image=header.match(/<itunes:image\b[^>]*>/i)?.[0]||'';
+ return {podcast:out.sort((a,b)=>b.published.localeCompare(a.published)).slice(0,50),artwork:https(attr(image,'href'))};
+}

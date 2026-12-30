@@ -52,6 +52,11 @@ function parseRSS(xml){
  return {podcast:list,artwork:https(field(channel,'image')?.getAttribute('href')||''),channel:val(channel,'title')};
 }
 function normalizePodcast(arr){return (Array.isArray(arr)?arr:[]).filter(x=>x&&x.title&&https(x.audio)).map(x=>({...x,id:String(x.id||x.audio),audio:https(x.audio),url:https(x.url),...(podcastVideoIds.has(x.youtubeId)?{youtubePodcastId:x.youtubeId,youtubeId:''}:{})}))}
+function mergePodcast(...lists){
+ const rows=[],seen=new Set(),audioSeen=new Set();
+ for(const list of lists)for(const row of normalizePodcast(list)){if(seen.has(row.id)||audioSeen.has(row.audio))continue;seen.add(row.id);audioSeen.add(row.audio);rows.push(row)}
+ return rows.sort((a,b)=>(b.published||b.date||'').localeCompare(a.published||a.date||''));
+}
 function videoIdFromText(value){const m=String(value||'').match(/(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/i);return m?.[1]||''}
 function mergeVideo(dynamic,archive){const rows=new Map(normalizeVideo(archive).map(v=>[v.videoId,v]));for(const v of normalizeVideo(dynamic)){const old=rows.get(v.videoId)||{};rows.set(v.videoId,{...old,...v,thumbnail:v.thumbnail||old.thumbnail||'',audioTitle:v.audioTitle||old.audioTitle||'',date:old.date||v.date||'',sortDate:v.published||old.date||'',streamOrder:undefined})}return [...rows.values()].sort((a,b)=>(b.sortDate||b.date||'').localeCompare(a.sortDate||a.date||'')||(a.streamOrder??1e5)-(b.streamOrder??1e5)).map((v,i)=>({...v,streamOrder:i}))}
 function normalizeVideo(arr){return (Array.isArray(arr)?arr:[]).filter(x=>x&&x.source==='youtube-live'&&x.title&&!podcastVideoIds.has(x.videoId)&&/^[A-Za-z0-9_-]{11}$/.test(x.videoId)).map(x=>({...x,thumbnail:https(x.thumbnail)}))}
@@ -578,16 +583,17 @@ async function mount(settings={},opts={}){
  function update(){if(disposed)return;videoRows=combine(data.podcast,data.video,opts.manual||[]);videoChannel?.set(videoRows);radio.setTracks(data.podcast,data.artwork,videoRows);discovery.set(data.podcast,data.video);library?.set(data.podcast,data.video,data.artwork,fresh);savedPlayer?.set(data.podcast,data.video,opts.manual||[]);openRequested()}
  if(data.podcast.length)update();
  let mediaFlight=false;
- async function refreshMedia(){if(disposed||mediaFlight)return;mediaFlight=true;try{const before=podcastVideoIds.size;const current=await mediaStatus();if(disposed)return;const next=mergeVideo(current.videos,archive);const changed=JSON.stringify(next)!==JSON.stringify(data.video);remote=current;data.video=next;setLiveStream(current,settings,root);setRecentStream(next,current.live?.status==='live'?current.live:null,root);if(changed||before!==podcastVideoIds.size)update()}catch{if(!disposed)setLiveStream(remote,settings,root)}finally{mediaFlight=false}}
+ async function refreshMedia(){if(disposed||mediaFlight)return;mediaFlight=true;try{const before=podcastVideoIds.size;const current=await mediaStatus();if(disposed)return;const next=mergeVideo(current.videos,archive);const podcast=mergePodcast(current.podcast_episodes,data.podcast);const changed=JSON.stringify(next)!==JSON.stringify(data.video)||JSON.stringify(podcast)!==JSON.stringify(data.podcast);remote=current;data.video=next;data.podcast=podcast;if(current.podcast_artwork)data.artwork=current.podcast_artwork;if(current.podcast_ok&&current.podcast_episodes?.length){fresh=true;saveCache({podcast,artwork:data.artwork});}setLiveStream(current,settings,root);setRecentStream(next,current.live?.status==='live'?current.live:null,root);if(changed||before!==podcastVideoIds.size)update()}catch{if(!disposed)setLiveStream(remote,settings,root)}finally{mediaFlight=false}}
  async function refresh(force=false){
   if(disposed||inFlight||(!force&&Date.now()-lastAttempt<RSS_REFRESH_MS))return;
   inFlight=true;lastAttempt=Date.now();if(refreshButton)refreshButton.disabled=true;
   if(!data.podcast.length||force)library?.status('Checking podcast feed…');
   try{
    const current=await refreshPodcast(opts.portal?{podcast_rss:rssURL}:settings);if(disposed)return;
-   const changed=JSON.stringify(current.podcast)!==JSON.stringify(data.podcast)||current.artwork!==data.artwork;
-   data={...data,...current};fresh=true;if(changed)update();else library?.status('Podcast feed refreshed');
-  }catch{if(disposed)return;library?.status('Saved episodes · feed unavailable');if(!data.podcast.length){const s=document.getElementById('radio-status');if(s)s.textContent='Podcast audio is temporarily unavailable. Try again when connected.'}}
+   const podcast=mergePodcast(current.podcast,remote?.podcast_episodes,data.podcast);
+   const changed=JSON.stringify(podcast)!==JSON.stringify(data.podcast)||current.artwork!==data.artwork;
+   data={...data,...current,podcast};saveCache({podcast,artwork:data.artwork});fresh=true;if(changed)update();else library?.status('Podcast feed refreshed');
+  }catch{if(disposed)return;library?.status(remote?.podcast_ok&&remote?.podcast_episodes?.length?'Podcast feed refreshed by Oasis':'Saved episodes · feed unavailable');if(!data.podcast.length){const s=document.getElementById('radio-status');if(s)s.textContent='Podcast audio is temporarily unavailable. Try again when connected.'}}
   finally{inFlight=false;if(refreshButton)refreshButton.disabled=false}
  }
  if(refreshButton)refreshButton.onclick=()=>Promise.allSettled([refresh(true),refreshMedia()]);
@@ -600,7 +606,7 @@ async function mount(settings={},opts={}){
  listen(global,'pageshow',event=>{if(event.persisted){refresh(true);refreshMedia()}});
  const snapshotLoad=(async()=>{try{
    const saved=await snapshot(root);if(disposed)return;archive=saved.video||[];
-   data={...saved,...data,podcast:data.podcast.length?data.podcast:saved.podcast||[],artwork:data.artwork||saved.artwork||'',video:mergeVideo(remote?.videos||[],archive)};
+   data={...saved,...data,podcast:mergePodcast(data.podcast,saved.podcast),artwork:data.artwork||saved.artwork||'',video:mergeVideo(remote?.videos||[],archive)};
    setRecentStream(data.video,remote?.live?.status==='live'?remote.live:null,root);update();
   }catch{}})();
  await Promise.allSettled([snapshotLoad,refresh(),refreshMedia()]);
@@ -616,10 +622,10 @@ function restore(settings={},root='/'){
    let archive=[];
    // Load the public archive even if audio resumed immediately from the RSS cache.
    try{const data=await snapshot(root);archive=data.video||[];if(!radio.active())radio.setTracks(data.podcast,data.artwork,combine(data.podcast,archive));else radio.setRestoredVideos(archive)}catch{}
-   if(!radio.active()&&radio.hasPending()){try{const data=await refreshPodcast(portalMode?{podcast_rss:rssURL}:settings);if(!radio.active())radio.setTracks(data.podcast,data.artwork,combine(data.podcast,archive))}catch{}}
+   if(!radio.active()&&radio.hasPending()){try{const [origin,server]=await Promise.allSettled([refreshPodcast(portalMode?{podcast_rss:rssURL}:settings),mediaStatus()]);const data=origin.status==='fulfilled'?origin.value:{podcast:[],artwork:''};const fallback=server.status==='fulfilled'?server.value:null;const podcast=mergePodcast(data.podcast,fallback?.podcast_episodes);if(!radio.active())radio.setTracks(podcast,data.artwork||fallback?.podcast_artwork,combine(podcast,archive))}catch{}}
   return radio.active();
  })().finally(()=>{restoreFlight=null});return restoreFlight;
 }
-global.OasisMedia={mount,clockLabel,clampedPosition,configurePortal,restore,hasHandoff:()=>!!readHandoff(),close:()=>{if(player)player.close();else clearHandoff()},savePosition:()=>player?.persist(true),unmount:()=>disposeMount(),active:()=>!!player?.active(),pause:()=>player?.pause(),latestAudio,sermonMatches,combine,parseRSS,normal,durationLabel,radioMarkup,applyPlaybackRate,setRecentStream,videoThumbnail,mergeVideo,setLiveStream,videoIdFromText,resolveSaved,downloadFilename,downloadSources,watchTile,openVideo,trackVideoPlayback,saveLink,recordSave,playbackMeter,matchedTrackVideo,rememberPodcastIds,videoPlaylistRows,createVideoChannel};
+global.OasisMedia={mount,clockLabel,clampedPosition,configurePortal,restore,hasHandoff:()=>!!readHandoff(),close:()=>{if(player)player.close();else clearHandoff()},savePosition:()=>player?.persist(true),unmount:()=>disposeMount(),active:()=>!!player?.active(),pause:()=>player?.pause(),latestAudio,mergePodcast,sermonMatches,combine,parseRSS,normal,durationLabel,radioMarkup,applyPlaybackRate,setRecentStream,videoThumbnail,mergeVideo,setLiveStream,videoIdFromText,resolveSaved,downloadFilename,downloadSources,watchTile,openVideo,trackVideoPlayback,saveLink,recordSave,playbackMeter,matchedTrackVideo,rememberPodcastIds,videoPlaylistRows,createVideoChannel};
 })(window);
 
