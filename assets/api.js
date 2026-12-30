@@ -57,7 +57,17 @@ async function leadershipFile(id,file){
  if(!r.ok)throw Error(file?'Private upload failed. Check the file and try again.':'Document access is unavailable or has been revoked.');
  return file?true:r.blob();
 }
-window.OasisAPI={leadershipFile,configured,assurance,recoveryContext,recoveryAction,removeAuthenticator,rest,rpc,match,contentRow,flatten,loadContent,getForm,login,signIn,signUp,resendSignup,verifySignupCode,verifySignupHash,checkSignupLink,authUser,verifiedFactors,needsMfa,enrollMfa,verifyMfa,role,logout,uploadFile,hasSession:()=>!!session,submit:(form,body,trap)=>rpc('submit_form',{p_slug:form.slug,p_version:form.version,p_data:body,p_honeypot:trap||'',p_consent:true})};
+async function graphicsPhoto(id,file,remove=false){
+ if(!/^[a-f0-9-]{36}$/i.test(id)||!session)throw Error('Verified sign-in required.');
+ await authUser(); // refresh and verify the session before private storage access
+ const path=id+'/portrait.jpg',root=base+'/storage/v1/object/',headers={apikey:C.supabaseAnonKey,Authorization:'Bearer '+session.access_token};
+ if(file){headers['Content-Type']='image/jpeg';headers['x-upsert']='true'}
+ if(remove)headers['Content-Type']='application/json';
+ const r=await fetch(remove?root+'member-portraits':root+(file?'':'authenticated/')+'member-portraits/'+path,{method:remove?'DELETE':file?'POST':'GET',headers,body:remove?JSON.stringify({prefixes:[path]}):file||undefined,cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(30000):undefined});
+ if(!r.ok)throw Error(file?'Unable to save your profile picture.':remove?'Unable to remove your profile picture.':'No accessible profile picture.');
+ return file||remove?true:r.blob();
+}
+window.OasisAPI={graphicsPhoto,leadershipFile,configured,assurance,recoveryContext,recoveryAction,removeAuthenticator,rest,rpc,match,contentRow,flatten,loadContent,getForm,login,signIn,signUp,resendSignup,verifySignupCode,verifySignupHash,checkSignupLink,authUser,verifiedFactors,needsMfa,enrollMfa,verifyMfa,role,logout,uploadFile,hasSession:()=>!!session,submit:(form,body,trap)=>rpc('submit_form',{p_slug:form.slug,p_version:form.version,p_data:body,p_honeypot:trap||'',p_consent:true})};
 })();
 
 

@@ -1,6 +1,7 @@
 (function(g){
 'use strict';
 const roles={
+ graphics:['Graphics Manager','Manage reusable celebration and programme graphics, approved public flyer links and private member photo directory. No unrelated membership records, staff access or church settings.'],
  owner:['Full access administrator','All dashboard sections, private records and owner controls. Only the primary owner can appoint or remove another full-access administrator.'],
  forms:['Form responses (view only)','Read ordinary membership, first-time visitor, event and feedback submissions. No prayer requests, member register, editing, exports or other admin functions.'],
  membership:['Membership & follow-up','Read-only member directory, membership and visitor form review, visitor follow-up and membership statistics. Account linking, record changes, exports, department assignments and targeted messages are full-access only.'],
