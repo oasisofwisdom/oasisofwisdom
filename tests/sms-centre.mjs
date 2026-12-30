@@ -11,6 +11,6 @@ assert.equal(meter('😀').valid,false);
 assert.equal(meter('').valid,false);
 assert.equal(plain('It’s a blessing — amen!'),'It\'s a blessing - amen!');
 assert.equal(can('owner'),true);assert.equal(can('graphics'),false);assert.equal(can('usher'),false);
-assert.match(read('admin/index.html'),/sms-centre\.js\?v=20261230sms2/);
+assert.match(read('admin/index.html'),/sms-centre\.js\?v=20261230sms3/);
 for(const [file,pattern] of [['admin.js',/data-reply="sms_dashboard"/],['admin.js',/data-profile-sms/],['celebrations.js',/data-sms-centre/],['operations-admin.js',/event-registration-sms/],['operations-admin.js',/data-follow-sms/],['operations-admin.js',/goto-sms/],['api.js',/functions\/v1\/oasis-sms/]])assert.match(read('assets/'+file),pattern);
 console.log('SMS counters, role navigation and integrations passed.');
