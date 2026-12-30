@@ -1,0 +1,59 @@
+import 'react-native-url-polyfill/auto';
+import {createClient} from '@supabase/supabase-js';
+import * as SecureStore from 'expo-secure-store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {AppState, Platform} from 'react-native';
+import {SUPABASE_KEY,SUPABASE_URL} from './config';
+
+const secure = {
+  async getItem(key:string) {
+    const n = Number(await SecureStore.getItemAsync(key+'.count')||0);
+    if (n < 1 || n > 100) return null;
+    const values=await Promise.all(Array.from({length:n},(_,i)=>SecureStore.getItemAsync(key+'.'+i)));
+    return values.some(v=>v===null)?null:values.join('');
+  },
+  async setItem(key:string,value:string) {
+    await this.removeItem(key);
+    const pieces=value.match(/[\s\S]{1,1500}/g)||[''];
+    await Promise.all(pieces.map((p,i)=>SecureStore.setItemAsync(key+'.'+i,p)));
+    await SecureStore.setItemAsync(key+'.count',String(pieces.length));
+  },
+  async removeItem(key:string) {
+    const n=Math.min(100,Number(await SecureStore.getItemAsync(key+'.count')||0));
+    await SecureStore.deleteItemAsync(key+'.count');
+    await Promise.all(Array.from({length:n},(_,i)=>SecureStore.deleteItemAsync(key+'.'+i)));
+  }
+};
+export const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{
+  auth:{storage:Platform.OS==='web'?AsyncStorage:secure,autoRefreshToken:true,persistSession:Platform.OS!=='web',detectSessionInUrl:false}
+});
+if(Platform.OS!=='web') AppState.addEventListener('change',s=>{if(s==='active')supabase.auth.startAutoRefresh();else supabase.auth.stopAutoRefresh()});
+export async function rpc(name:string,args:Record<string,unknown>={}) {
+  const {data,error}=await supabase.rpc(name,args);if(error)throw new Error(error.message);return data;
+}
+export const ops=(action:string,payload={})=>rpc('oasis_operations',{action,payload});
+export const connect=(action:string,payload={})=>rpc('oasis_connect',{action,payload});
+export const devotional=(action:string,p_data={})=>rpc('oasis_devotional',{p_action:action,p_data});
+export const library=(action:string,p_data={})=>rpc('oasis_library',{p_action:action,p_data});
+export const day=()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(x=>parts.find(p=>p.type===x)?.value).join('-')};
+export const validVideo=(s:unknown):s is string=>typeof s==='string'&&/^[\w-]{11}$/.test(s);
+export const https=(s:unknown):s is string=>typeof s==='string'&&/^https:\/\//i.test(s);
+export type Item=Record<string,any>;
+export async function getPublished() {
+ const [content,media,dev,lib]=await Promise.all([
+   supabase.from('content').select('kind,slug,title,description,payload,updated_at').eq('published',true).limit(1000),
+   supabase.from('oasis_media_status').select('live,videos,podcast_episodes,podcast_artwork,video_checked_at,podcast_checked_at').eq('id',true).maybeSingle(),
+   rpc('oasis_devotional_catalog',{p_day:null,p_before:null,p_query:''}).then(data=>({data,error:null})).catch(error=>({data:null,error})),
+   rpc('oasis_library_catalog').then(data=>({data,error:null})).catch(error=>({data:null,error}))
+ ]);
+ return {content,media,dev,lib};
+}
+export async function count(kind:string,page:string,item='') {
+ try { await fetch(SUPABASE_URL+'/rest/v1/rpc/oasis_analytics_count',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_kind:kind,p_page:page,p_item:item,p_device:'mobile',p_source:'direct'})}); }catch{}
+}
+export async function mediaCount(kind:string,item:string,seconds=0) {
+ try {await fetch(SUPABASE_URL+'/rest/v1/rpc/oasis_media_activity',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_kind:kind,p_item:item,p_seconds:Math.floor(seconds)})});}catch{}
+}
+export async function publicCount(name:string,args:Record<string,unknown>) {
+ try{await fetch(SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)})}catch{}
+}

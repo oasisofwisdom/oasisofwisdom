@@ -1,0 +1,34 @@
+import React from 'react';
+import {View,Text,Pressable,StyleSheet,ScrollView,RefreshControl,Image,Alert,Linking,TextInput,Platform,useColorScheme} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {Ionicons} from '@expo/vector-icons';
+import {router,usePathname} from 'expo-router';
+import {useOasis} from '../lib/state';
+import {SITE} from '../lib/config';
+import {count} from '../lib/api';
+export const C={ink:'#173B32',dark:'#123D31',deep:'#092A22',gold:'#C59D58',cream:'#F6F3EC',paper:'#FFFFFF',muted:'#68786F',line:'#E5E4DB',light:'#E4EFE7',red:'#B63E3C'};
+export const serif=Platform.select({ios:'Georgia',android:'serif',default:'Georgia'});
+export function Txt({children,size=15,color=C.ink,bold=false,style,lines}:{children:React.ReactNode;size?:number;color?:string;bold?:boolean;style?:any;lines?:number}){return <Text numberOfLines={lines} style={[{fontSize:size,color,fontWeight:bold?'700':'400',lineHeight:size*1.32},style]}>{children}</Text>}
+export function Title({children,size=29,color=C.ink}:{children:React.ReactNode;size?:number;color?:string}){return <Text style={{fontFamily:serif,fontSize:size,color,lineHeight:size*1.15,fontWeight:'600'}}>{children}</Text>}
+export function Icon({name,size=23,color=C.ink}:{name:keyof typeof Ionicons.glyphMap;size?:number;color?:string}){return <Ionicons name={name} size={size} color={color}/>}
+export function IconButton({name,onPress,label,color=C.ink}:{name:keyof typeof Ionicons.glyphMap;onPress:()=>void;label:string;color?:string}){return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={s.iconButton}><Icon name={name} color={color}/></Pressable>}
+export function Button({label,onPress,icon,outline=false,disabled=false}:{label:string;onPress:()=>void;icon?:keyof typeof Ionicons.glyphMap;outline?:boolean;disabled?:boolean}){return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={({pressed})=>[s.button,outline&&s.outline,{opacity:disabled?.45:pressed?.76:1}]}>{icon&&<Icon name={icon} size={18} color={outline?C.ink:'#fff'}/>}<Txt bold color={outline?C.ink:'#fff'}>{label}</Txt></Pressable>}
+export function Card({children,style}:{children:React.ReactNode;style?:any}){return <View style={[s.card,style]}>{children}</View>}
+export function Label({children}:{children:React.ReactNode}){return <Txt size={11} bold color={C.muted} style={{letterSpacing:1.6,textTransform:'uppercase'}}>{children}</Txt>}
+export function Section({title,action,onPress}:{title:string;action?:string;onPress?:()=>void}){return <View style={s.rowBetween}><Title size={23}>{title}</Title>{action&&<Pressable onPress={onPress}><Txt size={13} bold color={C.dark}>{action}  ›</Txt></Pressable>}</View>}
+export function Empty({children}:{children:React.ReactNode}){return <Card><Txt color={C.muted}>{children}</Txt></Card>}
+export function Screen({children,title,subtitle,refreshable=true,showBrand=false}:{children:React.ReactNode;title?:string;subtitle?:string;refreshable?:boolean;showBrand?:boolean}){
+ const a=useOasis();const path=usePathname();
+ React.useEffect(()=>{const publicPage:Record<string,string>={'/':'home','/media':'media','/word':'resources','/events':'events'};if(a.analytics&&publicPage[path])void count('page_view',publicPage[path])},[path,a.analytics]);
+ return <SafeAreaView edges={['top']} style={{flex:1,backgroundColor:C.cream}}>
+ <ScrollView contentContainerStyle={s.screen} keyboardShouldPersistTaps="handled" refreshControl={refreshable?<RefreshControl refreshing={a.loading} onRefresh={async()=>{await a.refresh();if(a.account)await a.refreshMember()}} tintColor={C.dark}/>:undefined}>
+ {showBrand&&<View style={s.rowBetween}><View style={s.row}><Image source={require('../../assets/oasis-icon.png')} style={{width:43,height:43}}/><View><Txt size={17} bold>My Oasis</Txt><Txt size={11} color={C.muted}>Oasis of Wisdom Bible Church</Txt></View></View><IconButton name="notifications-outline" label="Notifications" onPress={()=>router.push('/inbox')}/></View>}
+ {title&&<View style={{gap:5}}><Title size={32}>{title}</Title>{subtitle&&<Txt color={C.muted}>{subtitle}</Txt>}</View>}
+ {!!a.status&&<Txt size={12} color={C.muted}>{a.status}</Txt>}{children}
+ </ScrollView></SafeAreaView>
+}
+export const run=async(fn:()=>Promise<unknown>,success?:string)=>{try{await fn();if(success)Alert.alert('My Oasis',success)}catch(e:any){Alert.alert('My Oasis',e.message||'Please try again.')}};
+export const openSite=(path:string)=>run(()=>Linking.openURL(SITE+path));
+export function RowLink({icon,title,sub,onPress}:{icon:keyof typeof Ionicons.glyphMap;title:string;sub?:string;onPress:()=>void}){return <Pressable accessibilityRole="button" onPress={onPress} style={[s.row,{paddingVertical:13,borderBottomWidth:1,borderColor:C.line}]}><View style={s.tileIcon}><Icon name={icon}/></View><View style={{flex:1,gap:3}}><Txt bold>{title}</Txt>{sub&&<Txt color={C.muted} size={12}>{sub}</Txt>}</View><Icon name="chevron-forward" size={17} color={C.muted}/></Pressable>}
+export function Input({value,onChange,placeholder,secure=false,keyboard='default'}:{value:string;onChange:(s:string)=>void;placeholder:string;secure?:boolean;keyboard?:any}){return <TextInput accessibilityLabel={placeholder} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={C.muted} secureTextEntry={secure} keyboardType={keyboard} autoCapitalize="none" style={s.input}/>}
+export const s=StyleSheet.create({screen:{paddingHorizontal:20,paddingTop:12,paddingBottom:28,gap:21,width:'100%',maxWidth:680,alignSelf:'center'},row:{flexDirection:'row',alignItems:'center',gap:12},rowBetween:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10},card:{backgroundColor:C.paper,borderRadius:22,padding:18,gap:12,borderWidth:1,borderColor:C.line},button:{backgroundColor:C.dark,borderRadius:14,minHeight:48,paddingHorizontal:15,paddingVertical:12,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:7},outline:{backgroundColor:'transparent',borderWidth:1,borderColor:C.line},iconButton:{minWidth:44,minHeight:44,borderRadius:22,backgroundColor:C.paper,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:C.line},tileIcon:{width:43,height:43,backgroundColor:C.light,borderRadius:15,alignItems:'center',justifyContent:'center'},input:{padding:15,minHeight:49,borderWidth:1,borderColor:C.line,borderRadius:13,backgroundColor:'#fff',color:C.ink,fontSize:15}})

@@ -1,0 +1,48 @@
+{
+  "name": "oasis-mobile",
+  "version": "1.0.0",
+  "main": "expo-router/entry",
+  "dependencies": {
+    "@expo/vector-icons": "15.1.1",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@supabase/supabase-js": "2.121.0",
+    "expo": "58.1.5",
+    "expo-audio": "58.0.12",
+    "expo-camera": "58.0.15",
+    "expo-constants": "58.0.16",
+    "expo-file-system": "58.0.18",
+    "expo-linear-gradient": "58.0.4",
+    "expo-linking": "58.0.18",
+    "expo-notifications": "58.1.12",
+    "expo-router": "58.1.2",
+    "expo-secure-store": "58.0.4",
+    "expo-sharing": "58.0.25",
+    "expo-status-bar": "58.0.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-qrcode-svg": "6.3.60",
+    "react-native-safe-area-context": "5.11.1",
+    "react-native-screens": "4.31.0",
+    "react-native-svg": "15.16.0",
+    "react-native-url-polyfill": "4.0.0",
+    "react-native-web": "0.21.4",
+    "react-native-webview": "14.0.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "eslint": "9.39.5",
+    "eslint-config-expo": "58.0.4",
+    "typescript": "6.0.3"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "export": "expo export --platform all",
+    "lint": "expo lint"
+  },
+  "private": true
+}

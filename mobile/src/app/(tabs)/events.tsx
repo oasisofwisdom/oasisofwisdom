@@ -1,0 +1,11 @@
+import React from 'react';
+import {View,Alert} from 'react-native';
+import {router} from 'expo-router';
+import {useOasis} from '../../lib/state';
+import {Screen,Card,Txt,Title,Label,Button,Empty,Section,C,s,openSite,run} from '../../components/ui';
+import {ops} from '../../lib/api';
+export default function Events(){const a=useOasis();const upcoming=a.data.content.filter(x=>x.kind==='event'&&(x.end||x.start)>=a.today).sort((x,y)=>String(x.start).localeCompare(y.start));
+ return <Screen title="Church life" subtitle="Stay connected to everything happening at Oasis."><Card style={{backgroundColor:C.dark,borderColor:C.dark}}><Title size={27} color="#fff">Welcome to church</Title><Txt color="#D9E6D9">Scan the church attendance QR code to record your attendance.</Txt><Button label="Check in" icon="scan-outline" onPress={()=>router.push('/checkin')}/></Card>
+ <Section title="Upcoming programmes"/>{!upcoming.length&&<Empty>No upcoming public programmes found.</Empty>}{upcoming.slice(0,30).map(x=><Card key={x.slug}><View style={s.row}><View style={{backgroundColor:C.light,borderRadius:14,minWidth:64,alignItems:'center',padding:10}}><Txt bold size={12}>{new Date(x.start+'T12:00:00').toLocaleDateString('en-NG',{month:'short'})}</Txt><Title size={28}>{String(x.start).slice(-2)}</Title></View><View style={{flex:1,gap:3}}><Txt bold>{x.title}</Txt><Txt color={C.muted} size={12}>{x.time||x.start}{x.category?' · '+x.category:''}</Txt></View></View>{x.description&&<Txt>{x.description}</Txt>}</Card>)}
+ {a.account&&<><Section title="Member registrations"/>{!a.programmes.length&&<Empty>No member programmes available for registration.</Empty>}{a.programmes.map(x=><Card key={x.id}><Txt bold>{x.title}</Txt><Txt color={C.muted} size={12}>{x.starts_at?new Date(x.starts_at).toLocaleString():''}</Txt><Button label="Register" onPress={()=>Alert.alert('Register?',x.title,[{text:'Cancel'},{text:'Register',onPress:()=>run(async()=>{await ops('register',{programme_id:x.id});await a.refreshMember()},'Registration submitted.') }])}/></Card>)}</>}
+ <Section title="Church services"/><Card><Button label="First-timer registration" outline onPress={()=>openSite('/first-timer/')}/><Button label="Membership update" outline onPress={()=>openSite('/member-update/')}/><Button label="Giving" outline onPress={()=>openSite('/giving/')}/></Card></Screen>}
