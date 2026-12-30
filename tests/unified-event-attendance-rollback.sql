@@ -17,6 +17,7 @@ begin
  select pass_code into pass from oasis_private.ops_participants where id=participant;
  -- Guest self check-in after an approved registration; only one participant.
  result:=oasis_private.record_guest_attendance(pid,jsonb_build_object('full_name',nm,'phone',ph,'email',em,'kind','Visitor','consent',true,'confirmation_version','2'),false);
+ if result->>'identity_confirmation'='match' then result:=oasis_private.record_guest_attendance(pid,jsonb_build_object('full_name',nm,'phone',ph,'email',em,'kind','Visitor','consent',true,'confirmation_version','2','identity_response','yes','match_key',result->>'match_key'),false);end if;
  if result->>'ok'<>'true' or result->>'visitor_code' is null then raise exception 'Guest entrance check-in did not succeed: %',result;end if;
  visitor_code:=result->>'visitor_code';
  if (select count(*) from oasis_private.ops_participants where programme_id=pid and attendance_superseded_by is null)<>1 or not exists(select 1 from oasis_private.ops_participants where id=participant and attended_at is not null and payment_status='paid' and pass_code=pass) then raise exception 'Guest attendance did not reuse approved participant';end if;
@@ -45,7 +46,8 @@ begin
  if not exists(select 1 from jsonb_array_elements(result->'registrations') x where x->>'id'=participant::text) then raise exception 'New verified account could not see pre-existing registration';end if;
  result:=oasis_private.attendance_dispatch('portal_checkin',jsonb_build_object('code',checkcode,'members','[]'::jsonb));
  if not exists(select 1 from oasis_private.ops_participants where id=participant and user_id=guest_uid and attended_at is not null) then raise exception 'Portal check-in did not attach approved registration';end if;
- result:=oasis_private.record_guest_attendance(pid3,jsonb_build_object('full_name',portal_name,'phone',portal_phone,'email',portal_email,'kind','Visitor','consent',true),false);
+ result:=oasis_private.record_guest_attendance(pid3,jsonb_build_object('full_name',portal_name,'phone',portal_phone,'email',portal_email,'kind','Visitor','consent',true,'confirmation_version','2'),false);
+ if result->>'identity_confirmation'='match' then result:=oasis_private.record_guest_attendance(pid3,jsonb_build_object('full_name',portal_name,'phone',portal_phone,'email',portal_email,'kind','Visitor','consent',true,'confirmation_version','2','identity_response','yes','match_key',result->>'match_key'),false);end if;
  if result->>'already'<>'true' or (select count(*) from oasis_private.ops_participants where programme_id=pid3 and attendance_superseded_by is null)<>1 then raise exception 'Entrance QR after portal check-in created duplicate';end if;
  raise notice 'PASS: approved guest + entrance QR + event pass + visitor code; approval after check-in; later verified portal and entrance; matching-only search';
 end $test$;
