@@ -181,8 +181,8 @@ begin
  if not cfg.enabled or cfg.provider_status<>'v2_ready' or cfg.unit_price is null or cfg.unit_price is distinct from price or pages>cfg.max_pages or num>cfg.max_recipients then raise exception 'SMS sending is disabled or limits changed';end if;
  if exists(select 1 from oasis_private.sms_batches where id=ident and actor=u) then return jsonb_build_object('ok',true,'id',ident,'already_queued',true);end if;
  if (select count(*) from oasis_private.sms_batches where actor=u and created_at>now()-interval '1 hour')>=10 then raise exception 'Hourly request limit reached';end if;
- select coalesce(sum(pages*recipient_count),0),coalesce(sum(greatest(estimate,coalesce(provider_cost,0))),0) into used_pages,used_cost
- from oasis_private.sms_batches where state in ('queued','processing','accepted','uncertain') and (due_at at time zone 'Africa/Lagos')::date=(due at time zone 'Africa/Lagos')::date;
+ select coalesce(sum(sb.pages*sb.recipient_count),0),coalesce(sum(greatest(sb.estimate,coalesce(sb.provider_cost,0))),0) into used_pages,used_cost
+ from oasis_private.sms_batches sb where sb.state in ('queued','processing','accepted','uncertain') and (sb.due_at at time zone 'Africa/Lagos')::date=(due at time zone 'Africa/Lagos')::date;
  if used_pages+pages*num>cfg.daily_pages or used_cost+est>cfg.daily_budget then raise exception 'Daily page or estimated spending limit reached';end if;
  insert into oasis_private.sms_batches(id,actor,actor_role,sender_id,source,source_ids,programme_id,recipients,body,unicode,pages,recipient_count,estimate,unit_price,due_at)
  values(ident,u,r,send_id,k,ids,pg,rec,b,un,pages,num,est,price,due);

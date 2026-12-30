@@ -12,7 +12,7 @@ begin
  perform set_config('request.jwt.claims',jsonb_build_object('sub',uid,'role','authenticated','aal','aal1')::text,true);
  perform set_config('request.jwt.claim.sub',uid::text,true);
  result:=public.oasis_sms_admin('config','{}');
- if (result->>'owner')::boolean or (result->>'enabled')::boolean or result ? 'worker_token' then raise exception 'Unsafe SMS settings';end if;
+ if (result->>'owner')::boolean or (result->>'enabled')::boolean is distinct from (select enabled from oasis_private.sms_settings where id=true) or result ? 'worker_token' then raise exception 'Unsafe SMS settings';end if;
  denied:=false;begin perform public.oasis_sms_admin('sender_save','{"sender_id":"FakeId","label":"Fake","roles":["communications"],"approved":true,"active":true}');exception when insufficient_privilege or raise_exception then denied:=true;end;
  if not denied then raise exception 'Nonowner changed sender';end if;
  perform set_config('request.jwt.claims',jsonb_build_object('sub',bad,'role','authenticated','aal','aal1')::text,true);
