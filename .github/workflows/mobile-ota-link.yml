@@ -1,0 +1,49 @@
+name: Link My Oasis to Expo Update
+on:
+  push:
+    branches: [mobile-app]
+    paths: ['.github/workflows/mobile-ota-link.yml']
+permissions:
+  contents: read
+concurrency:
+  group: oasis-expo-link
+  cancel-in-progress: false
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Link the existing app under the authorised Expo account
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          CI: '1'
+        run: |
+          set -euo pipefail
+          test -n "$EXPO_TOKEN" || { echo "::error::EXPO_TOKEN is missing in repository secrets."; exit 1; }
+          node -e 'const fs=require("fs");const p="app.json";const a=JSON.parse(fs.readFileSync(p,"utf8"));if(a.expo.android.package!=="ng.com.oowbc.myoasis"||a.expo.slug!=="my-oasis")throw Error("Wrong app");if(a.expo.owner && a.expo.owner!=="oasisofwisdom")throw Error("Wrong Expo owner");a.expo.owner="oasisofwisdom";fs.writeFileSync(p,JSON.stringify(a,null,2)+"\n")'
+          npx --yes eas-cli@latest whoami
+          npx --yes eas-cli@latest init --account oasisofwisdom --non-interactive --force
+          node -e 'const a=require("./app.json").expo;const id=a.extra?.eas?.projectId;if(!/^[a-f0-9-]{36}$/i.test(id||""))throw Error("Expo project ID absent");console.log("MY_OASIS_EXPO_PROJECT_ID="+id)'
+          npx --yes eas-cli@latest project:info
+      - name: Verify the production update channel
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          CI: '1'
+        run: |
+          set -euo pipefail
+          if ! npx --yes eas-cli@latest channel:view production --json --non-interactive; then
+            npx --yes eas-cli@latest channel:create production --non-interactive
+          fi
+          npx --yes eas-cli@latest channel:view production --json --non-interactive
