@@ -1,0 +1,4 @@
+import React from 'react';
+import {View,Image} from 'react-native';
+import {C,Icon,Txt} from './ui';
+export function Portrait({uri,name,size=74,light=false}:{uri?:string|null;name?:string;size?:number;light?:boolean}){const initials=String(name||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]?.toUpperCase()).join('');return <View style={{width:size,height:size,borderRadius:size/2,borderWidth:2,borderColor:C.gold,backgroundColor:light?'#DCE9DF':C.light,alignItems:'center',justifyContent:'center',overflow:'hidden'}}>{uri?<Image source={{uri}} resizeMode="cover" style={{width:'100%',height:'100%'}}/>:initials?<Txt size={Math.round(size*.29)} color={light?'#35543E':C.accent} bold>{initials}</Txt>:<Icon size={Math.round(size*.52)} name="person-outline" color={light?'#35543E':C.accent}/>}</View>}
