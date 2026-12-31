@@ -1,6 +1,6 @@
 {
-  "source_sha": "74ec672c2f7e56b966e6894b9f8971de098e725f",
+  "source_sha": "8df6e2e3fc9834f9111c660a06641bc61b32dc45",
   "base_tag": "my-oasis-v1.9.5",
   "channel": "production",
-  "message": "Persistent sermon video mini-player and keyboard-aware notes"
+  "message": "Show and hide password eye on My Oasis account forms"
 }
