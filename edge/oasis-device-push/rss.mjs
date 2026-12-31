@@ -16,6 +16,23 @@ export async function parseEpisodes(xml){
 
 const https=s=>{try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}};
 const attr=(tag,key)=>plain(tag.match(new RegExp('(?:^|\\s)'+key+'\\s*=\\s*(["\'])([\\s\\S]*?)\\1','i'))?.[2]||'');
+
+function chapterSeconds(t){const parts=String(t||'').trim().split(':');if(parts.length<2||parts.length>3||!parts.every(x=>/^\d+(?:\.\d+)?$/.test(x)))return NaN;const n=parts.map(Number);if(n.slice(1).some(x=>x>=60))return NaN;return n.reduce((a,b)=>a*60+b,0)}
+function episodeChapters(item,duration){
+ const max=chapterSeconds(duration),rows=[];const push=(start,title)=>{const t=chapterSeconds(start),name=plain(title).slice(0,180);if(Number.isFinite(t)&&t>=0&&(!Number.isFinite(max)||t<max)&&name)rows.push({start:t,title:name})};
+ for(const [tag] of item.matchAll(/<psc:chapter\b[^>]*>/gi))push(attr(tag,'start'),attr(tag,'title'));
+ if(!rows.length){
+  for(const source of [field(item,'description'),field(item,'content:encoded')]){
+   const lines=source.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<\s*br\s*\/?>|<\/\s*(?:p|div|li|tr|h[1-6])\s*>|&#(?:10|13);/gi,'\n').split(/\r?\n/);
+   const manual=[];
+   for(const line of lines){const clean=plain(line).replace(/&nbsp;/g,' ');const m=clean.match(/^\s*[\[(]?(\d{1,2}:\d{2}(?::\d{2})?)[\])]?\s*(?:[-–—:]\s*)?(.+)$/);if(m){const start=chapterSeconds(m[1]);if(Number.isFinite(start)&&m[2].trim())manual.push([m[1],m[2]])}}
+   // Require real chapter-like time series rather than treating a Scripture reference as a timestamp.
+   if(manual.length>=2&&chapterSeconds(manual[0][0])<=5&&manual.every((v,i)=>i===0||chapterSeconds(v[0])>chapterSeconds(manual[i-1][0]))){for(const [start,title] of manual)push(start,title);break}
+  }
+ }
+ const seen=new Set();return rows.sort((a,b)=>a.start-b.start).filter(x=>{if(seen.has(x.start))return false;seen.add(x.start);return true}).slice(0,100);
+}
+
 export function parsePodcastCatalogue(xml){
  if(!/<rss[\s>]/i.test(xml)||!/<channel[\s>]/i.test(xml))throw Error('Invalid RSS feed');
  const out=[],seen=new Set();
@@ -26,7 +43,10 @@ export function parsePodcastCatalogue(xml){
   seen.add(id);const date=new Date(published).toISOString();
   const notes=plain(field(item,'description')+' '+field(item,'content:encoded'));
   const youtubeId=notes.match(/(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/i)?.[1]||'';
-  out.push({id:id.slice(0,500),title,date:date.slice(0,10),published:date,duration:plain(field(item,'itunes:duration')).slice(0,30),audio,url:https(plain(field(item,'link'))),youtubeId});
+  const episodeImage=item.match(/<itunes:image\b[^>]*>/i)?.[0]||'',mediaThumb=item.match(/<media:thumbnail\b[^>]*>/i)?.[0]||'';
+  const artwork=https(attr(episodeImage,'href'))||https(attr(mediaThumb,'url'))||https(plain(field(field(item,'image'),'url')));
+  const duration=plain(field(item,'itunes:duration')).slice(0,30),chapters=episodeChapters(item,duration);
+  out.push({id:id.slice(0,500),title,date:date.slice(0,10),published:date,duration,...(chapters.length?{chapters}:{}),audio,url:https(plain(field(item,'link'))),youtubeId,...(artwork&&artwork.length<=2000?{artwork}:{})});
  }
  if(!out.length)throw Error('No playable podcast items');
  const header=xml.split(/<item(?:\s|>)/i)[0],image=header.match(/<itunes:image\b[^>]*>/i)?.[0]||'';
