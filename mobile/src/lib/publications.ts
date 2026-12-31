@@ -12,6 +12,7 @@ export async function openPDF(item:Item,offlineUri?:string,persistent=false){
  if(offlineUri){const f=new File(offlineUri);if(await validFile(f))return f}
  const file=new File(persistent?Paths.document:Paths.cache,'oasis-'+id+'.pdf');
  if(await validFile(file))return file;
+ if(persistent){const cached=new File(Paths.cache,'oasis-'+id+'.pdf');if(await validFile(cached)){await file.write(await cached.bytes());if(await validFile(file))return file}}
  remove(file);
  const url=SUPABASE_URL+'/functions/v1/oasis-library-pdf?id='+encodeURIComponent(id);
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),28000);

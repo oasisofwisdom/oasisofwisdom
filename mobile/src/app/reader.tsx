@@ -8,7 +8,7 @@ import {devotionalLink} from '../lib/sermons';
 export default function Reader(){const {id,day}=useLocalSearchParams<{id:string,day?:string}>(),a=useOasis(),[detail,setItem]=useState<Item|undefined>();
  const wantedDay=typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)?day:undefined;
  const [failed,setFailed]=useState(false),[retry,setRetry]=useState(0);
- const row=[a.data.dev.current,a.data.dev.selected,...(a.data.dev.archive||[]),...a.downloads.filter(d=>d.kind==='devotional').map(d=>d.item)].find(x=>x&&(id?x.id===id:wantedDay&&x.publish_day===wantedDay));
+ const row=[...a.downloads.filter(d=>d.kind==='devotional').map(d=>d.item),a.data.dev.current,a.data.dev.selected,...(a.data.dev.archive||[])].find(x=>x&&(id?x.id===id:wantedDay&&x.publish_day===wantedDay));
  const item=detail&&(id?detail.id===id:detail.publish_day===wantedDay)?detail:row;
  const resolvedId=item?.id;
  useEffect(()=>{let alive=true;const date=row?.publish_day||wantedDay;if(!row?.message&&date){rpc('oasis_devotional_catalog',{p_day:date,p_before:null,p_query:''}).then(x=>{if(alive){if(x.selected&&(id?x.selected.id===id:x.selected.publish_day===wantedDay))setItem(x.selected);else setFailed(true)}}).catch(()=>{if(alive)setFailed(true)})}else if(!row)Promise.resolve().then(()=>{if(alive)setFailed(true)});return()=>{alive=false}},[id,row?.id,row?.message,row?.publish_day,wantedDay,retry]);
