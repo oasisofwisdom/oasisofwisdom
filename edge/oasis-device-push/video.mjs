@@ -48,7 +48,7 @@ export function parseYouTubePage(html,source='stream',now=Date.now()){
 export function parseLivePage(html){
  const p=object(html,'ytInitialPlayerResponse'),v=p?.videoDetails,m=p?.microformat?.playerMicroformatRenderer,live=m?.liveBroadcastDetails;
  if(v?.channelId===CHANNEL&&live?.isLiveNow===true&&valid({id:v.videoId,title:v.title}))return {status:'live',id:v.videoId,title:clean(v.title),embeddable:p.playabilityStatus?.playableInEmbed!==false,published:live.startTimestamp};
- if(v?.channelId===CHANNEL&&live?.endTimestamp&&live.isLiveNow!==true)return {status:'offline'};
+ if(v?.channelId===CHANNEL&&live?.endTimestamp&&live.isLiveNow!==true)return {status:'offline',id:v.videoId};
  const data=object(html,'ytInitialData');
  if(data?.metadata?.channelMetadataRenderer?.externalId===CHANNEL)return {status:'channel'}; // corroborate with verified streams tab before offline
  throw Error('Live status unavailable');
@@ -69,4 +69,20 @@ export function parsePodcastPlaylist(html){
  walk(d.contents);
  if(!ids.size||ids.size>1000)throw Error('Podcast playlist contents unavailable');
  return [...ids];
+}
+
+// A fresh channel-owned Streams listing explicitly marked LIVE is a positive signal.
+// A matching watch page can confirm that the event has ended; an unavailable player
+// response must not suppress a verified channel's current broadcast.
+export function resolveLiveStatus(handle,active,watch){
+ if(watch?.status==='live')return watch;
+ if(active){
+  if(watch?.status==='offline'&&watch.id===active.id)return {status:'offline'};
+  if(handle?.status==='live'&&handle.id===active.id)return handle;
+  if(handle?.status==='offline'&&handle.id===active.id)return {status:'offline'};
+  return {status:'live',id:active.id,title:active.title,published:active.published,embeddable:true};
+ }
+ if(handle?.status==='live')return handle;
+ if(handle?.status==='offline')return {status:'offline'};
+ return null;
 }
