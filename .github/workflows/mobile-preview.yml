@@ -98,29 +98,55 @@ jobs:
         with:
           name: My-Oasis-Android-Preview
           path: preview
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Boot Android simulator
+        shell: bash
         run: |
           set -euo pipefail
-          if [ ! -e /dev/kvm ]; then
-            echo "::warning::Host lacks KVM; screen tests require a hardware accelerated Android simulator."
-            echo "OASIS_SKIP_SMOKE=1" >> "$GITHUB_ENV"
-            exit 0
-          fi
+          test -e /dev/kvm || { echo "::error::Hardware acceleration is unavailable; screen tests cannot run."; exit 1; }
           sudo chmod 666 /dev/kvm
-          sdkmanager --install 'emulator' 'system-images;android-35;google_apis;x86_64'
-          echo no | avdmanager create avd --force --name oasis-smoke --package 'system-images;android-35;google_apis;x86_64'
-          nohup "$ANDROID_HOME/emulator/emulator" -avd oasis-smoke -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 2048 -cores 2 > "$RUNNER_TEMP/emu.log" 2>&1 &
-          timeout 180 adb wait-for-device
-          for i in $(seq 1 90); do
-            [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$sdk"
+          manager="$(find "$sdk/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
+          test -x "$manager" || { echo "::error::Android SDK command-line tools not found under $sdk"; exit 1; }
+          tools="$(dirname "$manager")"
+          export PATH="$tools:$sdk/platform-tools:$sdk/emulator:$PATH"
+          echo "$sdk/platform-tools" >> "$GITHUB_PATH"
+          echo "$sdk/emulator" >> "$GITHUB_PATH"
+          "$manager" --sdk_root="$sdk" --install 'emulator' 'platform-tools' 'system-images;android-35;google_apis;x86_64'
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/oasis-avd"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/oasis-android-user"
+          mkdir -p "$ANDROID_AVD_HOME" "$ANDROID_USER_HOME"
+          printf 'no\n' | "$tools/avdmanager" create avd --force --name oasis-smoke --package 'system-images;android-35;google_apis;x86_64' --abi x86_64 --device pixel_2 --path "$ANDROID_AVD_HOME/oasis-smoke.avd"
+          "$tools/avdmanager" list avd
+          test -f "$ANDROID_AVD_HOME/oasis-smoke.avd/config.ini" || { echo "::error::AVD configuration was not created"; find "$ANDROID_AVD_HOME" "$ANDROID_USER_HOME" -maxdepth 3 -ls; exit 1; }
+          if [ ! -f "$ANDROID_AVD_HOME/oasis-smoke.ini" ]; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\npath.rel=oasis-smoke.avd\ntarget=android-35\n' "$ANDROID_AVD_HOME/oasis-smoke.avd" > "$ANDROID_AVD_HOME/oasis-smoke.ini"
+          fi
+          "$sdk/emulator/emulator" -list-avds | grep -Fx oasis-smoke
+          "$sdk/platform-tools/adb" start-server
+          nohup "$sdk/emulator/emulator" -avd oasis-smoke -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 2048 -cores 2 > "$RUNNER_TEMP/emu.log" 2>&1 &
+          emulator_pid=$!
+          for i in $(seq 1 120); do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then cat "$RUNNER_TEMP/emu.log"; exit 1; fi
+            if timeout 5 "$sdk/platform-tools/adb" devices | grep -q 'emulator-5554.*device$'; then break; fi
             sleep 3
           done
-          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
-          adb shell input keyevent 82
+          timeout 30 "$sdk/platform-tools/adb" wait-for-device || { cat "$RUNNER_TEMP/emu.log"; exit 1; }
+          for i in $(seq 1 90); do
+            [ "$("$sdk/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+            sleep 3
+          done
+          test "$("$sdk/platform-tools/adb" shell getprop sys.boot_completed | tr -d '\r')" = 1
+          "$sdk/platform-tools/adb" shell input keyevent 82
       - name: Test small phone, normal phone and tablet
-        if: env.OASIS_SKIP_SMOKE != '1'
         run: |
+          set -euo pipefail
           apk="$(find preview -name '*.apk' -type f | head -1)"
+          test -f "$apk"
           bash mobile/scripts/android-screen-smoke.sh "$apk" "$RUNNER_TEMP/screen-smoke"
       - uses: actions/upload-artifact@v4
         if: always()
