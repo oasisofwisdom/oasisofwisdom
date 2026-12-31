@@ -14,7 +14,7 @@ jobs:
   publish:
     if: github.ref == 'refs/heads/mobile-app'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +40,17 @@ jobs:
           run_id="$(jq -r .run_id .github/mobile-release-request.json)"
           source="$(jq -r .source_sha .github/mobile-release-request.json)"
           version="$(jq -r .version .github/mobile-release-request.json)"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" | jq -e --arg sha "$source" --arg repo "$GITHUB_REPOSITORY" '.status=="completed" and .conclusion=="success" and .head_branch=="mobile-app" and .head_sha==$sha and .head_repository.full_name==$repo and (.path|split("@")[0])==".github/workflows/mobile-preview.yml"' >/dev/null
+          for attempt in $(seq 1 135); do
+            run="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id")"
+            printf "%s" "$run" | jq -e --arg sha "$source" --arg repo "$GITHUB_REPOSITORY" '.head_branch=="mobile-app" and .head_sha==$sha and .head_repository.full_name==$repo and (.path|split("@")[0])==".github/workflows/mobile-preview.yml"' >/dev/null
+            status="$(printf "%s" "$run" | jq -r .status)"
+            if [ "$status" = completed ]; then
+              printf "%s" "$run" | jq -e '.conclusion=="success"' >/dev/null || { echo "::error::The Android preview build did not succeed."; exit 1; }
+              break
+            fi
+            if [ "$attempt" -eq 135 ]; then echo "::error::Timed out waiting for Android preview."; exit 1; fi
+            sleep 20
+          done
           if gh release view "my-oasis-v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "This release already exists. Refusing to overwrite it."
             exit 1
