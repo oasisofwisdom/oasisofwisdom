@@ -124,7 +124,7 @@ jobs:
           assert config['android']['package']=='ng.com.oowbc.myoasis'
           assert 1000000<=apk.stat().st_size<=100*1024*1024
           metadata=dict(version=v,versionCode=code,minimumVersionCode=0,
-              notes=['Account-synced sermon notes and Bible bookmarks, highlights and notes','Continue where you stopped','Church calendar and global search','Verified app links','App usage and JavaScript error analytics','Secure in-app updates'],
+              notes=['Tap verses to bookmark, highlight and add notes','Read saved verses directly in My notes','Take notes while watching or listening to sermons','Podcast chapters when the RSS feed supplies them','Secure in-app updates'],
               url=f'https://github.com/oasisofwisdom/oasisofwisdom/releases/download/my-oasis-v{v}/My-Oasis.apk',
               sha256=hashlib.sha256(apk.read_bytes()).hexdigest(),signerSha256=os.environ['CERTIFICATE'],size=apk.stat().st_size)
           pathlib.Path('release/update.json').write_text(json.dumps(metadata,indent=2))
