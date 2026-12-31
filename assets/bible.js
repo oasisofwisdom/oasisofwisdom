@@ -120,8 +120,8 @@ async function bindReader(root=''){
  const positionKey='oasis-bible-selected-verse-v1';
  function mark(anchor,scroll=true){
   const target=document.getElementById(anchor);if(!target||!text.contains(target))return false;
-  text.querySelectorAll('[data-verse-selected]').forEach(el=>{el.removeAttribute('data-verse-selected');el.style.backgroundColor='';el.style.color='';el.style.outline='';el.style.borderRadius='';});
-  target.setAttribute('data-verse-selected','true');target.style.backgroundColor='#e8efcf';target.style.color='#183c2b';target.style.outline='2px solid #648957';target.style.borderRadius='6px';target.style.scrollMarginTop='110px';currentAnchor=anchor;if(share)share.disabled=false;
+  text.querySelectorAll('[data-verse-selected]').forEach(el=>{el.removeAttribute('data-verse-selected');el.style.outline='';});
+  target.setAttribute('data-verse-selected','true');target.style.outline='2px solid #648957';target.style.borderRadius='6px';target.style.scrollMarginTop='110px';currentAnchor=anchor;if(share)share.disabled=false;
   if(scroll)target.scrollIntoView({block:'start',behavior:'smooth'});try{localStorage.setItem(positionKey,JSON.stringify({book:select.value,chapter:Number(chapter.value),version:q.version,anchor}));history.replaceState(null,'',location.pathname+location.search+'#'+encodeURIComponent(anchor))}catch{}return true;
  }
  async function fillVerses(){if(!verse)return;const generation=++verseGeneration,b=select.value,c=Number(chapter.value),v=validVersion(version.value);verse.disabled=true;verse.innerHTML='<option value="">Loading verses…</option>';try{const rows=await loadChapter(b,c,root,v);if(generation!==verseGeneration)return;verse.innerHTML='<option value="">Start of chapter</option>'+rows.map((x,i)=>{const n=verseParts(x,i).number;return '<option value="'+E(n)+'">'+E(n)+'</option>'}).join('');const prefix=b+'-'+c+'-';const anchor=decodeURIComponent(location.hash.slice(1));if(anchor.startsWith(prefix))verse.value=anchor.slice(prefix.length);else try{const saved=JSON.parse(localStorage.getItem(positionKey)||'null');if(saved?.book===b&&saved.chapter===c&&saved.version===v)verse.value=saved.anchor.slice(prefix.length)}catch{};verse.disabled=false}catch{if(generation===verseGeneration){verse.innerHTML='<option value="">Verse list unavailable</option>';verse.disabled=false}}}
@@ -138,10 +138,37 @@ async function bindReader(root=''){
  document.querySelectorAll('[data-bible-font]').forEach(b=>b.addEventListener('click',()=>{font=Math.max(16,Math.min(28,font+Number(b.dataset.bibleFont)));setFont();try{localStorage.setItem(fontKey,String(font))}catch{}}));
  try{const results=await Promise.all(q.list.map(async c=>({...c,verses:await loadChapter(c.book,c.chapter,root,q.version)})));
   text.innerHTML=results.map(c=>'<section class="bible-chapter-text" id="'+c.book+'-'+c.chapter+'"><h2>'+E(byCode.get(c.book).name+' '+c.chapter)+'</h2>'+c.verses.map((v,i)=>{const verse=verseParts(v,i);return '<p class="bible-verse" id="'+c.book+'-'+c.chapter+'-'+E(verse.number)+'"><sup>'+E(verse.number)+'</sup> '+E(verse.text)+'</p>'}).join('')+'</section>').join('');
+  bindVerseStudy(text,q.version,mark);
   const complete=$('#bible-day-complete');if(q.day&&complete){complete.disabled=false;complete.onclick=()=>{const state=setDone(readState(),q.day,true);if(saveState(state))location.href='/bible-plan/?day='+q.day;else{complete.textContent='Unable to save progress on this device';complete.disabled=true}}}
   let anchor='';try{anchor=decodeURIComponent(location.hash.slice(1));if(!anchor){const saved=JSON.parse(localStorage.getItem(positionKey)||'null');if(saved?.book===q.book&&saved.chapter===q.chapter&&saved.version===q.version)anchor=saved.anchor}}catch{}if(anchor){if(!mark(anchor))document.getElementById(anchor)?.scrollIntoView({block:'start'})}
  }catch{const b=byCode.get(q.book);text.innerHTML='<div class="empty"><h2>Unable to load this passage</h2><p>Please check your connection and try again.</p><a class="btn outline small" href="'+E(q.day?readerURL(q.day,'',q.version):browseURL(q))+'">Retry</a></div>'}
  finally{text.setAttribute('aria-busy','false')}
 }
+function bindVerseStudy(text,version,mark){
+ const A=global.OasisAPI;if(!A)return;
+ const rpc=(action,payload={})=>A.rpc('oasis_personal_journal',{action,payload},true),saved=new Map();
+ const palettes={gold:'#f4dfa5',green:'#c6e8c2',blue:'#cbdfef',rose:'#f4cedd'},colors=[['','None','#a8aba5'],['gold','Gold','#d1a54b'],['green','Green','#70a779'],['blue','Blue','#77a9d5'],['rose','Rose','#d78aa6']];
+ const el=(tag,content)=>{const x=document.createElement(tag);if(content!==undefined)x.textContent=content;return x},btn=(label,fn)=>{const b=el('button',label);b.type='button';b.className='btn outline small';b.onclick=async()=>{try{await fn()}catch(e){const st=text.querySelector('.bible-study-status');if(st)st.textContent=e?.message||'Unable to save. Try again.'}};return b};
+ const refFor=v=>version+':'+v.id.replace(/-/g,':');
+ function paint(v){const j=saved.get(refFor(v));v.style.backgroundColor=palettes[j?.color]||'';v.style.color=j?.color?'#18382b':'';v.dataset.bookmarked=j?.bookmarked?'true':'false';v.style.borderRadius=j?.color?'6px':''}
+ if(!document.getElementById('bible-inline-study-style')){const s=el('style');s.id='bible-inline-study-style';s.textContent='.bible-verse{cursor:pointer;padding:5px 8px}.bible-verse[data-bookmarked=true] sup:after{content:" ◆";color:#967028}.bible-inline-study{display:grid;gap:10px;margin:8px 0 16px;padding:15px;border:1px solid #c0cdbd;border-radius:10px;background:#f5f8f0;color:#18382b;font-size:14px;line-height:1.5}.bible-inline-study .bible-study-actions{display:flex;flex-wrap:wrap;gap:8px}.bible-inline-study button[aria-pressed=true]{box-shadow:0 0 0 2px #42744f inset}.bible-inline-study textarea{display:block;width:100%;min-height:90px;margin:6px 0}.bible-inline-study [hidden]{display:none!important}.bible-study-status{color:#305f40}';document.head.append(s)}
+ const verseEls=[...text.querySelectorAll('.bible-verse')];for(const v of verseEls){v.tabIndex=0;v.setAttribute('role','button');v.setAttribute('aria-label',v.textContent.trim()+' — verse actions');v.setAttribute('aria-expanded','false')}
+ let loading;
+ function load(){if(!A.hasSession())return Promise.resolve();if(!loading)loading=rpc('list').then(rows=>{if(!text.isConnected)return;for(const j of rows||[])if(j.kind==='verse')saved.set(j.ref,j);verseEls.forEach(paint)}).catch(()=>{loading=null});return loading}
+ void load();
+ function open(v){const old=text.querySelector('.bible-inline-study');if(old){const previous=old.previousElementSibling;previous?.setAttribute('aria-expanded','false');old.remove();if(previous===v)return}
+ mark(v.id,false);v.setAttribute('aria-expanded','true');const panel=el('section');panel.className='bible-inline-study';v.after(panel);const ref=refFor(v),[book,chapter,label]=v.id.split('-'),title=(byCode.get(book)?.name||book)+' '+chapter+':'+label+' ('+translations[version].abbr+')',status=el('small','');status.className='bible-study-status';status.setAttribute('role','status');panel.append(el('strong',title));
+ const close=btn('Close',()=>{panel.remove();v.setAttribute('aria-expanded','false');v.focus({preventScroll:true})});
+ if(!A.hasSession()){const login=el('a','Sign in to My Oasis to save verses');login.className='btn small';login.href='/member/';panel.append(login,close);return}
+ const sw=el('div'),actions=el('div'),noteBox=el('div'),note=el('textarea');sw.className=actions.className='bible-study-actions';note.placeholder='Write a Bible note';note.maxLength=20000;noteBox.hidden=true;let busy=false;
+ async function save(patch){if(busy||!panel.isConnected)return;busy=true;try{await load();const j=saved.get(ref),next=await rpc('save',{kind:'verse',ref,title,body:j?.body||'',color:j?.color||'',bookmarked:!!j?.bookmarked,...patch,...(j?{id:j.id,expected_updated_at:j.updated_at}:{})});saved.set(ref,next);paint(v);if(panel.isConnected){render();status.textContent='Saved to your account.'}}finally{busy=false}}
+ const bookmark=btn('Bookmark verse',()=>save({bookmarked:!saved.get(ref)?.bookmarked})),noteButton=btn('Add note',()=>{noteBox.hidden=!noteBox.hidden;if(!noteBox.hidden){note.value=saved.get(ref)?.body||'';note.focus()}});
+ function render(){const j=saved.get(ref);sw.replaceChildren();for(const [color,label,hex] of colors){const b=btn(label,()=>{if(color||saved.has(ref))return save({color})});b.style.borderColor=hex;b.setAttribute('aria-pressed',String((j?.color||'')===color));sw.append(b)}bookmark.textContent=j?.bookmarked?'Remove bookmark':'Bookmark verse';bookmark.setAttribute('aria-pressed',String(!!j?.bookmarked));noteButton.textContent=j?.body?'Edit note':'Add note'}
+ actions.append(bookmark,noteButton,close);noteBox.append(note,btn('Save note',async()=>{await save({body:note.value});noteBox.hidden=true}));panel.append(el('small','Highlight colour'),sw,actions,noteBox,status);render();void load().then(()=>{if(panel.isConnected)render()})
+ }
+ for(const v of verseEls){v.onclick=()=>open(v);v.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(v)}}}
+}
+
 global.OasisBible={books,translations,verseParts,preferredVersion,gatewayURL,plan,chaptersFor,refs,label,readState,setDone,dayAt,isoToday,addDays,monthGroups,csvPlan,readQuery,loadChapter,planMarkup,readerMarkup,bindPlan,bindReader};
 })(window);
+
