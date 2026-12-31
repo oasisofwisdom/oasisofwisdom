@@ -1,16 +1,36 @@
 import {Asset} from 'expo-asset';
 import {File,Paths} from 'expo-file-system';
-import {SUPABASE_URL,SUPABASE_KEY,SITE} from './config';
+import {fetch as expoFetch} from 'expo/fetch';
+import {SUPABASE_URL,SUPABASE_KEY} from './config';
 import type {Item} from './api';
+const maxPDF=20*1024*1024;
+function pdfMagic(bytes:Uint8Array){if(bytes.length<5)return false;for(let i=0;i<Math.min(bytes.length-4,1024);i++)if(bytes[i]===37&&bytes[i+1]===80&&bytes[i+2]===68&&bytes[i+3]===70&&bytes[i+4]===45)return true;return false}
+async function validFile(file:File){try{return file.exists&&file.size>0&&file.size<=maxPDF&&pdfMagic(await file.bytes())}catch{return false}}
+function remove(file:File){try{if(file.exists)file.delete()}catch{}}
 export async function openPDF(item:Item,offlineUri?:string,persistent=false){
  const id=String(item.id||'');if(!/^[\w-]{1,100}$/.test(id))throw new Error('Invalid publication.');
- if(offlineUri){const f=new File(offlineUri);if(f.exists&&f.size>0)return f}
+ if(offlineUri){const f=new File(offlineUri);if(await validFile(f))return f}
  const file=new File(persistent?Paths.document:Paths.cache,'oasis-'+id+'.pdf');
- if(file.exists&&file.size>0){if((await file.slice(0,5).text()).startsWith('%PDF-'))return file;file.delete()}
- const urls=[{url:SUPABASE_URL+'/functions/v1/oasis-library-pdf?id='+encodeURIComponent(id),headers:{apikey:SUPABASE_KEY,Origin:SITE}}];
- if(item.drive_id==='1AevoFh28GBa5VRWdwWfPw1YVa9g4h4ij')urls.push({url:SITE+'/assets/publications/510-prophetic-prayer-points.pdf',headers:{} as any});
- for(const {url,headers} of urls){try{const f=await File.downloadFileAsync(url,file,{headers,idempotent:true});if(!f.exists||!f.size||!(await f.slice(0,5).text()).startsWith('%PDF-'))throw new Error('Invalid PDF');return f}catch{if(file.exists)file.delete()}}
- throw new Error('The PDF could not load. Check your connection, then retry.');
+ if(await validFile(file))return file;
+ remove(file);
+ const url=SUPABASE_URL+'/functions/v1/oasis-library-pdf?id='+encodeURIComponent(id);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),28000);
+ try{
+  const response=await expoFetch(url,{headers:{apikey:SUPABASE_KEY,Accept:'application/pdf'},signal:controller.signal});
+  if(response.status===429)throw new Error('The library has reached its download limit. Please try again later.');
+  if(response.status===404)throw new Error('This publication is no longer available.');
+  if(response.status===413)throw new Error('This publication is too large to download.');
+  if(!response.ok)throw new Error('The library server returned HTTP '+response.status+'. Please retry shortly.');
+  const length=Number(response.headers.get('content-length')||0);
+  if(length>maxPDF)throw new Error('This publication is too large to download.');
+  const bytes=await response.bytes();
+  if(bytes.length>maxPDF||!pdfMagic(bytes))throw new Error('The library server returned an invalid PDF.');
+  // SDK 58 file writes are asynchronous. Validate actual bytes before opening or saving.
+  await file.write(bytes);
+  if(!file.exists||file.size!==bytes.length)throw new Error('The PDF could not be saved on this device. Check available storage.');
+  return file;
+ }catch(e:any){remove(file);if(e?.name==='AbortError')throw new Error('The PDF download timed out. Please retry.');throw new Error(String(e?.message||'The PDF download failed. Please retry.').slice(0,160))}
+ finally{clearTimeout(timer)}
 }
 async function script(module:number){const asset=Asset.fromModule(module);await asset.downloadAsync();if(!asset.localUri)throw new Error('The bundled reader was unavailable.');return new File(asset.localUri).text()}
 let readerScripts:Promise<string[]>|undefined;

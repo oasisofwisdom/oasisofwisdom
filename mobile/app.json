@@ -3,7 +3,7 @@
     "name": "My Oasis",
     "slug": "my-oasis",
     "scheme": "myoasis",
-    "version": "1.5.0",
+    "version": "1.6.0",
     "orientation": "portrait",
     "icon": "./assets/my-oasis-app-icon.png",
     "userInterfaceStyle": "dark",
@@ -20,7 +20,7 @@
         "foregroundImage": "./assets/my-oasis-adaptive.png",
         "backgroundColor": "#16332D"
       },
-      "versionCode": 6,
+      "versionCode": 7,
       "googleServicesFile": "./google-services.json"
     },
     "web": {

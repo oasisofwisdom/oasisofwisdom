@@ -1,0 +1,6 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": ["ng.com.oowbc.myoasis.pdf.OasisPdfModule"]
+  }
+}

@@ -21,19 +21,41 @@ import {rpc} from './api';
 const nativeTokenKey='oasis-fcm-token-v1';
 const pushStatus=new Map<string,{ready:boolean;checked:number}>();
 export function nativeDeliveryReady(uid:string){const s=pushStatus.get(uid);return !!s?.ready&&Date.now()-s.checked<180000}
+const syncingNative=new Map<string,Promise<boolean>>();
+const tokenRefreshCooldown=new Map<string,number>();
 export async function syncNativePush(uid:string,prefs?:AlertPrefs,rotated?:string){
  if(Platform.OS!=='android'||!uid)return false;
- try{
-  const p=prefs||await getAlertPrefs(uid);
-  const previous=await AsyncStorage.getItem(nativeTokenKey);
-  const allowed=p.enabled&&(await Notifications.getPermissionsAsync()).granted;
-  if(!allowed){if(previous)await rpc('oasis_native_push',{action:'unsubscribe',payload:{token:previous}});pushStatus.delete(uid);return false}
-  const native=rotated||String((await Notifications.getDevicePushTokenAsync()).data||'');if(!native||native.length<30)return false;
-  if(previous&&previous!==native)await rpc('oasis_native_push',{action:'unsubscribe',payload:{token:previous}}).catch(()=>{});
-  const result=await rpc('oasis_native_push',{action:'subscribe',payload:{token:native,previews:p.previews}});
-  await AsyncStorage.setItem(nativeTokenKey,native);
-  pushStatus.set(uid,{ready:!!result?.delivery_ready,checked:Date.now()});
-  return !!result?.delivery_ready;
- }catch{pushStatus.delete(uid);return false}
+ const ongoing=syncingNative.get(uid);if(ongoing)return ongoing;
+ const job=(async()=>{
+  try{
+   const p=prefs||await getAlertPrefs(uid);
+   const previous=await AsyncStorage.getItem(nativeTokenKey);
+   const allowed=p.enabled&&(await Notifications.getPermissionsAsync()).granted;
+   if(!allowed){if(previous)await rpc('oasis_native_push',{action:'unsubscribe',payload:{token:previous}});pushStatus.delete(uid);return false}
+   let native=rotated||String((await Notifications.getDevicePushTokenAsync()).data||'');if(!native||native.length<30)return false;
+   if(previous&&previous!==native)await rpc('oasis_native_push',{action:'unsubscribe',payload:{token:previous}}).catch(()=>{});
+   const subscribe=(token:string)=>rpc('oasis_native_push',{action:'subscribe',payload:{token,previews:p.previews}});
+   let result=await subscribe(native);
+   if(result?.refresh_required){
+    if(Date.now()-(tokenRefreshCooldown.get(uid)||0)<180000){pushStatus.delete(uid);return false}
+    tokenRefreshCooldown.set(uid,Date.now());
+    await Notifications.unregisterForNotificationsAsync();
+    native=String((await Notifications.getDevicePushTokenAsync()).data||'');
+    if(native.length<30){pushStatus.delete(uid);return false}
+    result=await subscribe(native);
+   }
+   if(!result?.ok||result?.refresh_required){pushStatus.delete(uid);return false}
+   await AsyncStorage.setItem(nativeTokenKey,native);
+   pushStatus.set(uid,{ready:!!result.delivery_ready,checked:Date.now()});
+   return !!result.delivery_ready;
+  }catch{pushStatus.delete(uid);return false}
+ })();
+ syncingNative.set(uid,job);
+ try{return await job}finally{syncingNative.delete(uid)}
+}
+export async function testNativePush(uid:string){
+ if(!await syncNativePush(uid))throw Error('Firebase alerts are not active on this device yet. Allow notifications and try again.');
+ const token=await AsyncStorage.getItem(nativeTokenKey);if(!token)throw Error('No registered device.');
+ await rpc('oasis_native_push',{action:'test',payload:{token}});
 }
 export async function unregisterNativePush(uid:string){if(Platform.OS!=='android')return;pushStatus.delete(uid);const token=await AsyncStorage.getItem(nativeTokenKey);if(token)await rpc('oasis_native_push',{action:'unsubscribe',payload:{token}}).catch(()=>{})}

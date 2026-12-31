@@ -1,0 +1,15 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'ng.com.oowbc.myoasis.pdf'
+version = '1.0.0'
+
+android {
+  namespace "ng.com.oowbc.myoasis.pdf"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
