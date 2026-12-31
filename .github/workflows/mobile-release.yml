@@ -33,6 +33,9 @@ jobs:
           assert re.fullmatch(r'[a-f0-9]{40}',p['source_sha'])
           assert re.fullmatch(r'\d+\.\d+\.\d+',p['version'])
           assert isinstance(p['version_code'],int) and p['version_code']>0
+          if 'screen_validation_run_id' in p or 'screen_validation_sha' in p:
+              assert isinstance(p['screen_validation_run_id'],int) and p['screen_validation_run_id']>0
+              assert re.fullmatch(r'[a-f0-9]{40}',p['screen_validation_sha'])
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               for k in ('run_id','source_sha','version','version_code'):
                   print(f'{k}={p[k]}',file=f)
@@ -40,17 +43,38 @@ jobs:
           run_id="$(jq -r .run_id .github/mobile-release-request.json)"
           source="$(jq -r .source_sha .github/mobile-release-request.json)"
           version="$(jq -r .version .github/mobile-release-request.json)"
+          retry="$(jq -r '.screen_validation_run_id // empty' .github/mobile-release-request.json)"
+          retry_sha="$(jq -r '.screen_validation_sha // empty' .github/mobile-release-request.json)"
           for attempt in $(seq 1 135); do
             run="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id")"
             printf "%s" "$run" | jq -e --arg sha "$source" --arg repo "$GITHUB_REPOSITORY" '.head_branch=="mobile-app" and .head_sha==$sha and .head_repository.full_name==$repo and (.path|split("@")[0])==".github/workflows/mobile-preview.yml"' >/dev/null
             status="$(printf "%s" "$run" | jq -r .status)"
             if [ "$status" = completed ]; then
-              printf "%s" "$run" | jq -e '.conclusion=="success"' >/dev/null || { echo "::error::The Android preview build did not succeed."; exit 1; }
+              if [ -z "$retry" ]; then
+                printf "%s" "$run" | jq -e '.conclusion=="success"' >/dev/null || { echo "::error::The Android preview build did not succeed."; exit 1; }
+              else
+                gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs" | jq -e '[.jobs[] | select(.name=="android-preview" and .conclusion=="success")] | length==1' >/dev/null
+              fi
               break
             fi
             if [ "$attempt" -eq 135 ]; then echo "::error::Timed out waiting for Android preview."; exit 1; fi
             sleep 20
           done
+          if [ -n "$retry" ]; then
+            # The separately retried screen test must validate exactly the same successful APK.
+            gh api "repos/$GITHUB_REPOSITORY/contents/.github/mobile-screen-retry.json?ref=$retry_sha" --jq '.content' | base64 -d | jq -e --argjson run "$run_id" --arg sha "$source" '.run_id==$run and .source_sha==$sha' >/dev/null
+            for attempt in $(seq 1 95); do
+              validation="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$retry")"
+              printf "%s" "$validation" | jq -e --arg sha "$retry_sha" --arg repo "$GITHUB_REPOSITORY" '.head_branch=="mobile-app" and .head_sha==$sha and .head_repository.full_name==$repo and (.path|split("@")[0])==".github/workflows/mobile-screen-retry.yml"' >/dev/null
+              if [ "$(printf "%s" "$validation" | jq -r .status)" = completed ]; then
+                printf "%s" "$validation" | jq -e '.conclusion=="success"' >/dev/null || { echo "::error::Retried screen validation failed."; exit 1; }
+                gh api "repos/$GITHUB_REPOSITORY/actions/runs/$retry/jobs" | jq -e '[.jobs[] | select(.name=="validate" and .conclusion=="success") | .steps[] | select(.name=="Test small phone, normal phone and tablet" and .conclusion=="success")] | length==1' >/dev/null
+                break
+              fi
+              if [ "$attempt" -eq 95 ]; then echo "::error::Timed out waiting for retried screen validation."; exit 1; fi
+              sleep 20
+            done
+          fi
           if gh release view "my-oasis-v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "This release already exists. Refusing to overwrite it."
             exit 1
