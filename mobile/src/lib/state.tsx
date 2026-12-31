@@ -5,15 +5,17 @@ import {useAudioPlayer,useAudioPlayerStatus,setAudioModeAsync} from 'expo-audio'
 import {File,Paths} from 'expo-file-system';
 import {supabase,ops,connect,rpc,getPublished,Item,https,mediaCount,count,day} from './api';
 import {openPDF} from './publications';
+import {unregisterNativePush} from './phone-alerts';
 import {ownPortrait} from './portraits';
 import {artworkFor} from './sermons';
+import {useReading,Progress} from './reading';
 import {usePlayed} from './history';
 import {positionKey,resumePosition,retrievePosition,storePosition} from './playback';
 type PublicData={content:Item[];media:Item;dev:Item;lib:Item[]};
 type Download={id:string;title:string;kind:'audio'|'pdf'|'devotional';uri?:string;item:Item};
 const empty:PublicData={content:[],media:{},dev:{},lib:[]};
 const Context=createContext<any>(null);
-export function useOasis(){return useContext(Context) as {data:PublicData;refresh:()=>Promise<void>;loading:boolean;status:string;account:Item|null;needsAccount:boolean;authReady:boolean;portrait:string|null;portraitMeta:Item|null;refreshPortrait:()=>Promise<void>;home:Item|null;inbox:Item[];programmes:Item[];activity:Item|null;bbc:Item[];authError:string;mfa:string|null;authBusy:boolean;login:(e:string,p:string)=>Promise<void>;verify:(c:string)=>Promise<void>;logout:()=>Promise<void>;refreshMember:()=>Promise<void>;downloads:Download[];saveOffline:(kind:Download['kind'],item:Item)=>Promise<void>;removeDownload:(id:string)=>Promise<void>;track:Item|null;player:ReturnType<typeof useAudioPlayer>;audio:ReturnType<typeof useAudioPlayerStatus>;play:(item:Item,uri?:string)=>Promise<void>;stop:()=>void;today:string;now:Date;played:Record<string,boolean>;markPlayed:(kind:'audio'|'video',id:string)=>void;analytics:boolean;setAnalytics:(x:boolean)=>void}}
+export function useOasis(){return useContext(Context) as {data:PublicData;refresh:()=>Promise<void>;loading:boolean;status:string;account:Item|null;needsAccount:boolean;authReady:boolean;portrait:string|null;portraitMeta:Item|null;refreshPortrait:()=>Promise<void>;home:Item|null;inbox:Item[];programmes:Item[];activity:Item|null;bbc:Item[];authError:string;mfa:string|null;authBusy:boolean;login:(e:string,p:string)=>Promise<void>;verify:(c:string)=>Promise<void>;logout:()=>Promise<void>;refreshMember:()=>Promise<void>;downloads:Download[];saveOffline:(kind:Download['kind'],item:Item)=>Promise<void>;removeDownload:(id:string)=>Promise<void>;track:Item|null;player:ReturnType<typeof useAudioPlayer>;audio:ReturnType<typeof useAudioPlayerStatus>;play:(item:Item,uri?:string)=>Promise<void>;stop:()=>void;today:string;now:Date;played:Record<string,boolean>;markPlayed:(kind:'audio'|'video',id:string)=>void;reading:{dev:Record<string,boolean>;pdf:Record<string,Progress>;interest:Record<string,boolean>};readingReady:boolean;markDev:(id:string)=>Promise<void>;markPdf:(id:string,page:number,total:number)=>void;toggleInterest:(id:string)=>Promise<void>;analytics:boolean;setAnalytics:(x:boolean)=>void}}
 export function OasisProvider({children}:{children:React.ReactNode}){
  const [data,setData]=useState(empty),[loading,setLoading]=useState(true),[status,setStatus]=useState('');
  const [account,setAccount]=useState<Item|null>(null),[home,setHome]=useState<Item|null>(null),[inbox,setInbox]=useState<Item[]>([]),[programmes,setProgrammes]=useState<Item[]>([]),[activity,setActivity]=useState<Item|null>(null),[bbc,setBbc]=useState<Item[]>([]);
@@ -24,6 +26,7 @@ export function OasisProvider({children}:{children:React.ReactNode}){
  const player=useAudioPlayer(null,{updateInterval:1000}),audio=useAudioPlayerStatus(player);
  const analyticsRef=useRef(true),tracked=useRef(false);
  const playRequest=useRef(0),activePosition=useRef<{key:string;id:string;ready:boolean;last:number;finished:boolean}|null>(null),positionWrites=useRef(Promise.resolve());
+ const readingState=useReading(String(account?.user_id||'guest'));
  const {played,markPlayed}=usePlayed(String(account?.user_id||'guest'));
  function setAnalytics(x:boolean){analyticsRef.current=x;setAnalyticsState(x);void AsyncStorage.setItem('oasis-analytics',String(x))}
  async function refresh(){
@@ -56,7 +59,7 @@ export function OasisProvider({children}:{children:React.ReactNode}){
  }
  async function login(email:string,password:string){setAuthBusy(true);setAuthError('');const {error}=await supabase.auth.signInWithPassword({email:email.trim(),password});setAuthBusy(false);if(error){setAuthError(error.message);return;}await refreshMember()}
  async function verify(code:string){if(!mfa)return;setAuthBusy(true);try{const {error}=await supabase.auth.mfa.challengeAndVerify({factorId:mfa,code:code.trim()});if(error)throw error;await refreshMember()}catch(e:any){setAuthError(e.message)}finally{setAuthBusy(false)}}
- async function logout(){generation.current++;clearMember();setAuthError('');await supabase.auth.signOut({scope:'local'})}
+ async function logout(){if(account?.user_id)await unregisterNativePush(account.user_id).catch(()=>{});generation.current++;clearMember();setAuthError('');await supabase.auth.signOut({scope:'local'})}
  useEffect(()=>{
   let active=true;
   (async()=>{try{const [c,d,a]=await Promise.all([AsyncStorage.getItem('oasis-public-v1'),AsyncStorage.getItem('oasis-downloads-v1'),AsyncStorage.getItem('oasis-analytics')]);if(!active)return;if(c){dataRef.current=JSON.parse(c);setData(dataRef.current)}if(d){downloadRef.current=JSON.parse(d);setDownloads(downloadRef.current)}if(a==='false'){setAnalyticsState(false);analyticsRef.current=false}}catch{}if(active){void refresh();void refreshMember()}})();
@@ -98,5 +101,5 @@ export function OasisProvider({children}:{children:React.ReactNode}){
   const next=[{id,kind,title:String(item.title||'Devotional'),uri,item},...downloadRef.current];downloadRef.current=next;setDownloads(next);await AsyncStorage.setItem('oasis-downloads-v1',JSON.stringify(next));
  }
  async function removeDownload(id:string){const d=downloadRef.current.find(x=>x.id===id);if(d?.uri){try{const f=new File(d.uri);if(f.exists)f.delete()}catch{}}const next=downloadRef.current.filter(x=>x.id!==id);downloadRef.current=next;setDownloads(next);await AsyncStorage.setItem('oasis-downloads-v1',JSON.stringify(next))}
- return <Context.Provider value={{data,refresh,loading,status,account,needsAccount,authReady,portrait,portraitMeta,refreshPortrait,home,inbox,programmes,activity,bbc,authError,mfa,authBusy,login,verify,logout,refreshMember,downloads,saveOffline,removeDownload,track,player,audio,play,stop,now,today:day(),played,markPlayed,analytics,setAnalytics}}>{children}</Context.Provider>
+ return <Context.Provider value={{data,refresh,loading,status,account,needsAccount,authReady,portrait,portraitMeta,refreshPortrait,home,inbox,programmes,activity,bbc,authError,mfa,authBusy,login,verify,logout,refreshMember,downloads,saveOffline,removeDownload,track,player,audio,play,stop,now,today:day(),played,markPlayed,...readingState,analytics,setAnalytics}}>{children}</Context.Provider>
 }

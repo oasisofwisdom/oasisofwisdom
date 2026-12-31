@@ -6,9 +6,9 @@ export function videoArtwork(id:string){return 'https://i.ytimg.com/vi/'+id+'/mq
 export function artworkFor(item:Item|undefined,media:Item,kind:'audio'|'video') {
  if(!item)return undefined;
  if(kind==='audio'){
-  const linked=videoFor(item,media);
   const own=[item.thumbnail,item.image,item.artwork,item.imageUrl].find(v=>https(v)&&v!==media.podcast_artwork);
   if(own)return own;
+  const linked=videoFor(item,media);
   const id=validVideo(item.youtubeId)?item.youtubeId:linked?.videoId;
   return validVideo(id)?videoArtwork(id):https(media.podcast_artwork)?media.podcast_artwork:undefined;
  }

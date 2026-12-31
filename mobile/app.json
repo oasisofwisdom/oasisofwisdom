@@ -3,7 +3,7 @@
     "name": "My Oasis",
     "slug": "my-oasis",
     "scheme": "myoasis",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "orientation": "portrait",
     "icon": "./assets/my-oasis-app-icon.png",
     "userInterfaceStyle": "dark",
@@ -18,9 +18,10 @@
       "package": "ng.com.oowbc.myoasis",
       "adaptiveIcon": {
         "foregroundImage": "./assets/my-oasis-adaptive.png",
-        "backgroundColor": "#143C32"
+        "backgroundColor": "#16332D"
       },
-      "versionCode": 5
+      "versionCode": 6,
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "bundler": "metro",

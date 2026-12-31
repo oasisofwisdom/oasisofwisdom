@@ -1,18 +1,18 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {View,Platform,Pressable,Alert,ActivityIndicator,Switch} from 'react-native';
 import {CameraView,useCameraPermissions} from 'expo-camera';
-import {router} from 'expo-router';
+import {router,useLocalSearchParams} from 'expo-router';
 import {useOasis} from '../lib/state';
 import {Screen,Card,Title,Txt,Button,Input,Icon,Label,C,Empty,s} from '../components/ui';
 import {rpc,ops,Item} from '../lib/api';
 const call=(action:string,payload={})=>rpc('oasis_public_attendance',{action,payload});
 const uuid=(x:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
-const fmt=(t:string)=>new Date(t).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Lagos'});
+const fmt=(t:string)=>new Date(t).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short',hour12:true,timeZone:'Africa/Lagos'});
 type Mode='member'|'visitor-code'|'guest';
 type Pending={request:{action:string,payload:Item},match:Item,rejected?:boolean};
-export default function Checkin(){const a=useOasis(),[permission,ask]=useCameraPermissions(),[scan,setScan]=useState(false),[sessions,setSessions]=useState<Item[]>([]),[selected,select]=useState(''),[own,setOwn]=useState<Item|null>(null),[mode,setMode]=useState<Mode>('member'),[number,setNumber]=useState(''),[visitor,setVisitor]=useState(''),[guest,setGuest]=useState({full_name:'',phone:'',email:'',kind:'Visitor'}),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[done,setDone]=useState<Item|null>(null),[pending,setPending]=useState<Pending|null>(null),[direct,setDirect]=useState(''),scanLock=useRef(false),uid=a.account?.user_id;
+export default function Checkin(){const {service}=useLocalSearchParams<{service?:string}>();const a=useOasis(),[permission,ask]=useCameraPermissions(),[scan,setScan]=useState(false),[sessions,setSessions]=useState<Item[]>([]),[selected,select]=useState(''),[own,setOwn]=useState<Item|null>(null),[mode,setMode]=useState<Mode>('member'),[number,setNumber]=useState(''),[visitor,setVisitor]=useState(''),[guest,setGuest]=useState({full_name:'',phone:'',email:'',kind:'Visitor'}),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[done,setDone]=useState<Item|null>(null),[pending,setPending]=useState<Pending|null>(null),[direct,setDirect]=useState(''),scanLock=useRef(false),uid=a.account?.user_id;
  async function load(preferred?:string){setLoading(true);setError('');try{const rows=await call('sessions');if(!Array.isArray(rows))throw Error('Unable to load services.');setSessions(rows);select(old=>rows.some(x=>x.id===(preferred||old))?(preferred||old):rows.length===1?rows[0].id:'');if(preferred&&!rows.some(x=>x.id===preferred))setError('This service is not currently open for self check-in.')}catch(e:any){setSessions([]);setError(e.message||'Could not connect to the church server.')}finally{setLoading(false)}}
- useEffect(()=>{void Promise.resolve().then(()=>load())},[]);
+ useEffect(()=>{void Promise.resolve().then(()=>load(typeof service==='string'&&uuid(service)?service:undefined))},[]);
  useEffect(()=>{if(!uid)return;let alive=true;rpc('oasis_attendance',{action:'portal_card',payload:{}}).then(x=>{if(alive&&x?.card)setOwn({...x.card,owner:uid})}).catch(()=>{});return()=>{alive=false}},[uid]);
  const card=own?.owner===uid?own:null;
  async function send(request:{action:string,payload:Item},response?:'yes'|'review',matchKey?:string){setBusy(true);setError('');try{const r=await call(request.action,{...request.payload,...(response?{identity_response:response,match_key:matchKey}:{})});if(r?.identity_confirmation&&r.match_key){setPending({request,match:r});return}if(!r?.ok)throw Error(r?.message||'Unable to record attendance. Please ask an usher.');setPending(null);setDone(r);if(a.account)void a.refreshMember()}catch(e:any){setError(e.message||'Unable to confirm check-in. Please retry.')}finally{setBusy(false)}}

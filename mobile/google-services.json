@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "339545124076",
+    "project_id": "my-oasis-1d228",
+    "storage_bucket": "my-oasis-1d228.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:339545124076:android:157bee7519f3df6019c9c9",
+        "android_client_info": {
+          "package_name": "ng.com.oowbc.myoasis"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCWaG7c3GlcT9-3Fnbps4r4ncw7RLJotsc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
