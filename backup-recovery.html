@@ -1,4 +1,13 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none'"><title>Oasis offline backup recovery</title><style>body{font:16px/1.55 system-ui,sans-serif;color:#173b2c;background:#f3f6f2;margin:0;padding:24px}main{max-width:690px;margin:auto;background:white;border:1px solid #d3e2d6;border-radius:14px;padding:clamp(18px,4vw,32px)}h1{line-height:1.2;font-size:1.8rem}label{display:grid;gap:7px;margin:17px 0;font-weight:650}input{padding:11px;border:1px solid #8ca593;border-radius:7px;width:100%;box-sizing:border-box;font:inherit}button{background:#164332;color:#fff;border:0;border-radius:8px;font:inherit;font-weight:650;padding:14px 18px;margin:8px 8px 0 0;cursor:pointer}button:disabled{opacity:.5}button:focus-visible,input:focus-visible{outline:3px solid #b77a35;outline-offset:2px}#result{margin:15px 0;padding:12px;background:#eff6ee;white-space:pre-wrap;overflow-wrap:anywhere}#result:empty{display:none}.warning{border-left:4px solid #aa6a25;padding:12px;background:#fff9ec;color:#593e20}</style></head><body><main><h1>Oasis offline backup recovery</h1><p>Verify an encrypted automatic snapshot without signing in or connecting to the church database. This page makes no network requests. Your files and passphrase remain on this device.</p><form id="recover"><label>Automatic backup file (.oasisauto)<input type="file" name="backup" accept=".oasisauto,application/json" required></label><label>Private recovery-key file (.oasiskry)<input type="file" name="keyfile" accept=".oasiskry,application/json" required></label><label>Recovery passphrase<input type="password" name="password" autocomplete="off" minlength="14" required></label><button type="submit">Verify and decrypt locally</button></form><div id="result" role="status" aria-live="polite"></div><div id="exportarea" hidden><p class="warning"><strong>Recovery only:</strong> the export below contains confidential, unencrypted data. Create it only in an isolated, secure recovery environment. Do not email it, put it on a public drive, or restore it over the live church database.</p><button id="export">Export recovery data (JSON)</button><button id="clear">Clear decrypted data</button></div><p>Application snapshots exclude login passwords, authentication tokens, MFA secrets, active event/exam access codes and file-storage bytes. They are not complete PostgreSQL dumps.</p></main><script>// AES-256-GCM authenticated encryption; passphrases never leave the browser.
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none'"><title>Oasis offline backup recovery</title><style>body{font:16px/1.55 system-ui,sans-serif;color:#173b2c;background:#f3f6f2;margin:0;padding:24px}main{max-width:690px;margin:auto;background:white;border:1px solid #d3e2d6;border-radius:14px;padding:clamp(18px,4vw,32px)}h1{line-height:1.2;font-size:1.8rem}label{display:grid;gap:7px;margin:17px 0;font-weight:650}input{padding:11px;border:1px solid #8ca593;border-radius:7px;width:100%;box-sizing:border-box;font:inherit}button{background:#164332;color:#fff;border:0;border-radius:8px;font:inherit;font-weight:650;padding:14px 18px;margin:8px 8px 0 0;cursor:pointer}button:disabled{opacity:.5}button:focus-visible,input:focus-visible{outline:3px solid #b77a35;outline-offset:2px}#result{margin:15px 0;padding:12px;background:#eff6ee;white-space:pre-wrap;overflow-wrap:anywhere}#result:empty{display:none}.warning{border-left:4px solid #aa6a25;padding:12px;background:#fff9ec;color:#593e20}/* An accessible, 44px eye control fitted to the existing password field. */
+.oasis-password-box{position:relative;display:block;width:100%;min-width:0}
+.oasis-password-box>.oasis-password-input{display:block;width:100%;box-sizing:border-box;padding-inline-end:56px!important;min-height:46px}
+.oasis-password-box>.oasis-password-eye{position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);width:44px;min-width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:var(--muted,#53675d);box-shadow:none;cursor:pointer}
+.oasis-password-box>.oasis-password-eye:hover{background:var(--light,#e6eee8)}
+.oasis-password-box>.oasis-password-eye:focus-visible{outline:2px solid var(--accent,#34684e);outline-offset:-3px}
+.oasis-password-box>.oasis-password-eye:disabled{opacity:.5;cursor:not-allowed}
+.oasis-password-labelled>label{display:block;margin:0;font-weight:650}
+.oasis-password-labelled:not(.field){display:grid;gap:7px;margin:15px 0}
+</style></head><body><main><h1>Oasis offline backup recovery</h1><p>Verify an encrypted automatic snapshot without signing in or connecting to the church database. This page makes no network requests. Your files and passphrase remain on this device.</p><form id="recover"><label>Automatic backup file (.oasisauto)<input type="file" name="backup" accept=".oasisauto,application/json" required></label><label>Private recovery-key file (.oasiskry)<input type="file" name="keyfile" accept=".oasiskry,application/json" required></label><label>Recovery passphrase<input type="password" name="password" autocomplete="off" minlength="14" required></label><button type="submit">Verify and decrypt locally</button></form><div id="result" role="status" aria-live="polite"></div><div id="exportarea" hidden><p class="warning"><strong>Recovery only:</strong> the export below contains confidential, unencrypted data. Create it only in an isolated, secure recovery environment. Do not email it, put it on a public drive, or restore it over the live church database.</p><button id="export">Export recovery data (JSON)</button><button id="clear">Clear decrypted data</button></div><p>Application snapshots exclude login passwords, authentication tokens, MFA secrets, active event/exam access codes and file-storage bytes. They are not complete PostgreSQL dumps.</p></main><script>// AES-256-GCM authenticated encryption; passphrases never leave the browser.
 (function(g){
 'use strict';
 const iterations=600000,encoder=new TextEncoder(),decoder=new TextDecoder();
@@ -62,4 +71,77 @@ function clear(){decrypted=null;area.hidden=true;form.reset();result.textContent
 form.onsubmit=async e=>{e.preventDefault();e.submitter.disabled=true;decrypted=null;area.hidden=true;try{if(!crypto.subtle)throw Error('Open this page in a secure, modern browser.');const backup=form.elements.backup.files[0],key=form.elements.keyfile.files[0];if(!backup||!key||backup.size>25000000||key.size>1000000)throw Error('Select the encrypted backup and recovery-key files.');const recovery=await openRecovery(await key.text(),form.elements.password.value);decrypted=await decryptSnapshot(await backup.text(),recovery);result.textContent='Backup authenticated successfully.\nMember records: '+decrypted.tables['public.members'].length+'\nForm submissions: '+decrypted.tables['public.submissions'].length+'\nLogin account references: '+decrypted.auth_accounts.length+'\nNo live records have been changed.';area.hidden=false;form.elements.password.value=''}catch(err){result.textContent='Verification failed: '+err.message}finally{e.submitter.disabled=false}};
 document.getElementById('clear').onclick=clear;
 document.getElementById('export').onclick=()=>{if(!decrypted||!confirm('Export confidential plaintext only for an authorised, isolated recovery?'))return;const url=URL.createObjectURL(new Blob([JSON.stringify(decrypted)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='oasis-recovery-PRIVATE.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);clear()};
-})();</script></body></html>
+})();</script><script>/* Password fields remain masked until their own local visibility control is pressed.
+   This script never reads, copies, saves, transmits or logs the entered password. */
+(function(){
+ 'use strict';
+ const states=new WeakMap(),visible=new Set();let serial=0;
+ const svgNS='http://www.w3.org/2000/svg';
+ function icon(open){
+  const svg=document.createElementNS(svgNS,'svg');
+  for(const [key,val] of Object.entries({width:'22',height:'22',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(key,val);
+  const path=document.createElementNS(svgNS,'path');path.setAttribute('d','M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z');svg.append(path);
+  const pupil=document.createElementNS(svgNS,'circle');pupil.setAttribute('cx','12');pupil.setAttribute('cy','12');pupil.setAttribute('r','3');svg.append(pupil);
+  if(open){const line=document.createElementNS(svgNS,'path');line.setAttribute('d','M3 3l18 18');svg.append(line)}
+  return svg;
+ }
+ function setVisible(state,show){
+  const {input,button,label}=state;
+  // Only the presentation type changes. The original field, value and form association stay intact.
+  const focused=document.activeElement===input;
+  let start,end;if(focused){try{start=input.selectionStart;end=input.selectionEnd}catch{}}
+  input.type=show?'text':'password';
+  state.shown=show;if(show)visible.add(state);else visible.delete(state);
+  button.replaceChildren(icon(show));
+  const name=(show?'Hide ':'Show ')+label;
+  button.setAttribute('aria-label',name);button.setAttribute('title',name);button.setAttribute('aria-pressed',String(show));
+  if(focused&&typeof start==='number'&&typeof end==='number'){try{input.setSelectionRange(start,end)}catch{}}
+ }
+ function enhance(input){
+  if(!input||input.tagName!=='INPUT')return;
+  if(states.has(input)){states.get(input).button.disabled=input.disabled;return}
+  if(input.type!=='password'||!input.isConnected)return;
+  const containingLabel=input.parentElement?.tagName==='LABEL'?input.parentElement:null;
+  const legacy=containingLabel?.nextElementSibling;
+  const labelText=(input.getAttribute('aria-label')||containingLabel?.textContent||input.labels?.[0]?.textContent||input.placeholder||'Password').trim().replace(/\s*\*\s*$/,'').toLowerCase()||'password';
+  if(!input.id){let id;do{id='oasis-password-'+(++serial)}while(document.getElementById(id));input.id=id}
+  const box=document.createElement('span');box.className='oasis-password-box';
+  const button=document.createElement('button');button.type='button';button.className='oasis-password-eye';button.setAttribute('aria-controls',input.id);button.disabled=input.disabled;
+  const state={input,button,label:labelText,shown:false};states.set(input,state);
+  // Keep an implicit label accessible without placing a second interactive control inside it.
+  if(containingLabel){
+   const field=document.createElement('div');field.className=containingLabel.className;field.classList.add('oasis-password-labelled');
+   containingLabel.before(field);containingLabel.classList.remove('field');containingLabel.htmlFor=input.id;
+   field.append(containingLabel,box);
+  }else input.before(box);
+  box.append(input,button);
+  input.classList.add('oasis-password-input');
+  input.setAttribute('autocapitalize','none');input.setAttribute('autocorrect','off');input.setAttribute('spellcheck','false');
+  // Replace the old My Oasis text-only toggle only after the new eye is attached.
+  if(legacy?.matches('.portal-password-toggle[data-op="toggle-password"]'))legacy.remove();
+  button.addEventListener('pointerdown',e=>{if(document.activeElement===input)e.preventDefault()});
+  button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();setVisible(state,!state.shown)});
+  setVisible(state,false);
+ }
+ function scan(root){
+  if(root.nodeType===1&&root.matches('input[type="password"]'))enhance(root);
+  root.querySelectorAll?.('input[type="password"]').forEach(enhance);
+ }
+ function hideAll(){for(const state of [...visible])setVisible(state,false)}
+ function init(){
+  scan(document);
+  const observer=new MutationObserver(records=>{
+   for(const record of records){
+    if(record.type==='attributes'){enhance(record.target);continue}
+    for(const added of record.addedNodes)scan(added);
+   }
+   for(const state of [...visible])if(!state.input.isConnected)setVisible(state,false);
+  });
+  observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['type','disabled']});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)hideAll()});
+  window.addEventListener('pagehide',hideAll);
+  document.addEventListener('reset',event=>{for(const state of [...visible])if(state.input.form===event.target)setVisible(state,false)},true);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script></body></html>
