@@ -2,7 +2,7 @@ name: My Oasis Android preview
 on:
   push:
     branches: [mobile-app]
-    paths: ['mobile/**', '.github/workflows/mobile-preview.yml']
+    paths: ['mobile/**', '.github/workflows/mobile-preview.yml', '.github/scripts/android-screen-smoke.sh']
   workflow_dispatch:
     inputs:
       publish:
@@ -147,7 +147,7 @@ jobs:
           set -euo pipefail
           apk="$(find preview -name '*.apk' -type f | head -1)"
           test -f "$apk"
-          bash mobile/scripts/android-screen-smoke.sh "$apk" "$RUNNER_TEMP/screen-smoke"
+          bash .github/scripts/android-screen-smoke.sh "$apk" "$RUNNER_TEMP/screen-smoke"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
