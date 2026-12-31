@@ -152,15 +152,26 @@ async function profile(el){
  q(el,'[data-gfx=remove]').onclick=async()=>{if(!confirm('Remove your saved profile picture?'))return;try{await API.graphicsPhoto(state.id,null,true);picture=pending=null;paint();out.textContent='Profile picture removed.'}catch(e){out.textContent=e.message}};
 }
 async function idCard(name,code,photo=null){
- const c=canvas(638,1011),ctx=c.getContext('2d'),green='#153f2d',gold='#d9b86c';ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle=green;ctx.fillRect(0,0,638,205);ctx.fillStyle=gold;ctx.fillRect(0,205,638,8);const l=await logo();if(l)ctx.drawImage(l,251,10,136,136);
- type(ctx,'Oasis of Wisdom Bible Church',{x:20,y:159,w:598,size:36,align:'center'},'#fff','sans-serif','bold',1);
- type(ctx,'MY OASIS  /  MEMBERSHIP CARD',{x:24,y:227,w:590,size:22,align:'center'},green,'sans-serif','bold',1);
- portrait(ctx,{x:211,y:268,w:216,h:216,shape:'circle'},photo,{},gold,'#759284');
- type(ctx,'MEMBER NAME',{x:20,y:503,w:598,size:21,align:'center'},'#526c5f','sans-serif','normal',1);
- type(ctx,name,{x:24,y:535,w:590,size:42,align:'center'},green,'sans-serif','bold',2);
- ctx.fillStyle='#edf3ee';ctx.fillRect(42,632,554,108);type(ctx,'MEMBERSHIP NUMBER',{x:42,y:640,w:554,size:21,align:'center'},green,'sans-serif','bold',1);type(ctx,code,{x:42,y:672,w:554,size:50,align:'center'},green,'sans-serif','bold',1);
- ctx.imageSmoothingEnabled=false;ctx.drawImage(g.qrCanvas(code),209,748,220,220);ctx.imageSmoothingEnabled=true;
- type(ctx,'oowbc.com.ng  |  info@oowbc.com.ng  |  @oasisofwisdom',{x:12,y:978,w:614,size:16,align:'center'},green,'sans-serif','normal',1);return c
+ const c=canvas(638,1011),ctx=c.getContext('2d'),green='#234e3e',gold='#d5b671';ctx.fillStyle='#fff';ctx.fillRect(0,0,638,1011);
+ const curve=(y,center,fill)=>{ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(638,0);ctx.lineTo(638,y);ctx.quadraticCurveTo(319,center,0,y);ctx.closePath();ctx.fillStyle=fill;ctx.fill()};
+ curve(278,448,gold);curve(272,441,'#fff');curve(268,436,green);
+ ctx.save();ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(638,0);ctx.lineTo(638,268);ctx.quadraticCurveTo(319,436,0,268);ctx.closePath();ctx.clip();ctx.strokeStyle='#6b907c';ctx.globalAlpha=.25;ctx.lineWidth=2.5;for(const r of [110,146,182,218,254,290]){ctx.beginPath();ctx.arc(660,282,r,0,Math.PI*2);ctx.stroke()}ctx.restore();
+ const l=await logo();if(l)ctx.drawImage(l,40,37,150,150);
+ type(ctx,'Oasis of Wisdom',{x:207,y:62,w:415,size:51,align:'left'},'#fff','serif','bold',1);
+ type(ctx,'Bible Church',{x:207,y:115,w:415,size:51,align:'left'},'#fff','serif','bold',1);
+ type(ctx,'MY OASIS  /  MEMBERSHIP CARD',{x:42,y:204,w:352,size:21,align:'left'},gold,'sans-serif','normal',1);ctx.fillStyle=gold;ctx.fillRect(404,219,155,2);
+ ctx.save();ctx.shadowColor='#0003';ctx.shadowBlur=15;ctx.shadowOffsetY=6;ctx.beginPath();ctx.arc(319,433,185,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.restore();
+ ctx.beginPath();ctx.arc(319,433,178,0,Math.PI*2);ctx.fillStyle=gold;ctx.fill();
+ portrait(ctx,{x:148,y:262,w:342,h:342,shape:'circle',border:0},photo,{},gold,'#759284');
+ type(ctx,'MEMBER NAME',{x:20,y:657,w:598,size:21,align:'center'},'#52675d','sans-serif','normal',1);
+ type(ctx,name,{x:22,y:690,w:594,h:73,size:41,align:'center'},green,'serif','bold',2);
+ ctx.fillStyle=gold;ctx.fillRect(245,759,148,3);
+ ctx.beginPath();ctx.roundRect(32,779,574,177,15);ctx.fillStyle='#e8f1eb';ctx.fill();
+ type(ctx,'MEMBERSHIP NUMBER',{x:57,y:816,w:281,size:19,align:'left'},green,'sans-serif','normal',1);
+ type(ctx,code,{x:54,y:852,w:283,size:53,align:'left'},green,'serif','bold',1);
+ ctx.fillStyle=gold;ctx.fillRect(356,797,2,141);
+ ctx.beginPath();ctx.roundRect(405,790,164,157,8);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.stroke();ctx.imageSmoothingEnabled=false;ctx.drawImage(g.qrCanvas(code),413,796,148,148);ctx.imageSmoothingEnabled=true;
+ ctx.fillStyle=green;ctx.fillRect(0,970,638,41);type(ctx,'oowbc.com.ng  |  info@oowbc.com.ng  |  @oasisofwisdom',{x:12,y:984,w:614,size:14,align:'center'},'#fff','sans-serif','normal',1);c.setAttribute('role','img');c.setAttribute('aria-label','Oasis membership card: '+name+', '+code);return c
 }
 function printPDF(c,code){
  const jpg=Uint8Array.from(atob(c.toDataURL('image/jpeg',.98).split(',')[1]),x=>x.charCodeAt(0)),w=53.98*72/25.4,h=85.60*72/25.4;
