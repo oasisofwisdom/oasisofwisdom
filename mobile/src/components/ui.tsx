@@ -1,5 +1,5 @@
 import React from 'react';
-import {View,Text,Pressable,StyleSheet,ScrollView,RefreshControl,Image,Alert,Linking,TextInput,Platform} from 'react-native';
+import {View,Text,Pressable,StyleSheet,ScrollView,RefreshControl,Image,Alert,Linking,TextInput,Platform,AppState} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {Ionicons} from '@expo/vector-icons';
 import {router,usePathname} from 'expo-router';
@@ -32,7 +32,13 @@ export function Screen({children,title,subtitle,refreshable=true,showBrand=false
 export const run=async(fn:()=>Promise<unknown>,success?:string)=>{try{await fn();if(success)Alert.alert('My Oasis',success)}catch(e:any){Alert.alert('My Oasis',e.message||'Please try again.')}};
 export const openSite=(path:string)=>run(()=>Linking.openURL(SITE+path));
 export function RowLink({icon,title,sub,onPress}:{icon:keyof typeof Ionicons.glyphMap;title:string;sub?:string;onPress:()=>void}){return <Pressable accessibilityRole="button" onPress={onPress} style={[s.row,{paddingVertical:13,borderBottomWidth:1,borderColor:C.line}]}><View style={s.tileIcon}><Icon name={icon}/></View><View style={{flex:1,gap:3}}><Txt bold>{title}</Txt>{sub&&<Txt color={C.muted} size={12}>{sub}</Txt>}</View><Icon name="chevron-forward" size={17} color={C.muted}/></Pressable>}
-export function Input({value,onChange,placeholder,secure=false,keyboard='default'}:{value:string;onChange:(s:string)=>void;placeholder:string;secure?:boolean;keyboard?:any}){return <TextInput accessibilityLabel={placeholder} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={C.muted} secureTextEntry={secure} keyboardType={keyboard} autoCapitalize="none" style={s.input}/>}
+export function Input({value,onChange,placeholder,secure=false,keyboard='default'}:{value:string;onChange:(s:string)=>void;placeholder:string;secure?:boolean;keyboard?:any}){
+ const [shown,setShown]=React.useState(false);
+ React.useEffect(()=>{if(!secure)return;const sub=AppState.addEventListener('change',state=>{if(state!=='active')setShown(false)});return()=>sub.remove()},[secure]);
+ const input=<TextInput accessibilityLabel={placeholder} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={C.muted} secureTextEntry={secure&&!shown} keyboardType={keyboard} autoCapitalize="none" autoCorrect={secure?false:undefined} spellCheck={secure?false:undefined} style={[s.input,secure&&{paddingRight:56}]}/>;
+ if(!secure)return input;
+ return <View style={{position:'relative',alignSelf:'stretch',minWidth:0}}>{input}<Pressable accessibilityRole="button" accessibilityLabel={shown?'Hide password':'Show password'} accessibilityState={{selected:shown}} onPress={()=>setShown(v=>!v)} style={({pressed})=>({position:'absolute',right:5,top:0,bottom:0,minWidth:44,alignItems:'center',justifyContent:'center',opacity:pressed?.65:1})}><Icon name={shown?'eye-off-outline':'eye-outline'} color={C.muted} size={23}/></Pressable></View>
+}
 const makeStyles=()=>StyleSheet.create({screen:{paddingHorizontal:20,paddingTop:12,paddingBottom:28,gap:21,width:'100%',maxWidth:680,alignSelf:'center'},row:{flexDirection:'row',alignItems:'center',gap:12},rowBetween:{minWidth:0,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10},card:{backgroundColor:C.paper,borderRadius:17,padding:18,gap:12,borderWidth:1,borderColor:C.line},button:{minWidth:0,maxWidth:'100%',flexShrink:1,backgroundColor:C.accent,borderRadius:13,minHeight:48,paddingHorizontal:15,paddingVertical:12,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:7},outline:{backgroundColor:'transparent',borderWidth:1,borderColor:C.line},iconButton:{minWidth:44,minHeight:44,borderRadius:22,backgroundColor:C.paper,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:C.line},tileIcon:{width:43,height:43,backgroundColor:C.light,borderRadius:15,alignItems:'center',justifyContent:'center'},input:{padding:15,minHeight:49,borderWidth:1,borderColor:C.line,borderRadius:13,backgroundColor:C.paper,color:C.ink,fontSize:15}})
 
 let paletteKey=C.cream,styles=makeStyles();
