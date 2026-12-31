@@ -1,0 +1,62 @@
+{
+  "kjv": {
+    "name": "King James Version",
+    "abbr": "KJV",
+    "credit": "KJV (1769), courtesy of eBible.org and CrossWire Bible Society"
+  },
+  "bsb": {
+    "name": "Berean Standard Bible",
+    "abbr": "BSB",
+    "credit": "Berean Standard Bible, courtesy of Berean Bible and eBible.org"
+  },
+  "web": {
+    "name": "World English Bible",
+    "abbr": "WEB",
+    "credit": "World English Bible Protestant Edition, courtesy of eBible.org"
+  },
+  "amp": {
+    "name": "Amplified Bible (2001)",
+    "abbr": "AMP",
+    "credit": "Amplified Bible, 2001 edition"
+  },
+  "msg": {
+    "name": "The Message",
+    "abbr": "MSG",
+    "credit": "The Message"
+  },
+  "nasb": {
+    "name": "New American Standard Bible (1995)",
+    "abbr": "NASB",
+    "credit": "New American Standard Bible, 1995 edition"
+  },
+  "nirv": {
+    "name": "New International Reader’s Version",
+    "abbr": "NIRV",
+    "credit": "Copyright © 1995, 1996, 1998, 2014 by Biblica, Inc.®. Used by permission. All rights reserved worldwide."
+  },
+  "nkjv": {
+    "name": "New King James Version",
+    "abbr": "NKJV",
+    "credit": "New King James Version®. Copyright © 1982 by Thomas Nelson."
+  },
+  "nlt": {
+    "name": "New Living Translation",
+    "abbr": "NLT",
+    "credit": "Holy Bible, New Living Translation"
+  },
+  "niv": {
+    "name": "New International Version",
+    "abbr": "NIV",
+    "credit": "The Holy Bible, New International Version®"
+  },
+  "yb": {
+    "name": "Yoruba Bible (Bibeli Mimọ)",
+    "abbr": "YOR",
+    "credit": "Yoruba Bible Crowther Version © The Bible Society of Nigeria, 2012"
+  },
+  "esv": {
+    "name": "English Standard Version",
+    "abbr": "ESV",
+    "credit": "English Standard Version"
+  }
+}
