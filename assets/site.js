@@ -515,3 +515,17 @@ window.addEventListener('popstate',()=>{
 
 
 
+
+/* Persistent public website promotion: survives client-side page renders. */
+(function(){
+  const mount=()=>{
+    const page=document.body.dataset.page||'',path=location.pathname;
+    if(['member','admin','bbc','attendance','visitor','form'].includes(page)||/^\/(app|download|admin|member|bbc|attendance|form)(\/|$)/.test(path)||matchMedia('(display-mode: standalone)').matches||navigator.standalone||document.querySelector('#my-oasis-promo'))return;
+    const main=document.querySelector('#main');if(!main)return;
+    const style=document.createElement('style');style.textContent='#my-oasis-promo{background:#183b2d;color:#fff;border-bottom:1px solid #bd9a4c;padding:12px 0}#my-oasis-promo .oasis-promo-inner{max-width:1180px;margin:auto;padding:0 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}#my-oasis-promo img{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none}#my-oasis-promo .oasis-promo-copy{flex:1;min-width:190px;display:flex;flex-direction:column;gap:2px}#my-oasis-promo strong{font-size:16px;color:white}#my-oasis-promo small{font-size:13px;color:#e0e8e0}#my-oasis-promo .oasis-promo-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#my-oasis-promo a{font-size:13px;font-weight:700;line-height:1.3;text-decoration:none;padding:10px 15px;border-radius:7px;color:#183b2d;background:#e5c778;white-space:nowrap}#my-oasis-promo a+ a{background:transparent;color:white;border:1px solid #b8c5b8}@media(max-width:600px){#my-oasis-promo .oasis-promo-inner{padding:0 14px;gap:10px}#my-oasis-promo .oasis-promo-actions{width:100%;padding-left:62px}#my-oasis-promo .oasis-promo-copy{min-width:0}#my-oasis-promo small{font-size:12px}}@media(max-width:360px){#my-oasis-promo .oasis-promo-actions{padding-left:0}}';
+    document.head.append(style);
+    const banner=document.createElement('aside');banner.id='my-oasis-promo';banner.setAttribute('aria-label','Download My Oasis');
+    banner.innerHTML='<div class="oasis-promo-inner"><img src="/app/icon-192.png" alt="My Oasis"><div class="oasis-promo-copy"><strong>Take My Oasis with you</strong><small>Sermons, Bible, devotionals, church life and your membership — in one app.</small></div><div class="oasis-promo-actions"><a href="https://github.com/oasisofwisdom/oasisofwisdom/releases/latest/download/My-Oasis.apk">Download Android app</a><a href="/download/">iPhone / QR code</a></div></div>';
+    main.insertAdjacentElement('beforebegin',banner);
+  };if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})();
