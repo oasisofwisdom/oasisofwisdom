@@ -1,16 +1,18 @@
 import {Item,https,validVideo} from './api';
 import {SITE} from './config';
 import {audioFor} from './media-match';
+export function videoFor(item:Item|undefined,media:Item){if(!item)return null;if(validVideo(item.youtubeId))return {videoId:item.youtubeId,title:item.title};const linked=(media.videos||[]).filter((v:Item)=>validVideo(v.videoId)&&audioFor(v,[item])?.id===item.id);return linked.length===1?linked[0]:null}
+export function videoArtwork(id:string){return 'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg'}
 export function artworkFor(item:Item|undefined,media:Item,kind:'audio'|'video') {
  if(!item)return undefined;
  if(kind==='audio'){
-  const linked=(media.videos||[]).find((v:Item)=>audioFor(v,[item])?.id===item.id);
+  const linked=videoFor(item,media);
   const own=[item.thumbnail,item.image,item.artwork,item.imageUrl].find(v=>https(v)&&v!==media.podcast_artwork);
   if(own)return own;
   const id=validVideo(item.youtubeId)?item.youtubeId:linked?.videoId;
-  return validVideo(id)?'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg':undefined;
+  return validVideo(id)?videoArtwork(id):https(media.podcast_artwork)?media.podcast_artwork:undefined;
  }
- return validVideo(item.videoId)?'https://i.ytimg.com/vi/'+item.videoId+'/hqdefault.jpg':undefined;
+ return validVideo(item.videoId)?videoArtwork(item.videoId):undefined;
 }
 export function sermonLink(kind:'audio'|'video',item:Item){
  if(kind==='video'&&validVideo(item.videoId))return SITE+'/media/#video='+item.videoId;

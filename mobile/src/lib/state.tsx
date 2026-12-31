@@ -8,6 +8,7 @@ import {openPDF} from './publications';
 import {ownPortrait} from './portraits';
 import {artworkFor} from './sermons';
 import {usePlayed} from './history';
+import {positionKey,resumePosition,retrievePosition,storePosition} from './playback';
 type PublicData={content:Item[];media:Item;dev:Item;lib:Item[]};
 type Download={id:string;title:string;kind:'audio'|'pdf'|'devotional';uri?:string;item:Item};
 const empty:PublicData={content:[],media:{},dev:{},lib:[]};
@@ -22,6 +23,7 @@ export function OasisProvider({children}:{children:React.ReactNode}){
  const dataRef=useRef(empty),downloadRef=useRef<Download[]>([]),generation=useRef(0),authInFlight=useRef(false),refreshing=useRef(false);
  const player=useAudioPlayer(null,{updateInterval:1000}),audio=useAudioPlayerStatus(player);
  const analyticsRef=useRef(true),tracked=useRef(false);
+ const playRequest=useRef(0),activePosition=useRef<{key:string;id:string;ready:boolean;last:number;finished:boolean}|null>(null),positionWrites=useRef(Promise.resolve());
  const {played,markPlayed}=usePlayed(String(account?.user_id||'guest'));
  function setAnalytics(x:boolean){analyticsRef.current=x;setAnalyticsState(x);void AsyncStorage.setItem('oasis-analytics',String(x))}
  async function refresh(){
@@ -64,13 +66,24 @@ export function OasisProvider({children}:{children:React.ReactNode}){
   return()=>{active=false;clearInterval(timer);sub.remove();subscription.unsubscribe()}
  },[account?.user_id]);
  useEffect(()=>{void setAudioModeAsync({playsInSilentMode:true,shouldPlayInBackground:true,interruptionMode:'doNotMix'}).catch(()=>{})},[]);
- useEffect(()=>{if(track&&audio.playing&&!tracked.current){tracked.current=true;markPlayed('audio',String(track.id));if(analyticsRef.current)void count('podcast_play','media',String(track.id))}},[audio.playing,track,markPlayed]);
+ useEffect(()=>{if(track&&audio.playing&&activePosition.current?.ready&&!tracked.current){tracked.current=true;markPlayed('audio',String(track.id));if(analyticsRef.current)void count('podcast_play','media',String(track.id))}},[audio.playing,track,markPlayed]);
+ // Refresh only the authenticated inbox while the app is foregrounded. This avoids waiting for a full portal refresh.
+ useEffect(()=>{const uid=account?.user_id;if(!uid)return;let active=true,busy=false;const poll=async()=>{if(!active||busy||AppState.currentState!=='active')return;busy=true;try{const n=await connect('inbox');if(active&&n&&Array.isArray(n.items))setInbox(n.items)}catch{}finally{busy=false}};void poll();const t=setInterval(poll,12000),sub=AppState.addEventListener('change',x=>{if(x==='active')void poll()});return()=>{active=false;clearInterval(t);sub.remove()}},[account?.user_id]);
+ function savePosition(force=false,completed=false){const p=activePosition.current;if(!p?.ready)return;const seconds=resumePosition(player.currentTime,player.duration,completed);if(completed)p.finished=true;else if(player.playing&&seconds>1)p.finished=false;const value=p.finished?0:seconds;if(!force&&Math.abs(value-p.last)<4&&value!==0)return;if(value===p.last)return;p.last=value;positionWrites.current=positionWrites.current.catch(()=>{}).then(()=>storePosition(p.key,value))}
+ useEffect(()=>{const p=activePosition.current;if(!p?.ready||!audio.isLoaded)return;savePosition(!audio.playing||audio.didJustFinish,audio.didJustFinish)},[audio.currentTime,audio.playing,audio.didJustFinish,audio.isLoaded]);
+ useEffect(()=>{const sub=AppState.addEventListener('change',x=>{if(x!=='active')savePosition(true)});return()=>sub.remove()},[player]);
  async function play(item:Item,uri?:string){
   const source=uri||downloadRef.current.find(x=>x.kind==='audio'&&x.id===String(item.id))?.uri||item.audio;
   if(!source||(!https(source)&&!source.startsWith('file:')))throw new Error('Audio is not available.');
-  if(track&&String(track.id)===String(item.id)){player.play();return;}tracked.current=false;setTrack(item);player.replace(source);player.setPlaybackRate(1);player.setActiveForLockScreen(true,{title:item.title,artist:'Oasis of Wisdom Bible Church',albumTitle:'Oasis Sermons',artworkUrl:artworkFor(item,data.media,'audio')});player.play();
+  const id=String(item.id),scope=String(account?.user_id||'guest'),key=positionKey(scope,id);
+  if(activePosition.current?.id===id&&activePosition.current?.key===key&&activePosition.current.ready){if(activePosition.current.finished||player.duration>0&&player.currentTime>=player.duration-.75){await player.seekTo(0);activePosition.current.finished=false;}player.play();return;}
+  const request=++playRequest.current;savePosition(true);player.pause();activePosition.current={key,id,ready:false,last:-1,finished:false};tracked.current=false;setTrack(item);player.replace(source);player.setPlaybackRate(1);
+  // Wait for the new source to load before seeking. Never play the old recording or apply its position to the new one.
+  await new Promise(r=>setTimeout(r,250));const deadline=Date.now()+20000;while(request===playRequest.current&&(!player.isLoaded||!(player.duration>0))&&Date.now()<deadline)await new Promise(r=>setTimeout(r,200));
+  if(request!==playRequest.current)return;if(!player.isLoaded||!(player.duration>0)){activePosition.current=null;setTrack(null);throw Error('The audio could not load. Check your connection and try again.')}
+  await positionWrites.current.catch(()=>{});const saved=resumePosition(await retrievePosition(key),player.duration);if(request!==playRequest.current)return;await player.seekTo(saved);if(request!==playRequest.current)return;activePosition.current={key,id,ready:true,last:saved,finished:false};player.setActiveForLockScreen(true,{title:item.title,artist:'Oasis of Wisdom Bible Church',albumTitle:'Oasis Sermons',artworkUrl:artworkFor(item,data.media,'audio')});player.play();
  }
- function stop(){player.pause();player.setActiveForLockScreen(false);setTrack(null)}
+ function stop(){++playRequest.current;savePosition(true);activePosition.current=null;player.pause();player.setActiveForLockScreen(false);setTrack(null)}
  async function saveOffline(kind:Download['kind'],item:Item){
   const id=String(item.id||item.publish_day||'');if(!/^[\w-]{1,100}$/.test(id))throw new Error('Invalid publication.');
   if(downloadRef.current.some(x=>x.id===id&&x.kind===kind))return;
