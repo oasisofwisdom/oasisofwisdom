@@ -1,0 +1,122 @@
+name: Publish official My Oasis Android release
+on:
+  push:
+    branches: [mobile-app]
+    paths: ['.github/mobile-release-request.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: oasis-android-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/mobile-app'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate release request and successful preview build
+        id: request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,re,os
+          p=json.load(open('.github/mobile-release-request.json'))
+          assert isinstance(p['run_id'],int) and p['run_id']>0
+          assert re.fullmatch(r'[a-f0-9]{40}',p['source_sha'])
+          assert re.fullmatch(r'\d+\.\d+\.\d+',p['version'])
+          assert isinstance(p['version_code'],int) and p['version_code']>0
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              for k in ('run_id','source_sha','version','version_code'):
+                  print(f'{k}={p[k]}',file=f)
+          PY
+          run_id="$(jq -r .run_id .github/mobile-release-request.json)"
+          source="$(jq -r .source_sha .github/mobile-release-request.json)"
+          version="$(jq -r .version .github/mobile-release-request.json)"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" | jq -e --arg sha "$source" --arg repo "$GITHUB_REPOSITORY" '.status=="completed" and .conclusion=="success" and .head_branch=="mobile-app" and .head_sha==$sha and .head_repository.full_name==$repo and (.path|split("@")[0])==".github/workflows/mobile-preview.yml"' >/dev/null
+          if gh release view "my-oasis-v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "This release already exists. Refusing to overwrite it."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.request.outputs.source_sha }}
+          persist-credentials: false
+          path: built-source
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: My-Oasis-Android-Preview
+          run-id: ${{ steps.request.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: preview
+      - name: Verify package, sign and generate update manifest
+        env:
+          SIGNING_KEY: ${{ secrets.OASIS_ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.OASIS_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.OASIS_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.OASIS_ANDROID_KEY_PASSWORD }}
+          EXPECTED_VERSION: ${{ steps.request.outputs.version }}
+          EXPECTED_CODE: ${{ steps.request.outputs.version_code }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for variable in SIGNING_KEY KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!variable}" ]; then echo "::error::Required signing secret $variable is missing"; exit 1; fi
+          done
+          key="$RUNNER_TEMP/oasis-release.jks"
+          trap 'rm -f "$key"' EXIT
+          umask 077
+          printf '%s' "$SIGNING_KEY" | base64 -d > "$key"
+          apk="$(find preview -name '*.apk' -type f | head -1)"
+          test -f "$apk"
+          test "$(find preview -name '*.apk' -type f | wc -l)" -eq 1
+          signer_tool="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
+          aapt="$(dirname "$signer_tool")/aapt"
+          test -x "$signer_tool" && test -x "$aapt"
+          info="$("$aapt" dump badging "$apk" | awk '/^package:/{print;exit}')"
+          [[ "$info" == *"name='ng.com.oowbc.myoasis'"* ]]
+          [[ "$info" == *"versionCode='$EXPECTED_CODE'"* ]]
+          [[ "$info" == *"versionName='$EXPECTED_VERSION'"* ]]
+          mkdir -p release
+          "$signer_tool" sign --ks "$key" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out release/My-Oasis.apk "$apk"
+          certificate="$(keytool -exportcert -keystore "$key" -alias "$KEY_ALIAS" -storepass:env KEYSTORE_PASSWORD | sha256sum | cut -d' ' -f1)"
+          actual="$("$signer_tool" verify --verbose --print-certs release/My-Oasis.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          test "$certificate" = "$actual"
+          if gh release download --repo "$GITHUB_REPOSITORY" --pattern update.json --output "$RUNNER_TEMP/previous-update.json" 2>/dev/null; then
+            jq -e --arg sha "$certificate" --argjson code "$EXPECTED_CODE" '.signerSha256==$sha and .versionCode<$code' "$RUNNER_TEMP/previous-update.json" >/dev/null
+          fi
+          CERTIFICATE="$certificate" python - <<'PY'
+          import os,json,hashlib,pathlib
+          config=json.load(open('built-source/mobile/app.json'))['expo']
+          apk=pathlib.Path('release/My-Oasis.apk')
+          v=config['version']
+          code=config['android']['versionCode']
+          assert v==os.environ['EXPECTED_VERSION'] and code==int(os.environ['EXPECTED_CODE'])
+          assert config['android']['package']=='ng.com.oowbc.myoasis'
+          assert 1000000<=apk.stat().st_size<=100*1024*1024
+          metadata=dict(version=v,versionCode=code,minimumVersionCode=0,
+              notes=['Light, dark and system appearance','Bible verse navigation','PDF scroll and swipe reading','Authorised staff tools','Secure in-app updates'],
+              url=f'https://github.com/oasisofwisdom/oasisofwisdom/releases/download/my-oasis-v{v}/My-Oasis.apk',
+              sha256=hashlib.sha256(apk.read_bytes()).hexdigest(),signerSha256=os.environ['CERTIFICATE'],size=apk.stat().st_size)
+          pathlib.Path('release/update.json').write_text(json.dumps(metadata,indent=2))
+          PY
+          echo "Verified production package, certificate and update digest."
+      - name: Publish official signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ steps.request.outputs.source_sha }}
+          VERSION: ${{ steps.request.outputs.version }}
+        run: |
+          gh release create "my-oasis-v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --title "My Oasis $VERSION" --notes "Official signed My Oasis Android release. Install this version for secure future in-app updates." release/My-Oasis.apk release/update.json
