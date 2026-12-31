@@ -6,11 +6,13 @@ import {File,Paths} from 'expo-file-system';
 import {supabase,ops,connect,rpc,getPublished,Item,https,mediaCount,count,day} from './api';
 import {openPDF} from './publications';
 import {ownPortrait} from './portraits';
+import {artworkFor} from './sermons';
+import {usePlayed} from './history';
 type PublicData={content:Item[];media:Item;dev:Item;lib:Item[]};
 type Download={id:string;title:string;kind:'audio'|'pdf'|'devotional';uri?:string;item:Item};
 const empty:PublicData={content:[],media:{},dev:{},lib:[]};
 const Context=createContext<any>(null);
-export function useOasis(){return useContext(Context) as {data:PublicData;refresh:()=>Promise<void>;loading:boolean;status:string;account:Item|null;needsAccount:boolean;authReady:boolean;portrait:string|null;portraitMeta:Item|null;refreshPortrait:()=>Promise<void>;home:Item|null;inbox:Item[];programmes:Item[];activity:Item|null;bbc:Item[];authError:string;mfa:string|null;authBusy:boolean;login:(e:string,p:string)=>Promise<void>;verify:(c:string)=>Promise<void>;logout:()=>Promise<void>;refreshMember:()=>Promise<void>;downloads:Download[];saveOffline:(kind:Download['kind'],item:Item)=>Promise<void>;removeDownload:(id:string)=>Promise<void>;track:Item|null;player:ReturnType<typeof useAudioPlayer>;audio:ReturnType<typeof useAudioPlayerStatus>;play:(item:Item,uri?:string)=>Promise<void>;stop:()=>void;today:string;now:Date;analytics:boolean;setAnalytics:(x:boolean)=>void}}
+export function useOasis(){return useContext(Context) as {data:PublicData;refresh:()=>Promise<void>;loading:boolean;status:string;account:Item|null;needsAccount:boolean;authReady:boolean;portrait:string|null;portraitMeta:Item|null;refreshPortrait:()=>Promise<void>;home:Item|null;inbox:Item[];programmes:Item[];activity:Item|null;bbc:Item[];authError:string;mfa:string|null;authBusy:boolean;login:(e:string,p:string)=>Promise<void>;verify:(c:string)=>Promise<void>;logout:()=>Promise<void>;refreshMember:()=>Promise<void>;downloads:Download[];saveOffline:(kind:Download['kind'],item:Item)=>Promise<void>;removeDownload:(id:string)=>Promise<void>;track:Item|null;player:ReturnType<typeof useAudioPlayer>;audio:ReturnType<typeof useAudioPlayerStatus>;play:(item:Item,uri?:string)=>Promise<void>;stop:()=>void;today:string;now:Date;played:Record<string,boolean>;markPlayed:(kind:'audio'|'video',id:string)=>void;analytics:boolean;setAnalytics:(x:boolean)=>void}}
 export function OasisProvider({children}:{children:React.ReactNode}){
  const [data,setData]=useState(empty),[loading,setLoading]=useState(true),[status,setStatus]=useState('');
  const [account,setAccount]=useState<Item|null>(null),[home,setHome]=useState<Item|null>(null),[inbox,setInbox]=useState<Item[]>([]),[programmes,setProgrammes]=useState<Item[]>([]),[activity,setActivity]=useState<Item|null>(null),[bbc,setBbc]=useState<Item[]>([]);
@@ -20,6 +22,7 @@ export function OasisProvider({children}:{children:React.ReactNode}){
  const dataRef=useRef(empty),downloadRef=useRef<Download[]>([]),generation=useRef(0),authInFlight=useRef(false),refreshing=useRef(false);
  const player=useAudioPlayer(null,{updateInterval:1000}),audio=useAudioPlayerStatus(player);
  const analyticsRef=useRef(true),tracked=useRef(false);
+ const {played,markPlayed}=usePlayed(String(account?.user_id||'guest'));
  function setAnalytics(x:boolean){analyticsRef.current=x;setAnalyticsState(x);void AsyncStorage.setItem('oasis-analytics',String(x))}
  async function refresh(){
   if(refreshing.current)return;refreshing.current=true;setLoading(true);
@@ -46,7 +49,7 @@ export function OasisProvider({children}:{children:React.ReactNode}){
    if(!a?.account){clearMember();setNeedsAccount(true);return}
    const [h,p,n,act,b,ctx]=await Promise.all([ops('portal_home'),ops('portal_programmes').catch(()=>[]),connect('inbox').catch(()=>null),rpc('oasis_member_activity').catch(()=>null),rpc('oasis_bbc_rounds').catch(()=>[]),rpc('oasis_profile_context').catch(()=>null)]);
    if(h?.profile&&ctx?.extras)h.profile={...h.profile,...ctx.extras};
-   if(run!==generation.current)return;setNeedsAccount(false);setAccount(a.account);setHome(h);setProgrammes(Array.isArray(p)?p:[]);if(n)setInbox(n.items||[]);setActivity(act);setBbc(Array.isArray(b)?b:[]);setMfa(null);void refreshPortrait();
+   if(run!==generation.current)return;setNeedsAccount(false);setAccount({...a.account,user_id:session.user.id});setHome(h);setProgrammes(Array.isArray(p)?p:[]);if(n)setInbox(n.items||[]);setActivity(act);setBbc(Array.isArray(b)?b:[]);setMfa(null);void refreshPortrait();
   }catch(e:any){if(run===generation.current){clearMember();setAuthError(e.message||'Account unavailable.')}}finally{authInFlight.current=false;setAuthBusy(false);setAuthReady(true)}
  }
  async function login(email:string,password:string){setAuthBusy(true);setAuthError('');const {error}=await supabase.auth.signInWithPassword({email:email.trim(),password});setAuthBusy(false);if(error){setAuthError(error.message);return;}await refreshMember()}
@@ -61,11 +64,11 @@ export function OasisProvider({children}:{children:React.ReactNode}){
   return()=>{active=false;clearInterval(timer);sub.remove();subscription.unsubscribe()}
  },[account?.user_id]);
  useEffect(()=>{void setAudioModeAsync({playsInSilentMode:true,shouldPlayInBackground:true,interruptionMode:'doNotMix'}).catch(()=>{})},[]);
- useEffect(()=>{if(track&&audio.playing&&!tracked.current){tracked.current=true;if(analyticsRef.current)void count('podcast_play','media',String(track.id))}},[audio.playing,track]);
+ useEffect(()=>{if(track&&audio.playing&&!tracked.current){tracked.current=true;markPlayed('audio',String(track.id));if(analyticsRef.current)void count('podcast_play','media',String(track.id))}},[audio.playing,track,markPlayed]);
  async function play(item:Item,uri?:string){
   const source=uri||downloadRef.current.find(x=>x.kind==='audio'&&x.id===String(item.id))?.uri||item.audio;
   if(!source||(!https(source)&&!source.startsWith('file:')))throw new Error('Audio is not available.');
-  if(track&&String(track.id)===String(item.id)){player.play();return;}tracked.current=false;setTrack(item);player.replace(source);player.setPlaybackRate(1);player.setActiveForLockScreen(true,{title:item.title,artist:'Oasis of Wisdom Bible Church',albumTitle:'Oasis Sermons',artworkUrl:https(data.media.podcast_artwork)?data.media.podcast_artwork:undefined});player.play();
+  if(track&&String(track.id)===String(item.id)){player.play();return;}tracked.current=false;setTrack(item);player.replace(source);player.setPlaybackRate(1);player.setActiveForLockScreen(true,{title:item.title,artist:'Oasis of Wisdom Bible Church',albumTitle:'Oasis Sermons',artworkUrl:artworkFor(item,data.media,'audio')});player.play();
  }
  function stop(){player.pause();player.setActiveForLockScreen(false);setTrack(null)}
  async function saveOffline(kind:Download['kind'],item:Item){
@@ -82,5 +85,5 @@ export function OasisProvider({children}:{children:React.ReactNode}){
   const next=[{id,kind,title:String(item.title||'Devotional'),uri,item},...downloadRef.current];downloadRef.current=next;setDownloads(next);await AsyncStorage.setItem('oasis-downloads-v1',JSON.stringify(next));
  }
  async function removeDownload(id:string){const d=downloadRef.current.find(x=>x.id===id);if(d?.uri){try{const f=new File(d.uri);if(f.exists)f.delete()}catch{}}const next=downloadRef.current.filter(x=>x.id!==id);downloadRef.current=next;setDownloads(next);await AsyncStorage.setItem('oasis-downloads-v1',JSON.stringify(next))}
- return <Context.Provider value={{data,refresh,loading,status,account,needsAccount,authReady,portrait,portraitMeta,refreshPortrait,home,inbox,programmes,activity,bbc,authError,mfa,authBusy,login,verify,logout,refreshMember,downloads,saveOffline,removeDownload,track,player,audio,play,stop,now,today:day(),analytics,setAnalytics}}>{children}</Context.Provider>
+ return <Context.Provider value={{data,refresh,loading,status,account,needsAccount,authReady,portrait,portraitMeta,refreshPortrait,home,inbox,programmes,activity,bbc,authError,mfa,authBusy,login,verify,logout,refreshMember,downloads,saveOffline,removeDownload,track,player,audio,play,stop,now,today:day(),played,markPlayed,analytics,setAnalytics}}>{children}</Context.Provider>
 }
