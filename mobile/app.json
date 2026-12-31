@@ -51,7 +51,7 @@
         "expo-image-picker",
         {
           "photosPermission": "Select a profile picture for your My Oasis membership card.",
-          "cameraPermission": false,
+          "cameraPermission": "Allow My Oasis to scan church attendance QR codes.",
           "microphonePermission": false
         }
       ]
