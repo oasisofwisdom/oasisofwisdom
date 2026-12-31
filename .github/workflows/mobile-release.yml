@@ -124,16 +124,28 @@ jobs:
           assert config['android']['package']=='ng.com.oowbc.myoasis'
           assert 1000000<=apk.stat().st_size<=100*1024*1024
           metadata=dict(version=v,versionCode=code,minimumVersionCode=0,
-              notes=['Light, dark and system appearance','Bible verse navigation','PDF scroll and swipe reading','Authorised staff tools','Secure in-app updates'],
+              notes=['Account-synced sermon notes and Bible bookmarks, highlights and notes','Continue where you stopped','Church calendar and global search','Verified app links','App usage and JavaScript error analytics','Secure in-app updates'],
               url=f'https://github.com/oasisofwisdom/oasisofwisdom/releases/download/my-oasis-v{v}/My-Oasis.apk',
               sha256=hashlib.sha256(apk.read_bytes()).hexdigest(),signerSha256=os.environ['CERTIFICATE'],size=apk.stat().st_size)
           pathlib.Path('release/update.json').write_text(json.dumps(metadata,indent=2))
           PY
           echo "Verified production package, certificate and update digest."
+      - name: Preserve verified signed APK and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: My-Oasis-Official-Signed-APK
+          path: release/
+          if-no-files-found: error
+          retention-days: 14
       - name: Publish official signed APK
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ steps.request.outputs.source_sha }}
           VERSION: ${{ steps.request.outputs.version }}
         run: |
-          gh release create "my-oasis-v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --title "My Oasis $VERSION" --notes "Official signed My Oasis Android release. Install this version for secure future in-app updates." release/My-Oasis.apk release/update.json
+          set -euo pipefail
+          # Tag the workflow commit, which must contain exactly the same mobile source
+          # as the verified preview. The built-source commit remains recorded in the release.
+          test "$(git -C built-source rev-parse HEAD:mobile)" = "$(git rev-parse HEAD:mobile)"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          gh release create "my-oasis-v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "My Oasis $VERSION" --notes "Official signed My Oasis Android release. Verified preview source: $SOURCE_SHA. Install this version for secure future in-app updates." release/My-Oasis.apk release/update.json
