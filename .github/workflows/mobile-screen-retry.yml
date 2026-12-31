@@ -1,0 +1,85 @@
+name: My Oasis Android screen validation retry
+on:
+  push:
+    branches: [mobile-app]
+    paths: ['.github/mobile-screen-retry.json', '.github/workflows/mobile-screen-retry.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/mobile-app'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify existing APK provenance
+        id: request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          req=.github/mobile-screen-retry.json
+          run="$(jq -er '.run_id | select(type == "number" and .>0)' "$req")"
+          source="$(jq -er '.source_sha | select(test("^[a-f0-9]{40}$"))' "$req")"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$source" --arg repo "$GITHUB_REPOSITORY" '.head_branch=="mobile-app" and .head_sha==$sha and .head_repository.full_name==$repo and .status=="completed" and (.path|split("@")[0])==".github/workflows/mobile-preview.yml"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" | jq -e '[.jobs[] | select(.name=="android-preview" and .conclusion=="success")] | length==1'
+          echo "run_id=$run" >> "$GITHUB_OUTPUT"
+          echo "source_sha=$source" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.request.outputs.source_sha }}
+          path: tested-source
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: My-Oasis-Android-Preview
+          run-id: ${{ steps.request.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: preview
+      - name: Locate Android tools and boot simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chmod 666 /dev/kvm
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$sdk"
+          manager="$(find "$sdk/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
+          test -x "$manager" || { echo "::error::Android SDK command-line tools not found under $sdk"; exit 1; }
+          tools="$(dirname "$manager")"
+          export PATH="$tools:$sdk/platform-tools:$sdk/emulator:$PATH"
+          echo "$sdk/platform-tools" >> "$GITHUB_PATH"
+          echo "$sdk/emulator" >> "$GITHUB_PATH"
+          "$manager" --sdk_root="$sdk" --install 'emulator' 'platform-tools' 'system-images;android-35;google_apis;x86_64'
+          echo no | "$tools/avdmanager" create avd --force --name oasis-smoke --package 'system-images;android-35;google_apis;x86_64'
+          nohup "$sdk/emulator/emulator" -avd oasis-smoke -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 2048 -cores 2 > "$RUNNER_TEMP/emu.log" 2>&1 &
+          timeout 180 "$sdk/platform-tools/adb" wait-for-device
+          for i in $(seq 1 90); do
+            [ "$("$sdk/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+            sleep 3
+          done
+          test "$("$sdk/platform-tools/adb" shell getprop sys.boot_completed | tr -d '\r')" = 1
+          "$sdk/platform-tools/adb" shell input keyevent 82
+      - name: Test small phone, normal phone and tablet
+        run: |
+          set -euo pipefail
+          apk="$(find preview -name '*.apk' -type f | head -1)"
+          test -f "$apk"
+          bash tested-source/mobile/scripts/android-screen-smoke.sh "$apk" "$RUNNER_TEMP/screen-smoke"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: My-Oasis-Android-Screen-Checks
+          path: |
+            ${{ runner.temp }}/screen-smoke/
+            ${{ runner.temp }}/emu.log
+          if-no-files-found: warn
+          retention-days: 14
