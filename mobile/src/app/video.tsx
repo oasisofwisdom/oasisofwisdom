@@ -1,3 +1,4 @@
+import {useAppTheme} from '../components/appearance';
 import React,{useRef,useState} from 'react';
 import {View,Platform,Linking,Share} from 'react-native';
 import {WebView} from 'react-native-webview';
@@ -7,7 +8,7 @@ import {useOasis} from '../lib/state';
 import {validVideo,count,ops} from '../lib/api';
 import {audioFor} from '../lib/media-match';
 import {sermonLink} from '../lib/sermons';
-export default function Video(){const p=useLocalSearchParams<{id:string,title:string,live?:string}>(),a=useOasis(),recorded=useRef(false),[failed,setFailed]=useState(false);
+export default function Video(){useAppTheme();const p=useLocalSearchParams<{id:string,title:string,live?:string}>(),a=useOasis(),recorded=useRef(false),[failed,setFailed]=useState(false);
  if(!validVideo(p.id))return <Screen><Txt>Invalid video.</Txt></Screen>;
  const id=p.id,title=p.title||'Oasis sermon';const video=(a.data.media.videos||[]).find((x:any)=>x.videoId===id)||{videoId:id,title};const episode=audioFor(video,a.data.media.podcast_episodes||[]);
  const html='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#000"><div id="player"></div><script src="https://www.youtube.com/iframe_api"></script><script>function onYouTubeIframeAPIReady(){new YT.Player("player",{width:"100%",height:innerHeight,videoId:"'+id+'",playerVars:{playsinline:1,origin:"https://www.oowbc.com.ng"},events:{onStateChange:function(e){if(e.data===1)window.ReactNativeWebView.postMessage("playing")},onError:function(){window.ReactNativeWebView.postMessage("error")}}})}</script></body></html>';

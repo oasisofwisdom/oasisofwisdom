@@ -1,0 +1,11 @@
+import React,{useEffect,useState} from 'react';
+import {AppState,Modal,View,Alert} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {checkUpdate,downloadUpdate,type Update} from '../lib/updates';
+import {Button,Card,Title,Txt,C} from './ui';
+export function UpdateGate(){const [update,setUpdate]=useState<Update|null>(null),[busy,setBusy]=useState(false),[permission,setPermission]=useState(false);
+ useEffect(()=>{let live=true,busyCheck=false;const run=async()=>{if(busyCheck)return;busyCheck=true;try{const u=await checkUpdate();if(!live||!u)return;const dismissed=Number(await AsyncStorage.getItem('oasis-update-dismissed:'+u.versionCode)||0);if(live&&(u.mandatory||Date.now()-dismissed>86400000))setUpdate(u)}catch{}finally{busyCheck=false}};void run();const sub=AppState.addEventListener('change',x=>{if(x==='active')void run()});return()=>{live=false;sub.remove()}},[]);
+ async function install(){if(!update||busy)return;setBusy(true);try{const r=await downloadUpdate(update);setPermission(r==='permission');if(r==='installer'&&!update.mandatory)setUpdate(null)}catch(e:any){Alert.alert('Unable to update',e.message||'Try again later.')}finally{setBusy(false)}}
+ function later(){if(!update||update.mandatory)return;void AsyncStorage.setItem('oasis-update-dismissed:'+update.versionCode,String(Date.now()));setUpdate(null)}
+ return <Modal visible={!!update} transparent animationType="fade" onRequestClose={later}><View style={{flex:1,justifyContent:'center',padding:24,backgroundColor:'#000A'}}><Card><Title size={25}>{update?.mandatory?'Update required':'My Oasis update available'}</Title><Txt bold>Version {update?.version}</Txt>{update?.notes.map((n,i)=><Txt key={i}>• {n}</Txt>)}<Txt size={12} color={C.muted}>{permission?'Allow updates from My Oasis in Android settings, then tap Install again.':'Your account and downloads stay on your device when installing a compatible update.'}</Txt><Button label={busy?'Downloading and verifying…':permission?'Install update':'Download & update'} disabled={busy} onPress={()=>void install()}/>{!update?.mandatory&&<Button label="Remind me later" outline disabled={busy} onPress={later}/>}</Card></View></Modal>
+}

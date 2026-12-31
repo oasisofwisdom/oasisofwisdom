@@ -1,3 +1,4 @@
+import {useAppTheme} from '../components/appearance';
 import React,{useEffect,useState} from 'react';
 import {Image,View,Text,useWindowDimensions} from 'react-native';
 import Svg,{Path,Circle,Defs,ClipPath,G} from 'react-native-svg';
@@ -9,7 +10,7 @@ import {readPortrait} from '../lib/portraits';
 import {Portrait} from '../components/portrait';
 import {Screen,Card,Txt,Empty,Button,C} from '../components/ui';
 const green='#234E3E',gold='#D5B671';
-export default function MembershipCard(){const a=useOasis(),[data,setData]=useState<Item|null>(null),[photos,setPhotos]=useState<Record<string,string|null>>({}),[error,setError]=useState(''),[retry,setRetry]=useState(0),width=Math.min(useWindowDimensions().width-40,400),scale=width/638,uid=a.account?.user_id;
+export default function MembershipCard(){useAppTheme();const a=useOasis(),[data,setData]=useState<Item|null>(null),[photos,setPhotos]=useState<Record<string,string|null>>({}),[error,setError]=useState(''),[retry,setRetry]=useState(0),width=Math.min(useWindowDimensions().width-40,400),scale=width/638,uid=a.account?.user_id;
  useEffect(()=>{if(!uid)return;let active=true;const ctrl=new AbortController();const timeout=setTimeout(()=>{ctrl.abort();if(active)setError('The card could not load in time. Check your connection and try again.')},15000);Promise.resolve(supabase.rpc('oasis_attendance',{action:'portal_card',payload:{}}).abortSignal(ctrl.signal)).then(async ({data:x,error:e})=>{if(e)throw e;if(!active||ctrl.signal.aborted)return;clearTimeout(timeout);setData({...x,owner:uid});const rows=await Promise.all((x?.dependants||[]).map(async (d:Item)=>[d.id,await readPortrait(d.id).catch(()=>null)]));if(active)setPhotos(Object.fromEntries(rows))}).catch(e=>{if(active&&!ctrl.signal.aborted){clearTimeout(timeout);setError(e.message||'Your membership card could not load.')}});return()=>{active=false;clearTimeout(timeout);ctrl.abort()}},[uid,retry]);
  if(!a.account)return <Screen><Empty>Sign in to view your membership card.</Empty><Button label="Sign in" onPress={()=>router.replace('/profile')}/></Screen>;
  const valid=data?.owner===uid?data:null,cards=[valid?.card,...(valid?.dependants||[])].filter(x=>x?.code);

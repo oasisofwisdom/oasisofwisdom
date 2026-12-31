@@ -3,10 +3,10 @@
     "name": "My Oasis",
     "slug": "my-oasis",
     "scheme": "myoasis",
-    "version": "1.7.0",
+    "version": "1.8.0",
     "orientation": "portrait",
     "icon": "./assets/my-oasis-app-icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "ng.com.oowbc.myoasis",
@@ -20,7 +20,7 @@
         "foregroundImage": "./assets/my-oasis-adaptive.png",
         "backgroundColor": "#16332D"
       },
-      "versionCode": 8,
+      "versionCode": 9,
       "googleServicesFile": "./google-services.json"
     },
     "web": {

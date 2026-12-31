@@ -1,1 +1,8 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+ <application>
+  <provider android:name="ng.com.oowbc.myoasis.pdf.OasisUpdateFileProvider" android:authorities="${applicationId}.oasisupdates" android:exported="false" android:grantUriPermissions="true">
+   <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/oasis_update_paths" />
+  </provider>
+ </application>
+</manifest>

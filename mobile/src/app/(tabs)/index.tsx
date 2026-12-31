@@ -1,3 +1,4 @@
+import {useAppTheme} from '../../components/appearance';
 import {time12} from '../../lib/event-time';
 import React from 'react';
 import {View,Pressable,ScrollView} from 'react-native';
@@ -9,7 +10,7 @@ import {validVideo} from '../../lib/api';
 import {audioFor} from '../../lib/media-match';
 import {Artwork} from '../../components/artwork';
 import {Portrait} from '../../components/portrait';
-export default function Home(){
+export default function Home(){useAppTheme();
  const a=useOasis(),profile=a.home?.profile,name=String(profile?.full_name||a.account?.display_name||'').trim().split(' ')[0];
  const hour=a.now.getHours(),greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
  const localMonthDay=String(a.now.getMonth()+1).padStart(2,'0')+'-'+String(a.now.getDate()).padStart(2,'0');

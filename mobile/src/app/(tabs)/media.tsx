@@ -1,3 +1,4 @@
+import {useAppTheme} from '../../components/appearance';
 import React,{useState,useMemo} from 'react';
 import {View,Pressable,Share,FlatList,RefreshControl,Platform} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -8,7 +9,7 @@ import {Item,validVideo,https,ops,mediaCount} from '../../lib/api';
 import {Artwork} from '../../components/artwork';
 import {sermonLink,videoFor} from '../../lib/sermons';
 import {audioFor} from '../../lib/media-match';
-export default function Media(){const a=useOasis();const [mode,setMode]=useState<'video'|'audio'>('audio'),[query,setQuery]=useState(''),[busy,setBusy]=useState('');
+export default function Media(){useAppTheme();const a=useOasis();const [mode,setMode]=useState<'video'|'audio'>('audio'),[query,setQuery]=useState(''),[busy,setBusy]=useState('');
  const rows:Item[]=mode==='video'?(a.data.media.videos||[]):(a.data.media.podcast_episodes||[]);
  const related=useMemo(()=>{const map=new Map<string,Item>();for(const x of a.data.media.videos||[]){const ep=audioFor(x,a.data.media.podcast_episodes||[]);if(ep)map.set(x.videoId,ep)}return map},[a.data.media.videos,a.data.media.podcast_episodes]);
  const playedLabel=(x:Item)=>mode==='video'?(a.played['video:'+x.videoId]?'Watched':''):(a.played['audio:'+x.id]?'Listened':'');

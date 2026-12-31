@@ -1,3 +1,4 @@
+import {useAppTheme} from '../components/appearance';
 import React,{useEffect,useState} from 'react';
 import {View,Share} from 'react-native';
 import {router,useLocalSearchParams} from 'expo-router';
@@ -5,7 +6,7 @@ import {useOasis} from '../lib/state';
 import {Screen,Title,Txt,Card,Label,C,Button,Empty,run,serif} from '../components/ui';
 import {devotional,publicCount,rpc,Item} from '../lib/api';
 import {devotionalLink} from '../lib/sermons';
-export default function Reader(){const {id,day}=useLocalSearchParams<{id:string,day?:string}>(),a=useOasis(),[detail,setItem]=useState<Item|undefined>();
+export default function Reader(){useAppTheme();const {id,day}=useLocalSearchParams<{id:string,day?:string}>(),a=useOasis(),[detail,setItem]=useState<Item|undefined>();
  const wantedDay=typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)?day:undefined;
  const [failed,setFailed]=useState(false),[retry,setRetry]=useState(0);
  const row=[...a.downloads.filter(d=>d.kind==='devotional').map(d=>d.item),a.data.dev.current,a.data.dev.selected,...(a.data.dev.archive||[])].find(x=>x&&(id?x.id===id:wantedDay&&x.publish_day===wantedDay));

@@ -1,3 +1,4 @@
+import {useAppTheme} from '../components/appearance';
 import React,{useState,useEffect} from 'react';
 import {View,Switch} from 'react-native';
 import {router} from 'expo-router';
@@ -6,7 +7,7 @@ import {supabase,ops} from '../lib/api';
 import {SITE} from '../lib/config';
 import {Screen,Card,Title,Txt,Button,Input,C,s,run,Label,openSite} from '../components/ui';
 import {Choice} from '../components/choice';
-export default function AuthAccount(){const a=useOasis(),[step,setStep]=useState<'signup'|'verify'|'request'>(a.needsAccount?'request':'signup'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[name,setName]=useState(''),[phone,setPhone]=useState(''),[code,setCode]=useState(''),[consent,setConsent]=useState(false),[contact,setContact]=useState(false),[intent,setIntent]=useState(''),[busy,setBusy]=useState(false);
+export default function AuthAccount(){useAppTheme();const a=useOasis(),[step,setStep]=useState<'signup'|'verify'|'request'>(a.needsAccount?'request':'signup'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[name,setName]=useState(''),[phone,setPhone]=useState(''),[code,setCode]=useState(''),[consent,setConsent]=useState(false),[contact,setContact]=useState(false),[intent,setIntent]=useState(''),[busy,setBusy]=useState(false);
  useEffect(()=>{if(!a.needsAccount)return;supabase.auth.getUser().then(({data})=>{setStep('request');const info=data.user?.user_metadata||{};setName(String(info.oasis_signup_name||''));setPhone(String(info.oasis_signup_phone||''));setEmail(data.user?.email||'')}).catch(()=>{})},[a.needsAccount]);
  const validPhone=phone.replace(/\D/g,'').length>=7&&phone.replace(/\D/g,'').length<=15;
  const work=(fn:()=>Promise<void>)=>{setBusy(true);void run(fn).finally(()=>setBusy(false))};

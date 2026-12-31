@@ -1,3 +1,4 @@
+import {useAppTheme} from '../components/appearance';
 import React,{useState} from 'react';
 import {View,Alert,Platform} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -7,7 +8,7 @@ import {useOasis} from '../lib/state';
 import {writePortrait,removePortrait} from '../lib/portraits';
 import {Portrait} from '../components/portrait';
 import {Screen,Card,Title,Txt,Button,Empty,C,run} from '../components/ui';
-export default function Photo(){const a=useOasis(),[selected,setSelected]=useState<string|null>(null),[busy,setBusy]=useState(false);
+export default function Photo(){useAppTheme();const a=useOasis(),[selected,setSelected]=useState<string|null>(null),[busy,setBusy]=useState(false);
  if(!a.account||!a.portraitMeta?.id)return <Screen><Empty>Profile pictures are available after your church membership has been verified and linked.</Empty></Screen>;
  const id=a.portraitMeta.id;
  async function choose(){const r=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:true,aspect:[1,1],quality:1});if(!r.canceled)setSelected(r.assets[0].uri)}

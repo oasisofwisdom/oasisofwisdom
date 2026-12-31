@@ -1,3 +1,4 @@
+import {useAppTheme} from '../components/appearance';
 import React,{useEffect,useState} from 'react';
 import {View,Switch,Linking,Platform} from 'react-native';
 import {router} from 'expo-router';
@@ -6,7 +7,7 @@ import {Screen,Card,Title,Txt,Label,Button,Empty,C,run,s,Icon} from '../componen
 import {connect,ops,Item} from '../lib/api';
 import {getAlertPrefs,setAlertPrefs,requestAlerts,defaults,AlertPrefs,clearPhoneAlerts,syncNativePush,nativeDeliveryReady,testNativePush} from '../lib/phone-alerts';
 import {noticeDay} from '../lib/sermons';
-export default function Inbox(){const a=useOasis(),uid=a.account?.user_id,[prefs,setPrefs]=useState<AlertPrefs>(defaults),[server,setServer]=useState<Item|null>(null),[busy,setBusy]=useState(false),[settings,setSettings]=useState(false);
+export default function Inbox(){useAppTheme();const a=useOasis(),uid=a.account?.user_id,[prefs,setPrefs]=useState<AlertPrefs>(defaults),[server,setServer]=useState<Item|null>(null),[busy,setBusy]=useState(false),[settings,setSettings]=useState(false);
  useEffect(()=>{if(!uid)return;let active=true;getAlertPrefs(uid).then(x=>{if(active)setPrefs(x)});connect('inbox').then(x=>{if(active)setServer({...x.preferences,contact:!!a.account?.contact_opt_in})}).catch(()=>{});return()=>{active=false}},[uid,a.account?.contact_opt_in]);
  const enable=()=>{if(!uid)return;setBusy(true);run(async()=>{const enabled=prefs.enabled?false:await requestAlerts();const next=await setAlertPrefs(uid,{...prefs,enabled,introduced:true});setPrefs(next);await syncNativePush(uid,next);if(!enabled){await clearPhoneAlerts();if(!prefs.enabled)throw Error('Notification permission is off. You can enable it in your phone settings.')}},undefined).finally(()=>setBusy(false))};
  function previews(value:boolean){if(!uid)return;void setAlertPrefs(uid,{...prefs,previews:value}).then(p=>{setPrefs(p);void syncNativePush(uid,p)})}

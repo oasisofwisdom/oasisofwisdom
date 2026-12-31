@@ -1,10 +1,11 @@
+import {useAppTheme} from '../../components/appearance';
 import React,{useState} from 'react';
 import {View,Image,Pressable,Linking} from 'react-native';
 import {router} from 'expo-router';
 import {useOasis} from '../../lib/state';
 import {C,Screen,Card,Title,Txt,Label,Icon,Button,Empty,Input,Section,run,s} from '../../components/ui';
 import {Item,library,publicCount} from '../../lib/api';
-export default function Word(){const a=useOasis(),[mode,setMode]=useState<'dev'|'lib'>('dev'),[query,setQuery]=useState(''),[busy,setBusy]=useState('');
+export default function Word(){useAppTheme();const a=useOasis(),[mode,setMode]=useState<'dev'|'lib'>('dev'),[query,setQuery]=useState(''),[busy,setBusy]=useState('');
  const devs=[a.data.dev.current,...(a.data.dev.archive||[])].filter((x,i,list)=>x&&list.findIndex(y=>y?.id===x.id)===i);
  const list:Item[]=mode==='dev'?devs:a.data.lib;
  return <Screen title="Grow" subtitle="Make room for Scripture, prayer and wisdom."><Card style={{backgroundColor:C.dark,borderColor:C.dark}}><Label><Txt color="#EAD39E" size={11} bold>YOUR DAILY QUIET TIME</Txt></Label><Title color="#fff" size={27}>{a.data.dev.current?.title||'Draw near to God'}</Title><Txt color="#CEDBCF">{a.data.dev.current?.scripture_ref||'Read published devotionals and church resources.'}</Txt>{a.data.dev.current&&<Button label={a.reading.dev[a.data.dev.current.id]?"Read again":"Read now"} onPress={()=>router.push({pathname:'/reader',params:{id:a.data.dev.current.id}})}/>}</Card>

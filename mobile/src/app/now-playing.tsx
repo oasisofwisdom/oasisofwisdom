@@ -1,3 +1,4 @@
+import {useAppTheme} from '../components/appearance';
 import React,{useState} from 'react';
 import {View,Pressable,Share,ScrollView,useWindowDimensions} from 'react-native';
 import Slider from '@react-native-community/slider';
@@ -10,7 +11,7 @@ import {ops,https} from '../lib/api';
 import {Artwork} from '../components/artwork';
 import {sermonLink,videoFor} from '../lib/sermons';
 const clock=(n:number)=>{const m=Math.max(0,Math.floor(n||0));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
-export default function NowPlaying(){const a=useOasis(),[seeking,setSeeking]=useState<number|null>(null),[speed,setSpeed]=useState(1),[busy,setBusy]=useState(false),{width:w,height:h}=useWindowDimensions();
+export default function NowPlaying(){useAppTheme();const a=useOasis(),[seeking,setSeeking]=useState<number|null>(null),[speed,setSpeed]=useState(1),[busy,setBusy]=useState(false),{width:w,height:h}=useWindowDimensions();
  if(!a.track)return <SafeAreaView style={{flex:1,backgroundColor:C.cream,padding:24,gap:16}}><Title>No sermon playing</Title><Button label="Browse messages" onPress={()=>router.replace('/media')}/></SafeAreaView>;
  const track=a.track,video=videoFor(track,a.data.media),duration=Math.max(0,a.audio.duration||0),position=seeking??Math.min(duration||Infinity,a.audio.currentTime||0);
  const next=()=>{const arr=a.data.media.podcast_episodes||[],i=arr.findIndex((x:any)=>x.id===track.id);if(i>=0&&arr[i+1])run(()=>a.play(arr[i+1]));};

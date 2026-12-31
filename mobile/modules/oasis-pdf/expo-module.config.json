@@ -1,6 +1,6 @@
 {
   "platforms": ["android"],
   "android": {
-    "modules": ["ng.com.oowbc.myoasis.pdf.OasisPdfModule"]
+    "modules": ["ng.com.oowbc.myoasis.pdf.OasisPdfModule", "ng.com.oowbc.myoasis.pdf.OasisUpdateModule"]
   }
 }

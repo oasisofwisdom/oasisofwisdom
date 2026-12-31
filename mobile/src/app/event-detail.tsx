@@ -1,3 +1,4 @@
+import {useAppTheme} from '../components/appearance';
 import React from 'react';
 import {Share} from 'react-native';
 import {router,useLocalSearchParams} from 'expo-router';
@@ -6,7 +7,7 @@ import {Screen,Title,Txt,Card,Button,Label,Empty,C,run} from '../components/ui';
 import {ops} from '../lib/api';
 import {time12,dateTime12} from '../lib/event-time';
 import {SITE} from '../lib/config';
-export default function EventDetail(){const a=useOasis(),{slug}=useLocalSearchParams<{slug:string}>();const x=a.data.content.find(x=>x.kind==='event'&&x.slug===slug);if(!x)return <Screen><Empty>Programme unavailable. Refresh the events page.</Empty></Screen>;
+export default function EventDetail(){useAppTheme();const a=useOasis(),{slug}=useLocalSearchParams<{slug:string}>();const x=a.data.content.find(x=>x.kind==='event'&&x.slug===slug);if(!x)return <Screen><Empty>Programme unavailable. Refresh the events page.</Empty></Screen>;
  const matching=a.programmes.filter(p=>p.calendar_event_slug===slug||p.event_slug===slug||String(p.title||'').trim().toLowerCase()===String(x.title).trim().toLowerCase()&&String(p.starts_at||'').slice(0,10)===x.start);
  const programme=matching.length===1?matching[0]:undefined;
  const registered=programme&&(a.home?.registrations||[]).some((r:any)=>r.programme_id===programme.id||r.event_id===programme.id);

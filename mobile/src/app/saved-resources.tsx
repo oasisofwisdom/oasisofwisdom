@@ -1,10 +1,11 @@
+import {useAppTheme} from '../components/appearance';
 import React,{useEffect,useState} from 'react';
 import {View,Alert} from 'react-native';
 import {router} from 'expo-router';
 import {useOasis} from '../lib/state';
 import {library,devotional,Item} from '../lib/api';
 import {Screen,Title,Txt,Card,Empty,Label,Button,C,run} from '../components/ui';
-export default function SavedResources(){const a=useOasis(),[books,setBooks]=useState<Item[]>([]),[devs,setDevs]=useState<Item[]>([]),[error,setError]=useState(''),[ready,setReady]=useState(false),uid=a.account?.user_id;
+export default function SavedResources(){useAppTheme();const a=useOasis(),[books,setBooks]=useState<Item[]>([]),[devs,setDevs]=useState<Item[]>([]),[error,setError]=useState(''),[ready,setReady]=useState(false),uid=a.account?.user_id;
  async function load(){setError('');try{const [b,d]=await Promise.all([library('saved'),devotional('member')]);setBooks(Array.isArray(b)?b:[]);setDevs((d?.items||[]).filter((x:Item)=>x.saved_at||x.read_at));setReady(true)}catch(e:any){setError(e.message)}}
  useEffect(()=>{if(!uid)return;let active=true;Promise.all([library('saved'),devotional('member')]).then(([b,d])=>{if(active){setBooks(Array.isArray(b)?b:[]);setDevs((d?.items||[]).filter((x:Item)=>x.saved_at||x.read_at));setReady(true)}}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[uid]);
  if(!uid)return <Screen><Empty>Sign in to see your saved resources.</Empty></Screen>;

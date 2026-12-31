@@ -1,3 +1,4 @@
+import {useAppTheme} from './appearance';
 import React,{useEffect,useRef,useState} from 'react';
 import {View,ActivityIndicator,Platform} from 'react-native';
 import {WebView} from 'react-native-webview';
@@ -11,7 +12,7 @@ import {useOasis} from '../lib/state';
 import {openPDF,makePDFViewer} from '../lib/publications';
 import {C,Title,Txt,IconButton,Button,Card,run,s} from '../components/ui';
 import {library,publicCount} from '../lib/api';
-export default function PDFWebReader(){const {id}=useLocalSearchParams<{id:string}>(),a=useOasis(),web=useRef<WebView>(null),[viewer,setViewer]=useState(''),[pdf,setPdf]=useState<File>(),[error,setError]=useState(''),[page,setPage]=useState(1),[total,setTotal]=useState(0),[zoom,setZoom]=useState(1),[retry,setRetry]=useState(0),[busy,setBusy]=useState(false);
+export default function PDFWebReader(){useAppTheme();const {id}=useLocalSearchParams<{id:string}>(),a=useOasis(),web=useRef<WebView>(null),[viewer,setViewer]=useState(''),[pdf,setPdf]=useState<File>(),[error,setError]=useState(''),[page,setPage]=useState(1),[total,setTotal]=useState(0),[zoom,setZoom]=useState(1),[retry,setRetry]=useState(0),[busy,setBusy]=useState(false);
  const download=a.downloads.find(x=>x.kind==='pdf'&&x.id===id),item=a.data.lib.find(x=>String(x.id)===id)||download?.item;
  useEffect(()=>{if(!item||Platform.OS==='web'||!a.readingReady)return;let active=true;let html:string;
  (async()=>{try{const f=await openPDF(item,download?.uri);if(active)setPdf(f);const saved=a.reading.pdf[id]?.page||1;html=await makePDFViewer(item,f,saved);if(!active)return;setPdf(f);setViewer(html);if(a.analytics)void publicCount('oasis_library_count',{p_kind:'open',p_id:id})}catch(e:any){if(active)setError(e.message)}})();
