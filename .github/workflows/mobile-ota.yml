@@ -1,0 +1,80 @@
+name: Publish approved My Oasis Android OTA update
+on:
+  push:
+    branches: [mobile-app]
+    paths: ['.github/mobile-ota-request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: oasis-android-ota-production
+  cancel-in-progress: false
+jobs:
+  validate-and-publish:
+    if: github.ref == 'refs/heads/mobile-app'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify approved source and native runtime compatibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,re,subprocess,os
+          from pathlib import Path
+          r=json.load(open('.github/mobile-ota-request.json'))
+          assert re.fullmatch(r'[a-f0-9]{40}',r['source_sha'])
+          assert r['channel']=='production'
+          assert 0<len(r['message'])<=250 and '\n' not in r['message'] and '\r' not in r['message']
+          source=r['source_sha']
+          a=json.load(open('mobile/app.json'))['expo']
+          assert a['android']['package']=='ng.com.oowbc.myoasis'
+          assert a['owner']=='oasisofwisdom'
+          assert a['extra']['eas']['projectId']=='43ae2c44-30c6-406a-93e5-394dc60b5119'
+          assert a['updates']['requestHeaders']['expo-channel-name']=='production'
+          assert a['runtimeVersion']=={'policy':'appVersion'}
+          tag='my-oasis-v'+a['version']
+          assert r['base_tag']==tag
+          latest=subprocess.check_output(['gh','release','view','--json','tagName','--jq','.tagName'],text=True).strip()
+          assert latest==tag, 'OTA must target the currently published signed release'
+          subprocess.check_call(['git','merge-base','--is-ancestor',source,'HEAD'])
+          subprocess.check_call(['git','diff','--quiet',source,'HEAD','--','mobile'])
+          # Only script and explicitly non-native asset changes can bypass an APK.
+          changed=subprocess.check_output(['git','diff','--name-only','--no-renames',tag,source,'--','mobile'],text=True).splitlines()
+          assert changed, 'No update content changed'
+          blocked=[p for p in changed if not p.startswith('mobile/src/') and not (p.startswith('mobile/assets/') and not re.match(r'mobile/assets/(my-oasis-app-icon|my-oasis-adaptive|oasis-icon|splash|icon)',p,re.I))]
+          assert not blocked, 'Native/dependency/config changes require a fresh signed APK: '+', '.join(blocked)
+          base=json.loads(subprocess.check_output(['git','show',tag+':mobile/app.json'],text=True))['expo']
+          for k in ['version','runtimeVersion','updates','plugins','android','ios','extra','owner']:
+              assert a.get(k)==base.get(k),'Native configuration changed: '+k
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: print('message='+r['message'],file=f)
+          print('Runtime '+a['version']+' verified against '+tag)
+          print('Allowed changed files: '+str(len(changed)))
+          PY
+        id: approval
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install locked dependencies and validate app code
+        working-directory: mobile
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm run lint
+      - name: Publish only the approved production Android bundle
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          CI: '1'
+          MESSAGE: ${{ steps.approval.outputs.message }}
+        run: |
+          set -euo pipefail
+          test -n "$EXPO_TOKEN"
+          npx --yes eas-cli@latest update --channel production --platform android --environment production --message "$MESSAGE" --non-interactive
