@@ -92,11 +92,17 @@ jobs:
           mkdir -p release
           "$signer_tool" sign --ks "$key" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out release/My-Oasis.apk "$apk"
           certificate="$(keytool -exportcert -keystore "$key" -alias "$KEY_ALIAS" -storepass:env KEYSTORE_PASSWORD | sha256sum | cut -d' ' -f1)"
-          actual="$("$signer_tool" verify --verbose --print-certs release/My-Oasis.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
-          test "$certificate" = "$actual"
+          echo "Keystore public certificate SHA-256: $certificate"
+          "$signer_tool" verify --verbose --print-certs release/My-Oasis.apk > "$RUNNER_TEMP/apk-signature-report.txt" || { cat "$RUNNER_TEMP/apk-signature-report.txt"; echo "::error::APK signature verifier failed"; exit 1; }
+          cat "$RUNNER_TEMP/apk-signature-report.txt"
+          actual="$(awk 'tolower($0) ~ /signer #1 certificate sha-256 digest:/ {sub(/^.*: /,"");gsub(/[^a-fA-F0-9]/,"");print tolower($0)}' "$RUNNER_TEMP/apk-signature-report.txt")"
+          if [ "$certificate" != "$actual" ]; then echo "::error::APK certificate did not match the expected production certificate"; exit 1; fi
+          echo "APK certificate matched."
           if gh release download --repo "$GITHUB_REPOSITORY" --pattern update.json --output "$RUNNER_TEMP/previous-update.json" 2>/dev/null; then
+            test -s "$RUNNER_TEMP/previous-update.json" || { echo "::error::Previous update metadata was empty"; exit 1; }
             jq -e --arg sha "$certificate" --argjson code "$EXPECTED_CODE" '.signerSha256==$sha and .versionCode<$code' "$RUNNER_TEMP/previous-update.json" >/dev/null
           fi
+          echo "Checking release metadata and APK size."
           CERTIFICATE="$certificate" python - <<'PY'
           import os,json,hashlib,pathlib
           config=json.load(open('built-source/mobile/app.json'))['expo']
