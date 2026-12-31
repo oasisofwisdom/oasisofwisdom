@@ -14,7 +14,7 @@ permissions:
 jobs:
   android-preview:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     defaults:
       run:
         working-directory: mobile
@@ -40,7 +40,26 @@ jobs:
       - name: Build self-contained internal APK
         run: |
           cd android
-          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86,x86_64
+      - name: Verify universal Android compatibility and update size
+        run: |
+          set -euo pipefail
+          apk="$(find android/app/build/outputs/apk/release -type f -name '*.apk' | head -1)"
+          test -f "$apk"
+          APK="$apk" python3 - <<'PY'
+          import os,zipfile
+          p=os.environ['APK']
+          with zipfile.ZipFile(p) as z:
+              libs={n.split('/')[1] for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')}
+              expected={'armeabi-v7a','arm64-v8a','x86','x86_64'}
+              assert expected <= libs, f'Missing architectures: {expected-libs}'
+              for abi in expected:
+                  assert f'lib/{abi}/libreactnative.so' in z.namelist(), f'Missing React Native for {abi}'
+              print('Supported native architectures:', ', '.join(sorted(libs)))
+          size=os.stat(p).st_size
+          print('Universal APK size:',size)
+          assert size <= 100*1024*1024, 'Universal APK exceeds the existing OTA updater limit'
+          PY
       - name: Register the actual embedded bundle for small OTA patches
         if: github.ref == 'refs/heads/mobile-app'
         env:
@@ -69,9 +88,53 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  android-screen-smoke:
+    needs: android-preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: My-Oasis-Android-Preview
+          path: preview
+      - name: Boot Android simulator
+        run: |
+          set -euo pipefail
+          if [ ! -e /dev/kvm ]; then
+            echo "::warning::Host lacks KVM; screen tests require a hardware accelerated Android simulator."
+            echo "OASIS_SKIP_SMOKE=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          sudo chmod 666 /dev/kvm
+          sdkmanager --install 'emulator' 'system-images;android-35;google_apis;x86_64'
+          echo no | avdmanager create avd --force --name oasis-smoke --package 'system-images;android-35;google_apis;x86_64'
+          nohup "$ANDROID_HOME/emulator/emulator" -avd oasis-smoke -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 2048 -cores 2 > "$RUNNER_TEMP/emu.log" 2>&1 &
+          timeout 180 adb wait-for-device
+          for i in $(seq 1 90); do
+            [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+            sleep 3
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          adb shell input keyevent 82
+      - name: Test small phone, normal phone and tablet
+        if: env.OASIS_SKIP_SMOKE != '1'
+        run: |
+          apk="$(find preview -name '*.apk' -type f | head -1)"
+          bash mobile/scripts/android-screen-smoke.sh "$apk" "$RUNNER_TEMP/screen-smoke"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: My-Oasis-Android-Screen-Checks
+          path: |
+            ${{ runner.temp }}/screen-smoke/
+            ${{ runner.temp }}/emu.log
+          if-no-files-found: warn
+          retention-days: 14
+
   publish-signed-release:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/mobile-app' }}
-    needs: android-preview
+    needs: [android-preview, android-screen-smoke]
     runs-on: ubuntu-latest
     permissions:
       contents: write

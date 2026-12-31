@@ -18,7 +18,7 @@ export async function getChapter(code:string,chapter:number,version:Version){con
  if(!data&&Platform.OS!=='web'){const f=localFile(name);if(f.exists){try{data=decode(await f.bytes());validate(name,version,data)}catch{data=undefined;try{f.delete()}catch{}}}}
  if(!data){try{const cached=await AsyncStorage.getItem('bible-chunk:'+name);if(cached)data=JSON.parse(cached)}catch{}}
  if(!data){const bytes=await fetchChunk(name);data=decode(bytes);validate(name,version,data);if(Platform.OS!=='web'){/* Reading a chapter is not a full-version download; only explicit downloads persist all files. */}}
- if(!data)throw Error('No Bible data');memory.delete(name);memory.set(name,data);if(memory.size>3)memory.delete(memory.keys().next().value!);
+ if(!data)throw Error('No Bible data');memory.delete(name);memory.set(name,data);if(memory.size>(Platform.OS==='android'?2:3))memory.delete(memory.keys().next().value!);
  const verses=data[code]?.[chapter-1];if(!Array.isArray(verses)||!verses.length)throw Error('This chapter is unavailable.');return verses;
 }
 export function downloadedVersions():Version[]{if(Platform.OS==='web')return [];return (Object.keys(versions) as Version[]).filter(v=>filesFor(v).every(f=>{try{return localFile(f).exists&&localFile(f).size>0}catch{return false}}))}

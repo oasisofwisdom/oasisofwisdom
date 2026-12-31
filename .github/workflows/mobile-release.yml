@@ -123,8 +123,11 @@ jobs:
           assert v==os.environ['EXPECTED_VERSION'] and code==int(os.environ['EXPECTED_CODE'])
           assert config['android']['package']=='ng.com.oowbc.myoasis'
           assert 1000000<=apk.stat().st_size<=100*1024*1024
+          import zipfile
+          with zipfile.ZipFile(apk) as z:
+              assert {'armeabi-v7a','arm64-v8a','x86','x86_64'} <= {n.split('/')[1] for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')}
           metadata=dict(version=v,versionCode=code,minimumVersionCode=0,
-              notes=['One-time signed APK enabling smaller over-the-air app updates','Bundle-diff patch support and automatic update checks','Restart when convenient after small updates download','Existing leadership, Bible and membership features retained'],
+              notes=['Universal Android processor support (32-bit and 64-bit ARM and x86)','Responsive compact phone, tablet and foldable layouts','Landscape sermon video playback','Lower-memory PDF reading and faster media / resource scrolling','Existing accounts, downloads and OTA updates retained'],
               url=f'https://github.com/oasisofwisdom/oasisofwisdom/releases/download/my-oasis-v{v}/My-Oasis.apk',
               sha256=hashlib.sha256(apk.read_bytes()).hexdigest(),signerSha256=os.environ['CERTIFICATE'],size=apk.stat().st_size)
           pathlib.Path('release/update.json').write_text(json.dumps(metadata,indent=2))
