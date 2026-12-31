@@ -1,7 +1,7 @@
 // RFC 8291 encrypted preview payloads; fallback is a generic alert for private notices.
 import { encryptPush } from "./encrypt.mjs";
 import { parseEpisodes, parsePodcastCatalogue } from "./rss.mjs";
-import { parseYouTubePage, parseLivePage, parsePodcastPlaylist, PODCAST_PLAYLIST } from "./video.mjs";
+import { parseYouTubePage, parseLivePage, resolveLiveStatus, parsePodcastPlaylist, PODCAST_PLAYLIST } from "./video.mjs";
 // VAPID keypair is generated server-side, and private JWK is never returned to browsers.
 const enc=new TextEncoder();
 const b64url=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
@@ -41,9 +41,12 @@ Deno.serve(async(req:Request)=>{
     // If classification fails, preserve the existing uploads and retry on the next poll.
     for(const result of [streams,podcastPlaylist.status==="fulfilled"?uploads:null])if(result?.status==="fulfilled")for(const v of result.value)if(!excluded.has(v.id))videos.set(v.id,v);
     const active=streams.status==="fulfilled"?streams.value.find(v=>v.live):null;
-    let live:any=livePage.status==="fulfilled"?livePage.value:null;
-    if((!live||live.status==="channel")&&active){try{const verified=parseLivePage(await get("https://www.youtube.com/watch?v="+active.id+"&hl=en"));live=verified.status==="channel"?null:verified}catch{live=null}}
-    if(live?.status==="channel")live=streams.status==="fulfilled"?{status:"offline"}:null;
+    const handle=livePage.status==="fulfilled"?livePage.value:null;
+    let watch:any=null;
+    if(active&&!(handle?.status==="live"&&handle.id===active.id)){
+     try{watch=parseLivePage(await get("https://www.youtube.com/watch?v="+active.id+"&hl=en"))}catch{/* The verified channel's current LIVE badge is a positive signal. */}
+    }
+    const live:any=resolveLiveStatus(handle,active,watch)??(handle?.status==="channel"&&streams.status==="fulfilled"?{status:"offline"}:null);
     if(live?.status==="live")videos.set(live.id,{id:live.id,title:live.title,published:live.published||new Date().toISOString(),source:"streams",live:true});
     await rpc("media_ingest",{videos:[...videos.values()].slice(0,100),live,streams_ok:streams.status==="fulfilled",uploads_ok:uploads.status==="fulfilled"&&podcastPlaylist.status==="fulfilled",podcast_ids:podcastIds,podcast_playlist_ok:podcastPlaylist.status==="fulfilled"});
    })()
