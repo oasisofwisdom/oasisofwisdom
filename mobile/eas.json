@@ -17,6 +17,16 @@
         "buildType": "app-bundle"
       },
       "channel": "production"
+    },
+    "ios-simulator": {
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      },
+      "channel": "ios-preview",
+      "env": {
+        "OASIS_IOS_SIMULATOR": "1"
+      }
     }
   }
 }

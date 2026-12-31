@@ -1,6 +1,17 @@
 {
-  "platforms": ["android"],
+  "platforms": [
+    "apple",
+    "android"
+  ],
   "android": {
-    "modules": ["ng.com.oowbc.myoasis.pdf.OasisPdfModule", "ng.com.oowbc.myoasis.pdf.OasisUpdateModule"]
+    "modules": [
+      "ng.com.oowbc.myoasis.pdf.OasisPdfModule",
+      "ng.com.oowbc.myoasis.pdf.OasisUpdateModule"
+    ]
+  },
+  "apple": {
+    "modules": [
+      "OasisPdfModule"
+    ]
   }
 }

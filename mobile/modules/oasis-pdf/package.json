@@ -2,5 +2,5 @@
   "name": "oasis-pdf",
   "version": "1.0.0",
   "private": true,
-  "description": "My Oasis Android offline PDF rendering"
+  "description": "My Oasis native offline PDF rendering"
 }

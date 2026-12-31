@@ -6,7 +6,7 @@ import {checkUpdate,downloadUpdate,type Update} from '../lib/updates';
 import {Button,Card,Title,Txt,C} from './ui';
 export function UpdateGate(){
  const [update,setUpdate]=useState<Update|null>(null),[busy,setBusy]=useState(false),[permission,setPermission]=useState(false),[otaDismissed,setOtaDismissed]=useState(false);
- const ota=Updates.useUpdates(),smallReady=Platform.OS==='android'&&!__DEV__&&Updates.isEnabled&&ota.isUpdatePending&&!otaDismissed;
+ const ota=Updates.useUpdates(),smallReady=(Platform.OS==='android'||Platform.OS==='ios')&&!__DEV__&&Updates.isEnabled&&ota.isUpdatePending&&!otaDismissed;
  useEffect(()=>{let live=true,busyCheck=false;const run=async()=>{if(busyCheck)return;busyCheck=true;try{const u=await checkUpdate();if(!live||!u)return;const dismissed=Number(await AsyncStorage.getItem('oasis-update-dismissed:'+u.versionCode)||0);if(live&&(u.mandatory||Date.now()-dismissed>86400000))setUpdate(u)}catch{}finally{busyCheck=false}};void run();const sub=AppState.addEventListener('change',x=>{if(x==='active')void run()});return()=>{live=false;sub.remove()}},[]);
  async function install(){if(!update||busy)return;setBusy(true);try{const r=await downloadUpdate(update);setPermission(r==='permission');if(r==='installer'&&!update.mandatory)setUpdate(null)}catch(e:any){Alert.alert('Unable to update',e.message||'Try again later.')}finally{setBusy(false)}}
  function later(){if(!update||update.mandatory)return;void AsyncStorage.setItem('oasis-update-dismissed:'+update.versionCode,String(Date.now()));setUpdate(null)}
