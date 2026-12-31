@@ -27,10 +27,10 @@ export function OasisProvider({children}:{children:React.ReactNode}){
  const [account,setAccount]=useState<Item|null>(null),[home,setHome]=useState<Item|null>(null),[inbox,setInbox]=useState<Item[]>([]),[programmes,setProgrammes]=useState<Item[]>([]),[activity,setActivity]=useState<Item|null>(null),[bbc,setBbc]=useState<Item[]>([]);
  const [needsAccount,setNeedsAccount]=useState(false),[authReady,setAuthReady]=useState(false),[offlineAccount,setOfflineAccount]=useState(false),[portrait,setPortrait]=useState<string|null>(null),[portraitMeta,setPortraitMeta]=useState<Item|null>(null);
  const [authError,setAuthError]=useState(''),[mfa,setMfa]=useState<string|null>(null),[authBusy,setAuthBusy]=useState(false);
- const [downloads,setDownloads]=useState<Download[]>([]),[track,setTrack]=useState<Item|null>(null),[now,setNow]=useState(new Date()),[analytics,setAnalyticsState]=useState(true);
+ const [downloads,setDownloads]=useState<Download[]>([]),[track,setTrack]=useState<Item|null>(null),[now,setNow]=useState(new Date()),[analytics,setAnalyticsState]=useState(false);
  const dataRef=useRef(empty),downloadRef=useRef<Download[]>([]),generation=useRef(0),authInFlight=useRef(false),refreshing=useRef(false),cachedMember=useRef<OfflineMember|null>(null),restored=useRef(false);
  const player=useAudioPlayer(null,{updateInterval:1000}),audio=useAudioPlayerStatus(player);
- const analyticsRef=useRef(true),tracked=useRef(false);
+ const analyticsRef=useRef(false),tracked=useRef(false);
  const playRequest=useRef(0),activePosition=useRef<{key:string;id:string;ready:boolean;last:number;finished:boolean}|null>(null),positionWrites=useRef(Promise.resolve());
  const readingState=useReading(String(account?.user_id||'guest'));
  const {played,markPlayed}=usePlayed(String(account?.user_id||'guest'));
@@ -76,7 +76,7 @@ export function OasisProvider({children}:{children:React.ReactNode}){
  async function logout(){if(account?.user_id&&offlineAccount)throw Error('Connect to the internet to sign out securely.');if(account?.user_id)await unregisterNativePush(account.user_id).catch(()=>{});generation.current++;clearMember();setAuthError('');await memberStorage.removeItem(memberCacheKey).catch(()=>{});await supabase.auth.signOut({scope:'local'})}
  useEffect(()=>{
   let active=true;
-  (async()=>{try{const [c,d,a,m]=await Promise.all([AsyncStorage.getItem('oasis-public-v1'),AsyncStorage.getItem('oasis-downloads-v1'),AsyncStorage.getItem('oasis-analytics'),readMemberCache()]);if(!active)return;if(!restored.current){restored.current=true;if(m){cachedMember.current=m;showCachedMember();setAuthReady(true)}}if(c){dataRef.current=JSON.parse(c);setData(dataRef.current)}if(d){downloadRef.current=JSON.parse(d);setDownloads(downloadRef.current)}if(a==='false'){setAnalyticsState(false);analyticsRef.current=false}}catch{}if(active){void refresh();void refreshMember()}})();
+  (async()=>{try{const [c,d,a,m]=await Promise.all([AsyncStorage.getItem('oasis-public-v1'),AsyncStorage.getItem('oasis-downloads-v1'),AsyncStorage.getItem('oasis-analytics'),readMemberCache()]);if(!active)return;if(!restored.current){restored.current=true;if(m){cachedMember.current=m;showCachedMember();setAuthReady(true)}}if(c){dataRef.current=JSON.parse(c);setData(dataRef.current)}if(d){downloadRef.current=JSON.parse(d);setDownloads(downloadRef.current)}setAnalyticsState(a!=='false');analyticsRef.current=a!=='false'}catch{}if(active){void refresh();void refreshMember()}})();
   const timer=setInterval(()=>{setNow(new Date());if(AppState.currentState==='active'){void refresh();if(cachedMember.current)void refreshMember()}},60000);
   const sub=AppState.addEventListener('change',s=>{if(s==='active'){setNow(new Date());void refresh();void refreshMember()}});
   const {data:{subscription}}=supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){generation.current++;clearMember()}});
@@ -98,7 +98,7 @@ export function OasisProvider({children}:{children:React.ReactNode}){
   // Wait for the new source to load before seeking. Never play the old recording or apply its position to the new one.
   await new Promise(r=>setTimeout(r,250));const deadline=Date.now()+20000;while(request===playRequest.current&&(!player.isLoaded||!(player.duration>0))&&Date.now()<deadline)await new Promise(r=>setTimeout(r,200));
   if(request!==playRequest.current)return;if(!player.isLoaded||!(player.duration>0)){activePosition.current=null;setTrack(null);throw Error('The audio could not load. Check your connection and try again.')}
-  await positionWrites.current.catch(()=>{});const saved=resumePosition(await retrievePosition(key),player.duration);if(request!==playRequest.current)return;await player.seekTo(saved);if(request!==playRequest.current)return;activePosition.current={key,id,ready:true,last:saved,finished:false};player.setActiveForLockScreen(true,{title:item.title,artist:'Oasis of Wisdom Bible Church',albumTitle:'Oasis Sermons',artworkUrl:artworkFor(item,data.media,'audio')});player.play();
+  await positionWrites.current.catch(()=>{});const saved=resumePosition(await retrievePosition(key),player.duration);if(request!==playRequest.current)return;await player.seekTo(saved);void AsyncStorage.setItem('oasis-audio-recent:'+scope,id);if(request!==playRequest.current)return;activePosition.current={key,id,ready:true,last:saved,finished:false};player.setActiveForLockScreen(true,{title:item.title,artist:'Oasis of Wisdom Bible Church',albumTitle:'Oasis Sermons',artworkUrl:artworkFor(item,data.media,'audio')});player.play();
  }
  function stop(){++playRequest.current;savePosition(true);activePosition.current=null;player.pause();player.setActiveForLockScreen(false);setTrack(null)}
  async function saveOffline(kind:Download['kind'],item:Item){

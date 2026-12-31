@@ -3,7 +3,7 @@
     "name": "My Oasis",
     "slug": "my-oasis",
     "scheme": "myoasis",
-    "version": "1.8.0",
+    "version": "1.9.0",
     "orientation": "portrait",
     "icon": "./assets/my-oasis-app-icon.png",
     "userInterfaceStyle": "automatic",
@@ -20,8 +20,25 @@
         "foregroundImage": "./assets/my-oasis-adaptive.png",
         "backgroundColor": "#16332D"
       },
-      "versionCode": 9,
-      "googleServicesFile": "./google-services.json"
+      "versionCode": 10,
+      "googleServicesFile": "./google-services.json",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "www.oowbc.com.ng",
+              "pathPrefix": "/app/open"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -54,6 +71,14 @@
           "photosPermission": "Select a profile picture for your My Oasis membership card.",
           "cameraPermission": "Allow My Oasis to scan church attendance QR codes.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Allow My Oasis to add church programmes to your calendar.",
+          "writeOnlyCalendarPermission": "Allow My Oasis to add church programmes to your calendar.",
+          "writeOnlyAccess": true
         }
       ]
     ]

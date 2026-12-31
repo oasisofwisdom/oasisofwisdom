@@ -1,5 +1,6 @@
 import {Item,https,validVideo} from './api';
 import {SITE} from './config';
+import {appLink} from './app-links';
 import {audioFor} from './media-match';
 export function videoFor(item:Item|undefined,media:Item){if(!item)return null;if(validVideo(item.youtubeId))return {videoId:item.youtubeId,title:item.title};const linked=(media.videos||[]).filter((v:Item)=>validVideo(v.videoId)&&audioFor(v,[item])?.id===item.id);return linked.length===1?linked[0]:null}
 export function videoArtwork(id:string){return 'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg'}
@@ -15,9 +16,9 @@ export function artworkFor(item:Item|undefined,media:Item,kind:'audio'|'video') 
  return validVideo(item.videoId)?videoArtwork(item.videoId):undefined;
 }
 export function sermonLink(kind:'audio'|'video',item:Item){
- if(kind==='video'&&validVideo(item.videoId))return SITE+'/media/#video='+item.videoId;
- if(kind==='audio'&&https(item.audio))return SITE+'/media/#saved='+encodeURIComponent(item.audio)+'&title='+encodeURIComponent(item.title||'Oasis sermon');
+ if(kind==='video'&&validVideo(item.videoId))return appLink('video',{id:item.videoId});
+ if(kind==='audio'&&https(item.audio))return appLink('audio',{id:String(item.id)});
  return SITE+'/media/';
 }
-export function devotionalLink(date:string){return SITE+'/resources/devotionals/?date='+encodeURIComponent(date)}
+export function devotionalLink(date:string){return appLink('devotional',{day:date})}
 export function noticeDay(value:unknown){const d=new Date(String(value||''));if(!Number.isFinite(d.valueOf()))return '';const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);return ['year','month','day'].map(k=>parts.find(p=>p.type===k)?.value).join('-')}
