@@ -468,9 +468,9 @@ async function restoreListeningDocument(){
  if(!listeningRoute(new URL(location.href)))return;
  let has=false;try{has=!!sessionStorage.getItem('oasis-podcast-handoff-v1')}catch{}if(!has)return;
  if(!window.OasisMedia){
-  const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/sermon-player.css?v=20261229maint1';document.head.append(css);
+  const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/sermon-player.css?v=20261231notes1';document.head.append(css);
   const mediaCss=document.createElement('link');mediaCss.rel='stylesheet';mediaCss.href='/assets/media-presentation.css?v=20261229maint1';document.head.append(mediaCss);
-  await loadListeningScript('/assets/media.js?v=20261230media3');
+  await loadListeningScript('/assets/media.js?v=20261231notes1');
  }
  await window.OasisMedia?.restore(settings,'/');
 }
@@ -480,13 +480,13 @@ async function ensureListeningPage(next){
  if(['media','live','library'].includes(next)){if(!document.querySelector('link[href*="digital-library.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/digital-library.css?v=20261229maint1';document.head.append(css)}if(!window.OasisDigitalLibrary)await loadListeningScript('/assets/digital-library.js?v=20261229maint1')}
  if(['bible','bible-plan'].includes(next)&&!window.OasisBible){await loadListeningScript('/assets/bible-data.js?v=20261229maint1');await loadListeningScript('/assets/bible.js?v=20261229maint1');if(!window.OasisBible)throw Error('Bible reader unavailable')}
 }
-function closeListeningDialogs(){document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('#navigation')?.classList.remove('open');$('#menu')?.setAttribute('aria-expanded','false')}
+function closeListeningDialogs(){document.querySelectorAll('dialog[open]:not(#sermon-video-dialog)').forEach(d=>d.close());$('#navigation')?.classList.remove('open');$('#menu')?.setAttribute('aria-expanded','false')}
 async function navigateListening(u,next,push){
  if(softBusy)return;softBusy=true;
  try{
   await ensureListeningPage(next);
   if(push){if(!softDocument){history.replaceState({...history.state,oasisListening:true},'');softDocument=true}history.pushState({oasisListening:true},'',u.href)}
-  window.OasisMedia?.unmount();if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null}
+  window.OasisMedia?.minimizeVideo?.();window.OasisMedia?.unmount();if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null}
   closeListeningDialogs();root='/';page=next;document.body.dataset.page=next;if(memberMediaReturn)memberMediaReturn.hidden=!u.pathname.startsWith('/member/media');
   document.title=(listeningTitles[next]||'Oasis')+' | Oasis of Wisdom Bible Church';
   window.OasisAnalytics?.onNavigate();

@@ -14,3 +14,24 @@ header{border-bottom:0;padding:calc(env(safe-area-inset-top) + 12px) 20px 10px}.
 
 /* Inline scripture actions, without leaving the reading position. */
 .verse-inline{display:grid;gap:10px;margin:0 0 10px;padding:14px;border:1px solid var(--line,#72806a);border-radius:12px;background:var(--light,#253c32)}.verse-inline[hidden],.verse-inline [hidden]{display:none!important}.verse-inline .swatches{display:flex;flex-wrap:wrap;gap:6px}.verse-inline .actions{flex-wrap:wrap}.verse-inline textarea{min-height:100px;width:100%}.verse-inline small{white-space:normal}.card details{display:grid;gap:10px}.card details[open]>summary{margin-bottom:12px}.card details>input,.card details>select,.card details>textarea,.card details>button,.card details>label{margin:5px 0}.card summary{cursor:pointer;font-weight:600}
+
+
+/* Persistent embedded video — keep the same iframe mounted as navigation changes. */
+.persistent-video{position:fixed;z-index:7;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));width:min(340px,calc(100vw - 24px));padding:7px;background:var(--paper);border:1px solid var(--line);border-radius:15px;box-shadow:0 10px 35px #0007;display:grid;gap:7px}
+.persistent-video[hidden],.persistent-video button[hidden]{display:none}
+.persistent-video-head{display:flex;gap:6px;align-items:center}.persistent-video-head strong{flex:1;min-width:0;font-size:12px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.persistent-video-head button{min-height:36px;padding:6px 9px;font-size:12px}
+.persistent-video-frame{min-height:200px;aspect-ratio:16/9;background:#000;border-radius:9px;overflow:hidden}
+.persistent-video-frame iframe{display:block;width:100%;height:100%;min-height:200px;aspect-ratio:auto;border-radius:0}
+.persistent-video.expanded{position:sticky;top:calc(67px + env(safe-area-inset-top));right:auto;bottom:auto;width:min(680px,calc(100% - 24px));margin:8px auto;z-index:3;box-shadow:none}
+body.video-active:not([data-view="video"]) main{padding-bottom:calc(390px + env(safe-area-inset-bottom))}
+body.video-active #player{display:none}
+.sermon-note-composer textarea{min-height:125px;max-height:220px;font-size:16px;overflow:auto;scroll-margin:14px}
+body.writing-sermon-note nav,body.writing-sermon-note #player{display:none}
+body.writing-sermon-note main{padding-bottom:calc(120px + var(--note-keyboard-inset,0px));}
+body.writing-sermon-note header{position:relative}
+body.writing-sermon-note .persistent-video.expanded{top:0}
+body.writing-sermon-note .persistent-video.expanded .persistent-video-frame{aspect-ratio:auto;height:200px}
+body.writing-sermon-note .persistent-video:not(.expanded){bottom:auto;top:0}
+body.writing-sermon-note .sermon-note-composer textarea{scroll-margin-top:230px;scroll-margin-bottom:calc(12px + var(--note-keyboard-inset,0px));}
+@media(max-width:380px){.persistent-video{right:8px;width:calc(100vw - 16px)}.persistent-video-head button{padding:5px 7px}}
