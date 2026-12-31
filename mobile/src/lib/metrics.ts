@@ -1,6 +1,6 @@
 import {Platform} from 'react-native';
 import {rpc} from './api';
-const version='1.9.0';
+const version='1.9.1';
 let enabled=false;
 const recent=new Map<string,number>();
 export function setMetricConsent(value:boolean){enabled=value}
