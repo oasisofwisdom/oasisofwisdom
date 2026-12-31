@@ -14,11 +14,16 @@ jobs:
   upload:
     if: github.ref == 'refs/heads/ios-preparation'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check Appetize credential is configured
+        env:
+          APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+        run: |
+          test -n "$APPETIZE_API_TOKEN" || { echo "::error::APPETIZE_API_TOKEN is missing."; exit 1; }
       - name: Verify exact simulator build and successful launch
         id: request
         env:
@@ -28,7 +33,16 @@ jobs:
           req=.github/ios-appetize-request.json
           run="$(jq -er '.run_id | select(type=="number" and .>0)' "$req")"
           source="$(jq -er '.source_sha | select(test("^[a-f0-9]{40}$"))' "$req")"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$source" --arg repo "$GITHUB_REPOSITORY" '.head_branch=="ios-preparation" and .head_sha==$sha and .head_repository.full_name==$repo and .status=="completed" and .conclusion=="success" and (.path|split("@")[0])==".github/workflows/ios-simulator.yml"' >/dev/null
+          for attempt in $(seq 1 105); do
+            build="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run")"
+            printf '%s' "$build" | jq -e --arg sha "$source" --arg repo "$GITHUB_REPOSITORY" '.head_branch=="ios-preparation" and .head_sha==$sha and .head_repository.full_name==$repo and (.path|split("@")[0])==".github/workflows/ios-simulator.yml"' >/dev/null
+            if [ "$(printf '%s' "$build" | jq -r .status)" = completed ]; then
+              printf '%s' "$build" | jq -e '.conclusion=="success"' >/dev/null || { echo "::error::The requested simulator build failed; nothing uploaded."; exit 1; }
+              break
+            fi
+            if [ "$attempt" -eq 105 ]; then echo "::error::Timed out waiting for simulator build."; exit 1; fi
+            sleep 20
+          done
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" | jq -e '[.jobs[] | select(.name=="ios-simulator" and .conclusion=="success") | .steps[] | select(.name=="Launch and capture simulator" and .conclusion=="success")] | length==1' >/dev/null
           echo "run_id=$run" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
