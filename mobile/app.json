@@ -3,7 +3,7 @@
     "name": "My Oasis",
     "slug": "my-oasis",
     "scheme": "myoasis",
-    "version": "1.9.3",
+    "version": "1.9.4",
     "orientation": "portrait",
     "icon": "./assets/my-oasis-app-icon.png",
     "userInterfaceStyle": "automatic",
@@ -20,7 +20,7 @@
         "foregroundImage": "./assets/my-oasis-adaptive.png",
         "backgroundColor": "#16332D"
       },
-      "versionCode": 13,
+      "versionCode": 14,
       "googleServicesFile": "./google-services.json",
       "intentFilters": [
         {
@@ -80,7 +80,27 @@
           "writeOnlyCalendarPermission": "Allow My Oasis to add church programmes to your calendar.",
           "writeOnlyAccess": true
         }
-      ]
-    ]
+      ],
+      "expo-updates"
+    ],
+    "owner": "oasisofwisdom",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "enabled": true,
+      "url": "https://u.expo.dev/43ae2c44-30c6-406a-93e5-394dc60b5119",
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      },
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "enableBsdiffPatchSupport": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "43ae2c44-30c6-406a-93e5-394dc60b5119"
+      }
+    }
   }
 }
