@@ -41,6 +41,27 @@ jobs:
         run: |
           cd android
           ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+      - name: Register the actual embedded bundle for small OTA patches
+        if: github.ref == 'refs/heads/mobile-app'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          CI: '1'
+        run: |
+          set -euo pipefail
+          if ! node -e 'const a=require("./app.json").expo;process.exit(a.updates?.url && a.extra?.eas?.projectId ? 0 : 1)'; then
+            echo "This build does not support Expo Update."
+            exit 0
+          fi
+          test -n "$EXPO_TOKEN" || { echo "::error::Expo token missing; cannot register embedded bundle."; exit 1; }
+          apk="$(find android/app/build/outputs/apk/release -type f -name '*.apk' | head -1)"
+          test -f "$apk"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          unzip -p "$apk" assets/index.android.bundle > "$tmp/index.android.bundle"
+          unzip -p "$apk" assets/app.manifest > "$tmp/app.manifest"
+          test -s "$tmp/index.android.bundle" && test -s "$tmp/app.manifest"
+          npx --yes eas-cli@latest update:embedded:upload --platform android --bundle "$tmp/index.android.bundle" --manifest "$tmp/app.manifest" --channel production --non-interactive
+          npx --yes eas-cli@latest update:embedded:list --platform android --channel production --non-interactive --json
       - uses: actions/upload-artifact@v4
         with:
           name: My-Oasis-Android-Preview
