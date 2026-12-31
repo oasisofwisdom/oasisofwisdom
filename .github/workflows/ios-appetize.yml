@@ -1,0 +1,64 @@
+name: Upload verified iOS simulator to Appetize
+on:
+  push:
+    branches: [ios-preparation]
+    paths: ['.github/ios-appetize-request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: oasis-appetize-preview-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/ios-preparation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact simulator build and successful launch
+        id: request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          req=.github/ios-appetize-request.json
+          run="$(jq -er '.run_id | select(type=="number" and .>0)' "$req")"
+          source="$(jq -er '.source_sha | select(test("^[a-f0-9]{40}$"))' "$req")"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$source" --arg repo "$GITHUB_REPOSITORY" '.head_branch=="ios-preparation" and .head_sha==$sha and .head_repository.full_name==$repo and .status=="completed" and .conclusion=="success" and (.path|split("@")[0])==".github/workflows/ios-simulator.yml"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" | jq -e '[.jobs[] | select(.name=="ios-simulator" and .conclusion=="success") | .steps[] | select(.name=="Launch and capture simulator" and .conclusion=="success")] | length==1' >/dev/null
+          echo "run_id=$run" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: My-Oasis-iOS-Appetize
+          run-id: ${{ steps.request.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: preview
+      - name: Upload simulator ZIP to the church Appetize account
+        env:
+          APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$APPETIZE_API_TOKEN" || { echo "::error::Appetize API token is not configured."; exit 1; }
+          file=preview/My-Oasis-iOS-Simulator.zip
+          test -s "$file"
+          unzip -Z1 "$file" | grep -E '(^|/)MyOasis\.app/Info\.plist$' >/dev/null
+          response="$(mktemp)"
+          trap 'rm -f "$response"' EXIT
+          # Never print the token, response, or share identifier in public logs.
+          status="$(curl --silent --show-error --max-time 900 --output "$response" --write-out '%{http_code}' \
+            --header "X-API-KEY: $APPETIZE_API_TOKEN" \
+            --form "file=@$file;type=application/zip" --form 'platform=ios' --form 'fileType=zip' \
+            --form 'note=My Oasis v1.9.5 iOS preview (guest or test account only)' \
+            --form 'timeout=60' 'https://api.appetize.io/v1/apps')"
+          case "$status" in
+            2??) ;;
+            *) echo "::error::Appetize upload returned HTTP $status. Check account permissions and plan."; exit 1;;
+          esac
+          jq -e '.publicKey | type=="string" and length>0' "$response" >/dev/null
+          echo "Appetize accepted the simulator. Open the signed-in dashboard to obtain its preview link."
+          echo "### Simulator uploaded" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Open [your Appetize apps dashboard](https://appetize.io/apps) to access My Oasis.' >> "$GITHUB_STEP_SUMMARY"
