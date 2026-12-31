@@ -1,6 +1,8 @@
 {
-  "run_id": 52986806040,
-  "source_sha": "06eeb86dc1ebd66b48d7935a8f5311aaa8c12685",
-  "version": "1.9.4",
-  "version_code": 14
+  "run_id": 52998588508,
+  "source_sha": "54c0d2b4ba53cbf2d04166e946924d77877905a4",
+  "version": "1.9.5",
+  "version_code": 15,
+  "screen_validation_run_id": 53022843261,
+  "screen_validation_sha": "b32df8f38cbac3e4350f6be7bd7f8b5c94289958"
 }

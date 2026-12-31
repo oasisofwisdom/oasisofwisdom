@@ -2,7 +2,8 @@ import {Item,https,validVideo} from './api';
 import {SITE} from './config';
 import {appLink} from './app-links';
 import {audioFor} from './media-match';
-export function videoFor(item:Item|undefined,media:Item){if(!item)return null;if(validVideo(item.youtubeId))return {videoId:item.youtubeId,title:item.title};const linked=(media.videos||[]).filter((v:Item)=>validVideo(v.videoId)&&audioFor(v,[item])?.id===item.id);return linked.length===1?linked[0]:null}
+const videoMatches=new WeakMap<Item[],WeakMap<Item,Item|null>>();
+export function videoFor(item:Item|undefined,media:Item){if(!item)return null;if(validVideo(item.youtubeId))return {videoId:item.youtubeId,title:item.title};const videos:Item[]=media.videos||[];let matches=videoMatches.get(videos);if(!matches){matches=new WeakMap();videoMatches.set(videos,matches)}if(matches.has(item))return matches.get(item)||null;const single=[item];const linked=videos.filter((v:Item)=>validVideo(v.videoId)&&audioFor(v,single)?.id===item.id);const result=linked.length===1?linked[0]:null;matches.set(item,result);return result}
 export function videoArtwork(id:string){return 'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg'}
 export function artworkFor(item:Item|undefined,media:Item,kind:'audio'|'video') {
  if(!item)return undefined;

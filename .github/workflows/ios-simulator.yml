@@ -52,6 +52,9 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/oasis-ios-build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO ONLY_ACTIVE_ARCH=YES build 2>&1 | tee "$RUNNER_TEMP/oasis-ios-build.log"
           app="$RUNNER_TEMP/oasis-ios-build/Build/Products/Release-iphonesimulator/MyOasis.app"
           test -d "$app"
+          binary="$(/usr/libexec/PlistBuddy -c "Print CFBundleExecutable" "$app/Info.plist")"
+          xcrun lipo -archs "$app/$binary" | grep -w arm64
+          xcrun vtool -show-build "$app/$binary" | grep -i IOSSIMULATOR
           mkdir -p "$RUNNER_TEMP/oasis-ios-artifact"
           ditto -c -k --sequesterRsrc --keepParent "$app" "$RUNNER_TEMP/oasis-ios-artifact/My-Oasis-iOS-Simulator.zip"
       - name: Launch and capture simulator
@@ -66,6 +69,13 @@ jobs:
           sleep 12
           xcrun simctl io "$OASIS_SIMULATOR" screenshot "$RUNNER_TEMP/oasis-ios-artifact/welcome.png"
           xcrun simctl spawn "$OASIS_SIMULATOR" launchctl list | grep -F 'ng.com.oowbc.myoasis'
+      - name: Upload Appetize-ready simulator ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: My-Oasis-iOS-Appetize
+          path: ${{ runner.temp }}/oasis-ios-artifact/My-Oasis-iOS-Simulator.zip
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         if: always()
         with:

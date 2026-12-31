@@ -3,7 +3,7 @@
     "name": "My Oasis",
     "slug": "my-oasis",
     "scheme": "myoasis",
-    "version": "1.9.4",
+    "version": "1.9.5",
     "orientation": "portrait",
     "icon": "./assets/my-oasis-app-icon.png",
     "userInterfaceStyle": "automatic",
@@ -13,8 +13,8 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "1",
-      "runtimeVersion": "1.9.4-ios.1",
+      "buildNumber": "2",
+      "runtimeVersion": "1.9.5-ios.2",
       "associatedDomains": [
         "applinks:www.oowbc.com.ng"
       ]
@@ -25,7 +25,7 @@
         "foregroundImage": "./assets/my-oasis-adaptive.png",
         "backgroundColor": "#16332D"
       },
-      "versionCode": 14,
+      "versionCode": 15,
       "googleServicesFile": "./google-services.json",
       "intentFilters": [
         {
@@ -86,7 +86,8 @@
           "writeOnlyAccess": true
         }
       ],
-      "expo-updates"
+      "expo-updates",
+      "./plugins/withCompactAndroidApk.js"
     ],
     "owner": "oasisofwisdom",
     "runtimeVersion": {

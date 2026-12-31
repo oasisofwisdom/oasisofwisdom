@@ -1,5 +1,7 @@
 package ng.com.oowbc.myoasis.pdf
 
+import android.app.ActivityManager
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
@@ -38,14 +40,18 @@ class OasisPdfModule : Module() {
         require(count > 0) { "The PDF has no readable pages." }
         val pageNumber = requested.coerceIn(1, count)
         pdf.openPage(pageNumber - 1).use { page ->
-          val scale = minOf(requestedWidth.coerceIn(300, 2000).toDouble() / page.width,
-            3400.0 / page.height)
+          val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+          val constrained = manager?.isLowRamDevice == true || (manager?.memoryClass ?: 256) <= 128
+          val maxWidth = if (constrained) 1200 else 2000
+          val maxHeight = if (constrained) 2000.0 else 3400.0
+          val scale = minOf(requestedWidth.coerceIn(300, maxWidth).toDouble() / page.width,
+            maxHeight / page.height)
           val width = (page.width * scale).roundToInt().coerceAtLeast(1)
           val height = (page.height * scale).roundToInt().coerceAtLeast(1)
           val dir = File(context.cacheDir, "oasis-pdf-renders")
           if (!dir.exists()) dir.mkdirs()
           val identifier = MessageDigest.getInstance("SHA-256")
-            .digest("${source.path}:${source.length()}:${source.lastModified()}:${pageNumber}:${width}".toByteArray())
+            .digest("${source.path}:${source.length()}:${source.lastModified()}:${pageNumber}:${width}:${height}".toByteArray())
             .joinToString("") { "%02x".format(it) }
           val output = File(dir, "$identifier.jpg")
           if (!output.isFile || output.length() < 64) {

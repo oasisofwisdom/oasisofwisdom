@@ -1,0 +1,6 @@
+{
+  "source_sha": "8df6e2e3fc9834f9111c660a06641bc61b32dc45",
+  "base_tag": "my-oasis-v1.9.5",
+  "channel": "production",
+  "message": "Show and hide password eye on My Oasis account forms"
+}

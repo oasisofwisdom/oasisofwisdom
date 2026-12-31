@@ -2,10 +2,10 @@
 The iOS preparation branch is isolated from the live Android build and the church website. It shares the same React Native routes, Supabase backend, authentication, downloaded media and notes.
 
 ## Free development and testing
-- The iOS simulator uses the bundle identifier `ng.com.oowbc.myoasis`, build number 1, and iOS-specific OTA runtime `1.9.4-ios.1`.
-- A macOS runner builds an unsigned Release simulator app, launches it, checks the running application and saves a screenshot. The simulator ZIP is for a compatible Mac/simulator, not a signed iPhone IPA.
+- The iOS simulator uses the bundle identifier `ng.com.oowbc.myoasis`, build number 2, and iOS-specific OTA runtime `1.9.5-ios.2`.
+- A macOS runner builds an unsigned Release simulator app, launches it, checks the running application and saves a screenshot. The simulator ZIP is for a compatible Mac/simulator or Appetize browser preview, not a signed iPhone IPA.
 - Alternatively, after confirming available Expo build credits: `npx eas-cli@latest build --platform ios --profile ios-simulator --non-interactive`. No Apple membership is required for this simulator build.
-- Preview builds use an isolated `ios-preview` OTA channel and disable app analytics. Do not publish a simulator update to production.
+- Preview builds use an isolated `ios-preview` OTA channel and disable app analytics. Do not publish a simulator update to production. For Appetize, use guest mode or a dedicated non-admin test account; never enter real member or staff credentials on a shared remote simulator.
 
 ## Supported source features
 Native local PDF rendering uses Apple Core Graphics and the shared scroll/swipe/zoom/progress UI. Download paths are resolved against the current iOS sandbox. The same media, Bible, membership, attendance, calendar, notes and permissions interfaces are shared. Real-device behavior must be verified before publishing.

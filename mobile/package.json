@@ -1,6 +1,6 @@
 {
   "name": "oasis-mobile",
-  "version": "1.9.4",
+  "version": "1.9.5",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/vector-icons": "15.1.1",

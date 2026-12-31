@@ -1,31 +1,32 @@
 import {useAppTheme} from '../components/appearance';
-import React,{useMemo,useRef,useState,useEffect} from 'react';
+import React,{useCallback,useState} from 'react';
 import {View,Platform,Linking,Share,ScrollView,useWindowDimensions} from 'react-native';
-import {WebView,type WebViewProps,type WebViewMessageEvent} from 'react-native-webview';
-import {router,useLocalSearchParams} from 'expo-router';
+import {router,Stack,useFocusEffect,useLocalSearchParams} from 'expo-router';
 import {Screen,Title,Txt,Button,Card,C,run} from '../components/ui';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useOasis} from '../lib/state';
-import {validVideo,count,ops} from '../lib/api';
+import {validVideo,ops} from '../lib/api';
 import {audioFor} from '../lib/media-match';
 import {sermonLink} from '../lib/sermons';
 import {SermonNotes} from '../components/sermon-notes';
-const VideoWebView=WebView as unknown as React.ComponentType<WebViewProps & React.RefAttributes<WebView>>;
+import {useVideoSession} from '../components/video-session';
+import {useNoteScroll} from '../components/note-scroll';
 export default function Video(){
- useAppTheme();const p=useLocalSearchParams<{id:string,title:string,live?:string}>(),a=useOasis(),recorded=useRef(false),[failed,setFailed]=useState(false),[takingNotes,setTakingNotes]=useState(false),[openedNotes,setOpenedNotes]=useState(false),web=useRef<WebView>(null),{width}=useWindowDimensions();
+ useAppTheme();const p=useLocalSearchParams<{id:string,title:string,live?:string}>(),a=useOasis(),player=useVideoSession(),[takingNotes,setTakingNotes]=useState(false),[openedNotes,setOpenedNotes]=useState(false),[landscape,setLandscape]=useState(false),{width,height}=useWindowDimensions();
+ const {scroll:noteScroll,focus:noteFocus,schedule:noteSchedule}=useNoteScroll();
  const id=p.id,title=p.title||'Oasis sermon',video=(a.data.media.videos||[]).find((x:any)=>x.videoId===id)||{videoId:id,title},episode=audioFor(video,a.data.media.podcast_episodes||[]);
- const source=useMemo(()=>({html:'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#000"><div id="player"></div><script src="https://www.youtube.com/iframe_api"></script><script>function onYouTubeIframeAPIReady(){window.oasisVideoPlayer=new YT.Player("player",{width:"100%",height:"100%",videoId:"'+(validVideo(id)?id:'')+'",playerVars:{playsinline:1,origin:"https://www.oowbc.com.ng"},events:{onStateChange:function(e){if(e.data===1)window.ReactNativeWebView.postMessage("playing")},onError:function(){window.ReactNativeWebView.postMessage("error")}}})}</script><style>html,body,#player,iframe{width:100%;height:100%;margin:0}</style></body></html>',baseUrl:'https://www.oowbc.com.ng'}),[id]);
- useEffect(()=>{recorded.current=false;void Promise.resolve().then(()=>{setFailed(false);setTakingNotes(false);setOpenedNotes(false)})},[id]);
- if(!validVideo(id))return <Screen><Txt>Invalid video.</Txt></Screen>;
+ const {open}=player;
+ useFocusEffect(useCallback(()=>{if(validVideo(id)){open({id,title,live:p.live})}},[open,id,title,p.live]));
+ if(!validVideo(id))return <Screen><Txt>Invalid video.</Txt><Button label="Back to messages" onPress={()=>router.replace('/media')}/></Screen>;
+ const horizontal=width>height;
  return <SafeAreaView edges={['bottom']} style={{flex:1,backgroundColor:C.cream}}>
- <View style={{backgroundColor:C.cream,paddingHorizontal:16,paddingTop:8,paddingBottom:8,gap:10}}>
- <Title size={takingNotes?20:26}>{title}</Title>
- {Platform.OS==='web'?<Card><Txt>Use the installed My Oasis app to watch here.</Txt></Card>:<View style={{height:Math.min(260,(width-32)*9/16),backgroundColor:'#000',borderRadius:16,overflow:'hidden'}}><VideoWebView ref={web} source={source} javaScriptEnabled allowsFullscreenVideo allowsInlineMediaPlayback mediaPlaybackRequiresUserAction originWhitelist={['https://*','about:blank']} onMessage={(e:WebViewMessageEvent)=>{if(e.nativeEvent.data==='playing'){a.player.pause();if(!recorded.current){recorded.current=true;a.markPlayed('video',id);if(a.analytics)void count(p.live==='1'?'live_play':'video_play','media',id)}}if(e.nativeEvent.data==='error')setFailed(true)}} onError={()=>setFailed(true)}/></View>}
- <Button label={takingNotes?'Hide sermon notes':'Take sermon notes'} icon="create-outline" outline onPress={()=>{setOpenedNotes(true);setTakingNotes(x=>!x)}}/>
- </View>
- <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:16,gap:12,paddingBottom:26}}>
- {openedNotes&&<View style={{display:takingNotes?'flex':'none'}}><SermonNotes title={title} reference={episode?'sermon:audio:'+String(episode.id).slice(0,100):'sermon:video:'+id}/></View>}
- {!takingNotes&&<>{a.played['video:'+id]&&<Txt color={C.accent} bold>Watched</Txt>}{failed&&<Txt color={C.muted}>YouTube could not embed this video. You may open it in YouTube.</Txt>}{episode&&<Button label="Listen to audio" icon="headset-outline" onPress={()=>run(async()=>{web.current?.injectJavaScript('window.oasisVideoPlayer?.pauseVideo();true;');await a.play(episode);router.push('/now-playing')})}/>}<Button label="Share message" icon="share-social-outline" outline onPress={()=>run(()=>Share.share({message:title+'\n'+sermonLink('video',{videoId:id,title})}))}/><Button label="Open in YouTube" outline onPress={()=>run(()=>Linking.openURL('https://www.youtube.com/watch?v='+id))}/>{a.account&&<Button label="Save to My Oasis" icon="bookmark-outline" onPress={()=>run(async()=>{await ops('save_sermon',{title,url:'https://www.youtube.com/watch?v='+id});await a.refreshMember()},'Saved.')}/>}<Txt size={12} color={C.muted}>YouTube videos may be bookmarked, but cannot be downloaded here.</Txt></>}
+ <Stack.Screen options={{orientation:landscape?'landscape':'portrait',headerShown:false}}/>
+ {Platform.OS==='web'&&<Card><Txt>Watch using the dedicated My Oasis PWA.</Txt><Button label="Open My Oasis" onPress={()=>run(()=>Linking.openURL('https://www.oowbc.com.ng/app/?view=video&id='+id))}/></Card>}
+ <ScrollView ref={noteScroll} onLayout={noteSchedule} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:16,gap:12,paddingBottom:26,width:'100%',maxWidth:680,alignSelf:'center'}}>
+ {!takingNotes&&!horizontal&&<Title size={23}>{title}</Title>}
+ <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}><Button label={takingNotes?'Hide sermon notes':'Take sermon notes'} icon="create-outline" outline onPress={()=>{setOpenedNotes(true);setTakingNotes(x=>!x);if(!takingNotes)setTimeout(()=>noteScroll.current?.scrollToEnd({animated:true}),100)}}/>{Platform.OS==='android'&&<Button label={landscape||horizontal?'Portrait view':'Landscape video'} icon={landscape||horizontal?'contract-outline':'expand-outline'} outline onPress={()=>setLandscape(!horizontal&&!landscape)}/>}</View>
+ {openedNotes&&<View style={{display:takingNotes?'flex':'none'}}><SermonNotes key={id} onFocus={noteFocus} title={title} reference={episode?'sermon:audio:'+String(episode.id).slice(0,100):'sermon:video:'+id}/></View>}
+ {!takingNotes&&<>{a.played['video:'+id]&&<Txt color={C.accent} bold>Watched</Txt>}{player.failed&&<Txt color={C.muted}>YouTube could not embed this video. You may open it in YouTube.</Txt>}{episode&&<Button label="Listen to audio" icon="headset-outline" onPress={()=>run(async()=>{player.close();await a.play(episode);router.replace('/now-playing')})}/>}<Button label="Share message" icon="share-social-outline" outline onPress={()=>run(()=>Share.share({message:title+'\n'+sermonLink('video',{videoId:id,title})}))}/><Button label="Open in YouTube" outline onPress={()=>{player.pause();run(()=>Linking.openURL('https://www.youtube.com/watch?v='+id))}}/>{a.account&&<Button label="Save to My Oasis" icon="bookmark-outline" onPress={()=>run(async()=>{await ops('save_sermon',{title,url:'https://www.youtube.com/watch?v='+id});await a.refreshMember()},'Saved.')}/>}<Txt size={12} color={C.muted}>You can keep watching as you browse My Oasis. YouTube video pauses when the app is minimized; use the audio version for background listening.</Txt></>}
  </ScrollView>
  </SafeAreaView>
 }
