@@ -2,7 +2,7 @@ name: My Oasis Android screen validation retry
 on:
   push:
     branches: [mobile-app]
-    paths: ['.github/mobile-screen-retry.json', '.github/workflows/mobile-screen-retry.yml']
+    paths: ['.github/mobile-screen-retry.json', '.github/workflows/mobile-screen-retry.yml', '.github/workflows/mobile-preview.yml', '.github/scripts/android-screen-smoke.sh']
   workflow_dispatch:
 permissions:
   contents: read

@@ -13,6 +13,7 @@ cleanup() {
   if (( result != 0 )); then
     adb exec-out screencap -p > "$OUT/$label-failure.png" || true
     adb logcat -d -b crash > "$OUT/$label-crash.log" || true
+    adb logcat -d -b events -s am_anr > "$OUT/$label-anr.log" || true
     adb shell dumpsys activity activities > "$OUT/$label-activities.txt" || true
   fi
   adb shell wm size reset >/dev/null 2>&1 || true
@@ -23,17 +24,21 @@ trap cleanup EXIT
 
 dump_layout() {
   local dest="$1"
-  timeout 15 adb shell uiautomator dump /sdcard/oasis-smoke.xml >/dev/null 2>&1 &&
-    adb pull /sdcard/oasis-smoke.xml "$dest" >/dev/null 2>&1
+  # Never reuse a stale XML dump after an unsuccessful accessibility scan.
+  rm -f "$dest"
+  adb shell rm -f /sdcard/oasis-smoke.xml >/dev/null 2>&1 &&
+    timeout 15 adb shell uiautomator dump /sdcard/oasis-smoke.xml >/dev/null 2>&1 &&
+    adb pull /sdcard/oasis-smoke.xml "$dest" >/dev/null 2>&1 && test -s "$dest"
 }
 
 # Match actual app accessibility nodes rather than generic text from another
-# app or system dialog. Only dismiss the exact known non-mandatory OTA prompt.
+# app or system dialog. A known launcher ANR is handled separately.
 inspect_layout() {
   python3 - "$1" "$2" "$PACKAGE" <<'PY'
 import sys,re,xml.etree.ElementTree as E
 p,mode,package=sys.argv[1:]
-nodes=[n for n in E.parse(p).iter('node') if n.get('package')==package]
+all_nodes=list(E.parse(p).iter('node'))
+nodes=[n for n in all_nodes if n.get('package')==package]
 def names(n):
     return (n.get('text','').strip(),n.get('content-desc','').strip())
 def has(text):
@@ -48,7 +53,11 @@ def coords(text):
     if candidates:
         b=max(candidates,key=lambda c:c[:2])[2]
         print((b[0]+b[2])//2,(b[1]+b[3])//2)
-if mode=='dismiss':
+if mode=='launcher-anr':
+    nodes=[n for n in all_nodes if n.get('package')=='android']
+    if has("Pixel Launcher isn't responding"):
+        coords('Close app')
+elif mode=='dismiss':
     if has('My Oasis update ready'):
         coords('Later')
     elif has('My Oasis update available'):
@@ -74,6 +83,32 @@ dismiss_update() {
   return 1
 }
 
+# On a freshly booted emulator the background Pixel Launcher can ANR when
+# the display metrics change. Recover only if the exact system dialog and
+# focused window both identify Pixel Launcher, never if My Oasis is frozen.
+recover_launcher() {
+  local file="$1" tap focus
+  tap="$(inspect_layout "$file" launcher-anr)"
+  [[ -n "$tap" ]] || return 1
+  focus="$(adb shell dumpsys window | grep -F 'mCurrentFocus=' || true)"
+  [[ "$focus" == *'Application Not Responding: com.google.android.apps.nexuslauncher}'* ]] || return 1
+  if (( launcher_recoveries >= 2 )); then
+    echo "::error::Pixel Launcher repeatedly froze on $label; emulator is unstable."
+    exit 1
+  fi
+  launcher_recoveries=$((launcher_recoveries+1))
+  echo "::warning::Recovering a background Pixel Launcher ANR on $label (attempt $launcher_recoveries)"
+  cp "$file" "$OUT/$label-launcher-anr-$launcher_recoveries.xml"
+  adb exec-out screencap -p > "$OUT/$label-launcher-anr-$launcher_recoveries.png"
+  adb shell input tap $tap
+  sleep 3
+  adb shell am start -W -n "$PACKAGE/.MainActivity"
+  sleep 3
+  return 0
+}
+
+# Allow launcher/system services to settle after sys.boot_completed.
+sleep 12
 adb install -r "$APK"
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
@@ -84,8 +119,11 @@ for spec in 'compact:640x1136:320:1.15' 'standard:1080x2400:440:1.0' 'tablet:160
   adb shell wm size "$size"
   adb shell wm density "$density"
   adb shell settings put system font_scale "$font"
+  sleep 3
+  launcher_recoveries=0
   adb shell pm clear "$PACKAGE" >/dev/null
   adb logcat -c
+  adb logcat -b events -c
   adb shell am start -W -n "$PACKAGE/.MainActivity"
   sleep 5
   adb shell pidof "$PACKAGE" >/dev/null
@@ -93,6 +131,7 @@ for spec in 'compact:640x1136:320:1.15' 'standard:1080x2400:440:1.0' 'tablet:160
   found=0
   for attempt in $(seq 1 10); do
     if dump_layout "$OUT/$label-welcome.xml"; then
+      if recover_launcher "$OUT/$label-welcome.xml"; then continue; fi
       if dismiss_update "$OUT/$label-welcome.xml"; then continue; fi
       coords="$(inspect_layout "$OUT/$label-welcome.xml" welcome)"
       if [[ -n "$coords" ]]; then
@@ -113,6 +152,7 @@ for spec in 'compact:640x1136:320:1.15' 'standard:1080x2400:440:1.0' 'tablet:160
   for attempt in $(seq 1 12); do
     adb shell pidof "$PACKAGE" >/dev/null
     if dump_layout "$OUT/$label-home.xml"; then
+      if recover_launcher "$OUT/$label-home.xml"; then continue; fi
       if dismiss_update "$OUT/$label-home.xml"; then continue; fi
       if [[ "$(inspect_layout "$OUT/$label-home.xml" home)" == home ]]; then
         reached=1
@@ -128,5 +168,7 @@ for spec in 'compact:640x1136:320:1.15' 'standard:1080x2400:440:1.0' 'tablet:160
   fi
   adb logcat -d -b crash > "$OUT/$label-crash.log"
   if grep -q "$PACKAGE" "$OUT/$label-crash.log"; then echo "::error::App crashed on $label layout"; exit 1; fi
+  adb logcat -d -b events -s am_anr > "$OUT/$label-anr.log"
+  if grep -Fq "$PACKAGE" "$OUT/$label-anr.log"; then echo "::error::My Oasis was not responding on $label layout"; exit 1; fi
   echo "PASS: $label $size density=$density font=$font"
 done

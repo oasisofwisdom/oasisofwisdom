@@ -2,7 +2,8 @@ name: My Oasis Android preview
 on:
   push:
     branches: [mobile-app]
-    paths: ['mobile/**', '.github/workflows/mobile-preview.yml', '.github/scripts/android-screen-smoke.sh']
+    # Workflow-only smoke fixes are validated against the existing APK by the retry workflow.
+    paths: ['mobile/**']
   workflow_dispatch:
     inputs:
       publish:
