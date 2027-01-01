@@ -409,3 +409,6 @@ input[type="checkbox"],input[type="radio"]{width:24px!important;height:24px!impo
 .checkbox-row input,.member-approval input{flex-shrink:0}
 .response-followup{margin-block:20px;padding:16px;border:1px solid var(--line,#c9d4cc);border-radius:12px}
 .response-followup .flex{flex-wrap:wrap}
+
+/* Managed church content and blog */
+.managed-image,.news-featured-image{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;border-radius:12px;margin-bottom:14px}.managed-card{display:grid;gap:12px;align-content:start}.managed-card .managed-image{aspect-ratio:16/9;margin:0}.managed-reader{margin:auto;display:grid;gap:16px}.managed-reader p{white-space:pre-wrap;line-height:1.75}.managed-lesson{margin:8px 0}.news-filter{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin-bottom:24px}.news-filter label{display:grid;gap:6px;flex:1;min-width:180px}.news-filter input,.news-filter select,.managed-prayers input,.managed-prayers select{width:100%;padding:12px;border:1px solid var(--line,#aaa);border-radius:8px;background:var(--paper,#fff);color:inherit}.news-excerpt{font-size:1.16rem;font-weight:600}.managed-prayers{margin:14px 0;display:grid;gap:12px}

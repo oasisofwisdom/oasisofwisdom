@@ -10,6 +10,7 @@ const translations={
  web:{name:'World English Bible',abbr:'WEB',source:'https://ebible.org/details.php?id=engwebp',credit:'World English Bible Protestant Edition, courtesy of eBible.org',gateway:'WEB'}
 };
 Object.assign(translations,{"amp":{"name":"Amplified Bible (2001)","abbr":"AMP","credit":"Amplified Bible, 2001 edition","gateway":"AMP"},"msg":{"name":"The Message","abbr":"MSG","credit":"The Message","gateway":"MSG"},"nasb":{"name":"New American Standard Bible (1995)","abbr":"NASB","credit":"New American Standard Bible, 1995 edition","gateway":"NASB"},"nirv":{"name":"New International Reader’s Version","abbr":"NIRV","credit":"Copyright © 1995, 1996, 1998, 2014 by Biblica, Inc.®. Used by permission. All rights reserved worldwide.","gateway":"NIRV"},"nkjv":{"name":"New King James Version","abbr":"NKJV","credit":"New King James Version®. Copyright © 1982 by Thomas Nelson.","gateway":"NKJV"},"nlt":{"name":"New Living Translation","abbr":"NLT","credit":"Holy Bible, New Living Translation","gateway":"NLT"},"niv":{"name":"New International Version","abbr":"NIV","credit":"The Holy Bible, New International Version®","gateway":"NIV"},"yb":{"name":"Yoruba Bible (Bibeli Mimọ)","abbr":"YOR","credit":"Yoruba Bible Crowther Version © The Bible Society of Nigeria, 2012","gateway":""},"esv":{"name":"English Standard Version","abbr":"ESV","credit":"English Standard Version","gateway":"ESV"}});
+const installedTranslations={...translations};function setAvailability(rows=[]){Object.assign(translations,installedTranslations);for(const row of rows)if(row.kind==='bible-translation'&&row.published!==false&&row.disabled===true&&row.code!=='kjv')delete translations[row.code]}
 function preferredVersion(){try{const v=localStorage.getItem(versionKey);if(Object.hasOwn(translations,v))return v}catch{}return 'kjv'}
 const validVersion=v=>Object.hasOwn(translations,v)?v:preferredVersion();
 function setPreferredVersion(v){try{localStorage.setItem(versionKey,validVersion(v))}catch{}}
@@ -169,6 +170,6 @@ function bindVerseStudy(text,version,mark){
  for(const v of verseEls){v.onclick=()=>open(v);v.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(v)}}}
 }
 
-global.OasisBible={books,translations,verseParts,preferredVersion,gatewayURL,plan,chaptersFor,refs,label,readState,setDone,dayAt,isoToday,addDays,monthGroups,csvPlan,readQuery,loadChapter,planMarkup,readerMarkup,bindPlan,bindReader};
+global.OasisBible={books,translations,setAvailability,verseParts,preferredVersion,gatewayURL,plan,chaptersFor,refs,label,readState,setDone,dayAt,isoToday,addDays,monthGroups,csvPlan,readQuery,loadChapter,planMarkup,readerMarkup,bindPlan,bindReader};
 })(window);
 

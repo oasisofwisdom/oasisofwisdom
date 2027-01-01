@@ -1,0 +1,2 @@
+alter table public.content drop constraint oasis_verified_giving_content;
+alter table public.content add constraint oasis_verified_giving_content check(kind <> 'giving-account' or not published or (coalesce(payload->>'verified','false') = 'true' and coalesce(payload->>'account_number','') ~ '^[0-9]{10}$' and nullif(btrim(payload->>'account_name'),'') is not null and nullif(btrim(payload->>'bank'),'') is not null));

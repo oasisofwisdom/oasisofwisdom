@@ -22,7 +22,7 @@ const rpc=(name,body={},auth=false)=>request('/rest/v1/rpc/'+name,{method:'POST'
 const match=(key,val)=>key+'=eq.'+encodeURIComponent(val);
 function contentRow(x){const {kind,slug,title,description='',published=true,...payload}=x;return {kind,slug,title,description,published,payload}}
 function flatten(x){return {...x.payload,kind:x.kind,slug:x.slug,title:x.title,description:x.description,published:x.published}}
-async function loadContent(){if(!configured)return {items:window.OASIS_SEED,offline:true};try{const r=await rest('content','select=*&published=eq.true&order=kind.asc,slug.asc&limit=1000');if(!r?.length)throw Error('No published content');return {items:r.map(flatten),offline:false}}catch(e){return {items:window.OASIS_SEED,offline:true,error:e.message}}}
+async function loadContent(){if(!configured)return {items:window.OASIS_SEED,offline:true};try{const r=[];for(let offset=0;;offset+=500){const page=await rest('content','select=*&published=eq.true&order=kind.asc,slug.asc&limit=500&offset='+offset);r.push(...page);if(page.length<500)break}if(!r.length)throw Error('No published content');return {items:r.map(flatten),offline:false}}catch(e){return {items:window.OASIS_SEED,offline:true,error:e.message}}}
 async function getForm(slug){if(!configured)return {...(window.OASIS_FORMS.find(x=>x.slug===slug)||{}),preview:true};const rows=await rest('forms','select=slug,title,description,category,fields,version,active&active=eq.true&'+match('slug',slug));return rows[0]||null}
 async function signIn(email,password){const r=await request('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});saveSession(r);return r.user}
 const memberRedirect=()=>(C.siteUrl||location.origin).replace(/\/$/,'')+'/member/';
