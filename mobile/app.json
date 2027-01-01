@@ -9,12 +9,13 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
+      "requireFullScreen": false,
       "bundleIdentifier": "ng.com.oowbc.myoasis",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "3",
-      "runtimeVersion": "1.9.5-ios.3",
+      "buildNumber": "4",
+      "runtimeVersion": "1.9.5-ios.4",
       "associatedDomains": [
         "applinks:www.oowbc.com.ng"
       ]

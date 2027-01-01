@@ -10,6 +10,7 @@ function remove(file:File){try{if(file.exists)file.delete()}catch{}}
 export async function openPDF(item:Item,offlineUri?:string,persistent=false){
  const id=String(item.id||'');if(!/^[\w-]{1,100}$/.test(id))throw new Error('Invalid publication.');
  if(offlineUri){const f=new File(offlineUri);if(await validFile(f))return f}
+ const saved=new File(Paths.document,'oasis-'+id+'.pdf');if(await validFile(saved))return saved;
  const file=new File(persistent?Paths.document:Paths.cache,'oasis-'+id+'.pdf');
  if(await validFile(file))return file;
  if(persistent){const cached=new File(Paths.cache,'oasis-'+id+'.pdf');if(await validFile(cached)){await file.write(await cached.bytes());if(await validFile(file))return file}}
