@@ -66,7 +66,7 @@ jobs:
           status="$(curl --silent --show-error --max-time 900 --output "$response" --write-out '%{http_code}' \
             --header "X-API-KEY: $APPETIZE_API_TOKEN" \
             --form "file=@$file;type=application/zip" --form 'platform=ios' --form 'fileType=zip' \
-            --form 'note=My Oasis v1.9.5 iOS preview (guest or test account only)' \
+            --form 'note=My Oasis v1.9.6 iPhone Duo full-display SDK preview (guest or test account only)' \
             --form 'timeout=60' 'https://api.appetize.io/v1/apps')"
           case "$status" in
             2??) ;;
