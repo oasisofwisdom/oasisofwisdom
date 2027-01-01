@@ -24,9 +24,10 @@ export async function deliverNativePush(base:string,key:string,worker:string){
    if(ttl<=0)state='failed';
    else{
     const d=new Date(row.due_at);const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);const day=['year','month','day'].map(k=>parts.find(p=>p.type===k)?.value).join('-');
-    const r=await fetch('https://fcm.googleapis.com/v1/projects/my-oasis-1d228/messages:send',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({message:{token:row.token,notification:{title:row.title,body:row.body},data:{oasisInbox:'true',noticeId:row.notice_id,kind:row.kind,day},android:{priority:'HIGH',ttl:ttl+'s',notification:{channel_id:'church-alerts',tag:row.notice_id}}}}),signal:AbortSignal.timeout(8000)});
+    const r=await fetch('https://fcm.googleapis.com/v1/projects/my-oasis-1d228/messages:send',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({message:{token:row.token,notification:{title:row.title,body:row.body},data:{oasisInbox:'true',noticeId:row.notice_id,kind:row.kind,day,prayerSlug:row.kind==="prophetic-prayer"&&/^facebook-[0-9]{5,30}$/.test(row.prayer_slug||"")?row.prayer_slug:""},android:{priority:'HIGH',ttl:ttl+'s',notification:{channel_id:'church-alerts',tag:row.notice_id}}}}),signal:AbortSignal.timeout(8000)});
     if(r.ok){state='sent';sent++}else{const e=await r.json().catch(()=>({}));const code=e?.error?.details?.find((x:any)=>x.errorCode)?.errorCode;state=code==='UNREGISTERED'?'gone':r.status===429||r.status>=500||r.status===401||r.status===403?'retry':'failed';if(r.status===401||r.status===403)authorizationFailure=true}
    }
   }catch{/* retry */}try{await rpc('finish',{id:row.id,attempt:row.tries,state})}catch{}
  }))}if(!authorizationFailure)await rpc('ready');return sent;
 }
+
