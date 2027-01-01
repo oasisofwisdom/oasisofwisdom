@@ -40,7 +40,13 @@
         }
       ],
       "blockedPermissions": [
-        "android.permission.REQUEST_INSTALL_PACKAGES"
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
       ]
     },
     "web": {
@@ -84,8 +90,7 @@
           "writeOnlyAccess": true
         }
       ],
-      "expo-updates",
-      "./plugins/withCompactAndroidApk.js"
+      "expo-updates"
     ],
     "owner": "oasisofwisdom",
     "runtimeVersion": "1.9.5-play",
