@@ -1,5 +1,5 @@
 // Public metadata only; never request or download audio/video streams.
-const CHANNEL='UCjETY5Z7TKhZI6Ac4_D9xDQ';
+export const CHANNEL='UCjETY5Z7TKhZI6Ac4_D9xDQ';
 const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,220);
 const valid=v=>/^[A-Za-z0-9_-]{11}$/.test(v.id)&&v.title;
 function object(html,name){
@@ -13,6 +13,7 @@ function object(html,name){
 }
 const label=x=>x?.content||x?.simpleText||x?.runs?.map(r=>r.text).join('')||'';
 function ageDate(age,now){
+ if(/^(?:just now|moments ago|premiered just now)$/i.test(String(age).trim()))return new Date(now).toISOString();
  const a=String(age).match(/\b(\d+)\s*(second|minute|hour|day|week|month|year|s|m|h|d|w|mo|y)s?\s+ago\b/i);
  if(!a)return null;
  const units={second:1,s:1,minute:60,m:60,hour:3600,h:3600,day:86400,d:86400,week:604800,w:604800,month:2629800,mo:2629800,year:31557600,y:31557600};
@@ -85,4 +86,28 @@ export function resolveLiveStatus(handle,active,watch){
  if(handle?.status==='live')return handle;
  if(handle?.status==='offline')return {status:'offline'};
  return null;
+}
+
+// YouTube's independent channel Atom feed supplies exact publication times even
+// when the channel's HTML Videos tab is cached. Metadata only, no media files.
+function xmlField(xml,name){return xml.match(new RegExp('<'+name+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/'+name+'\\s*>','i'))?.[1]||''}
+function xmlText(x){return clean(x.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi,(m,v)=>{if(v[0]==='#'){const n=v[1].toLowerCase()==='x'?parseInt(v.slice(2),16):Number(v.slice(1));return Number.isInteger(n)&&n>0&&n<=0x10ffff?String.fromCodePoint(n):''}return {amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"}[v.toLowerCase()]??m}))}
+export function parseYouTubeFeed(xml,now=Date.now()){
+ if(!/<feed[\s>]/i.test(xml)||xmlText(xmlField(xml.split(/<entry[\s>]/i)[0],'yt:channelId'))!==CHANNEL)throw Error('Channel Atom identity unavailable');
+ const out=new Map();
+ for(const [,entry] of xml.matchAll(/<entry(?:\s[^>]*)?>([\s\S]*?)<\/entry\s*>/gi)){
+  const id=xmlText(xmlField(entry,'yt:videoId')),title=xmlText(xmlField(entry,'title')),published=Date.parse(xmlField(entry,'published'));
+  if(xmlText(xmlField(entry,'yt:channelId'))!==CHANNEL||!valid({id,title})||!Number.isFinite(published)||published>now+5*60000)continue;
+  out.set(id,{id,title,published:new Date(published).toISOString(),source:'videos',live:false});
+ }
+ if(!out.size)throw Error('No verified channel entries');return [...out.values()].sort((a,b)=>b.published.localeCompare(a.published)).slice(0,15);
+}
+export function verifyPublicUpload(html,entry){
+ const p=object(html,'ytInitialPlayerResponse'),v=p?.videoDetails,m=p?.microformat?.playerMicroformatRenderer;
+ if(v?.channelId!==CHANNEL||v?.videoId!==entry.id||!valid({id:v.videoId,title:v.title}))return null;
+ // Feed entries may be upcoming/live broadcasts, unlisted content or premieres.
+ // Do not treat those as ordinary uploads; the Streams tab owns live discovery.
+ if(p?.playabilityStatus?.status!=='OK'||v.isLiveContent||v.isLive||v.isUpcoming||v.isPrivate||m?.isUnlisted||m?.liveBroadcastDetails)return null;
+ if(!m||m.isUnlisted!==false)return null;
+ return {...entry,title:clean(v.title),source:'videos',live:false};
 }
