@@ -4,9 +4,8 @@ import {ActivityIndicator,FlatList,Image,PixelRatio,ScrollView,View,useWindowDim
 import {useLocalSearchParams} from 'expo-router';
 import {File} from 'expo-file-system';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Sharing from 'expo-sharing';
 import {useOasis} from '../lib/state';
-import {openPDF} from '../lib/publications';
+import {sharePublication,openPDF} from '../lib/publications';
 import {library,publicCount} from '../lib/api';
 import {Button,C,Card,IconButton,Input,Title,Txt,run,s} from './ui';
 type RenderedPage={uri:string;page:number;total:number;width:number;height:number};
@@ -38,7 +37,7 @@ export default function NativePDFReader({renderer}:{renderer:PDFNativeModule}){
  function go(next:number){if(!first||loading)return;const n=Math.max(1,Math.min(first.total,Math.round(next)));scrollLock.current=Date.now()+350;list.current?.scrollToOffset({offset:(n-1)*step,animated:false});record(n);setShowJump(false)}
  function changeMode(mode:'scroll'|'swipe'){if(mode===readingMode)return;setStartPage(pageRef.current);setReadingMode(mode);scrollLock.current=Date.now()+500;void AsyncStorage.setItem('oasis-pdf-mode',mode)}
  function changeZoom(delta:number){const next=Math.max(1,Math.min(2.5,zoom+delta));if(next===zoom)return;setStartPage(pageRef.current);scrollLock.current=Date.now()+450;setZoom(next)}
- const share=()=>run(async()=>{if(!pdf?.exists||!await Sharing.isAvailableAsync())throw Error('The PDF is not ready.');await Sharing.shareAsync(pdf.uri,{mimeType:'application/pdf',UTI:'com.adobe.pdf'})});
+ const share=()=>run(async()=>{if(!item)throw Error('Publication unavailable.');await sharePublication(item)});
  const preview=()=>run(async()=>{if(!pdf?.exists)throw Error('The PDF is not ready.');await pdf.preview()});
  if(!item)return <View style={{flex:1,padding:20,backgroundColor:C.cream}}><Card><Txt>This publication is unavailable. Open a downloaded copy from My Downloads.</Txt></Card></View>;
  return <View style={{flex:1,backgroundColor:C.cream}}>
@@ -58,7 +57,7 @@ export default function NativePDFReader({renderer}:{renderer:PDFNativeModule}){
  <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-around',padding:12,gap:8,borderTopWidth:1,borderColor:C.line}}>
   <Button label={download?.uri?'Downloaded':busy?'Downloading…':'Download'} icon="download-outline" outline disabled={!!download?.uri||busy} onPress={()=>{setBusy(true);void run(()=>a.saveOffline('pdf',item),'Saved on your device.').finally(()=>setBusy(false))}}/>
   {a.account&&!a.offlineAccount&&<Button label="Save" icon="bookmark-outline" outline onPress={()=>run(()=>library('save',{id}),'Saved to My Oasis.')}/>}
-  <IconButton name="share-social-outline" label="Share PDF" onPress={share}/>
+  <IconButton name="share-social-outline" label="Share reading link" onPress={share}/>
  </View>
  </View>
 }

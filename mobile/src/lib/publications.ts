@@ -1,3 +1,4 @@
+import {Share,Platform} from 'react-native';
 import {Asset} from 'expo-asset';
 import {File,Paths} from 'expo-file-system';
 import {fetch as expoFetch} from 'expo/fetch';
@@ -39,7 +40,7 @@ let readerScripts:Promise<string[]>|undefined;
 export async function makePDFViewer(_item:Item,pdf:File,page:number){
  readerScripts ||= Promise.all([script(require('../../assets/reader/pdf.min.txt')),script(require('../../assets/reader/pdf.worker.min.txt'))]).catch(e=>{readerScripts=undefined;throw e});
  const [core,worker]=await readerScripts;
- if((pdf.size||0)>45*1024*1024)throw new Error('This PDF is too large for the in-app reader. Download it for sharing instead.');
+ if((pdf.size||0)>45*1024*1024)throw new Error('This PDF is too large for the in-app reader. Download it for offline reading instead.');
  const size=pdf.size||0;
  const quote=(v:string)=>JSON.stringify(v).replace(/</g,'\\u003c');
 
@@ -54,4 +55,11 @@ try{const workerUrl=URL.createObjectURL(new Blob([${quote(worker)}],{type:'text/
 })().catch(e=>window.ReactNativeWebView?.postMessage(JSON.stringify({type:"error",message:String(e)})));
 </script></body></html>`;
  return html;
+}
+
+export async function sharePublication(item:Item){
+ const id=String(item.id||'');if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))throw Error('This publication does not have a public reading link.');
+ const url='https://www.oowbc.com.ng/resources/library/?publication='+encodeURIComponent(id);
+ const title=String(item.title||'Oasis Digital Library');
+ await Share.share(Platform.OS==='ios'?{message:title,url}:{message:title+'\n'+url});
 }
