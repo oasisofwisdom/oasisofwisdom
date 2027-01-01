@@ -15,9 +15,9 @@ export function artworkCandidates(item:Item|undefined,media:Item,kind:'audio'|'v
   // Never use a YouTube video thumbnail, even when a recording is linked.
   // The distributor supplies either its episode-specific cover or show cover.
   const rssImage=(v:unknown)=>https(v)&&!/^https:\/\/(?:[^/]*\.)?(?:ytimg\.com|youtube\.com|youtube-nocookie\.com)(?:\/|$)/i.test(v);
-  [item.artwork,media.podcast_artwork].filter(rssImage).forEach(add);
+  [item.managed_artwork,item.artwork,media.podcast_artwork].filter(rssImage).forEach(add);
  }else if(validVideo(item.videoId)){
-  videoCandidates(item.videoId,compact).forEach(add);
+  add(item.managed_artwork);videoCandidates(item.videoId,compact).forEach(add);
   add(item.thumbnail);
  }
  return candidates;

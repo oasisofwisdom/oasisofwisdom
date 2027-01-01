@@ -1,0 +1,19 @@
+import React,{useEffect,useState} from 'react';
+import {Image,Linking,Share,View} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {router} from 'expo-router';
+import {C,Card,Title,Txt,Button,Section,run} from './ui';
+import {Item} from '../lib/api';
+import {SITE} from '../lib/config';
+import {useOasis} from '../lib/state';
+export const COLLECTIONS:Record<string,string>={'reading-plan-detail':'Bible reading plans',discipleship:'Discipleship programmes','spiritual-programme':'Prayer and fasting programmes',news:'Church news','help-article':'Help Centre'};
+export function managedRows(rows:Item[],kind:string,day?:string){return rows.filter(x=>x.kind===kind&&x.published!==false&&(!day||(!x.start||x.start<=day)&&(!x.end||x.end>=day))).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)||String(a.title).localeCompare(String(b.title)))}
+export function managedUrl(v:unknown){if(typeof v!=='string'||!v||v.startsWith('//'))return '';if(v.startsWith('/'))return SITE+v;if(v.startsWith('assets/'))return SITE+'/'+v;return /^https:\/\//i.test(v)?v:''}
+export function openManaged(kind:string,id?:string){router.push({pathname:'/managed' as any,params:{kind,...(id?{id}:{})}})}
+export function ManagedCard({item,children}:{item:Item;children?:React.ReactNode}){const source=managedUrl(item.image),link=managedUrl(item.url);return <Card>{!!source&&<Image source={{uri:source}} style={{width:'100%',aspectRatio:1.65,borderRadius:12,backgroundColor:C.light}} resizeMode="cover"/>}<Title size={22}>{item.title}</Title>{!!item.description&&<Txt>{item.description}</Txt>}{!!link&&<Button label={item.button_label||'Open resource'} outline onPress={()=>run(()=>Linking.openURL(link))}/>}
+{children}</Card>}
+export function ManagedHighlights(){const a=useOasis(),rows=[...managedRows(a.data.content,'appearance',a.today).filter(x=>x.placement==='app-banner'),...managedRows(a.data.content,'featured',a.today).filter(x=>!x.placement||['all','app'].includes(x.placement))];return <>{!!rows.length&&<Section title="Featured at Oasis"/>}{rows.map(x=><ManagedCard key={x.kind+':'+x.slug} item={x}/>)}<ManagedShortcuts placement="app-home"/></>}
+export function ManagedShortcuts({placement}:{placement:string}){const a=useOasis();return <>{managedRows(a.data.content,'navigation').filter(x=>x.placement===placement&&managedUrl(x.url)).map(x=><Button key={x.slug} label={x.title} outline onPress={()=>run(()=>Linking.openURL(managedUrl(x.url)))}/>)}</>}
+export function ManagedGrowLinks(){return <View style={{gap:8}}>{[['reading-plan-detail','Reading plans'],['discipleship','Discipleship'],['spiritual-programme','Prayer & fasting'],['news','Church news'],['help-article','Help Centre']].map(([kind,label])=><Button key={kind} label={label} outline onPress={()=>openManaged(kind)}/>)}<ManagedShortcuts placement="app-grow"/></View>}
+export function ManagedProgress({kind,slug,index,reading}:{kind:string;slug:string;index:number;reading:string}){const a=useOasis(),key='oasis-managed-progress:'+String(a.account?.user_id||a.account?.id||'guest')+':'+kind+':'+slug+':'+index,[done,setDone]=useState(false);useEffect(()=>{let active=true;setDone(false);AsyncStorage.getItem(key).then(x=>{if(active)setDone(x==='true')}).catch(()=>{});return()=>{active=false}},[key]);return <Card><Title size={18}>Day {index+1}</Title><Txt>{reading}</Txt><Button label={done?'Completed on this device ✓':'Mark complete'} outline onPress={()=>{const next=!done;setDone(next);AsyncStorage.setItem(key,String(next)).catch(()=>setDone(done))}}/></Card>}
+export async function shareNews(item:Item){const fallback=SITE+'/news/?article='+encodeURIComponent(item.slug),url=SITE+'/share/news/'+encodeURIComponent(item.slug)+'/';let link=fallback;try{const response=await fetch(url,{method:'HEAD'});if(response.ok)link=url}catch{}await Share.share({message:item.title+'\n'+link})}
