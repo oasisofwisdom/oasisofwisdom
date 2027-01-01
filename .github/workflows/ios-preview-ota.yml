@@ -65,4 +65,14 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$EXPO_TOKEN"
-          npx --yes eas-cli@latest update --channel ios-preview --platform ios --environment production --message "Duo responsive signed-in screens, preview sign-in, discipleship and prayer sharing" --non-interactive
+          npx --yes eas-cli@latest update --channel ios-preview --platform ios --environment production --message "Duo all-tab layout, preview sign-in, discipleship and prayer sharing" --non-interactive
+      - name: Publish same refinement for replacement preview runtime
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          source="$(node -p 'require("../.github/ios-preview-ota-request.json").source_sha')"
+          git show "$source:mobile/app.json" > app.json
+          node -e 'const app=require("./app.config.js")({config:require("./app.json").expo}); if(app.updates.requestHeaders["expo-channel-name"]!=="ios-preview"||app.extra.simulatorPreview!==true||app.ios.runtimeVersion!=="1.9.7-ios.6")process.exit(1)'
+          npx --yes eas-cli@latest update --channel ios-preview --platform ios --environment production --message "Duo all-tab layout on the replacement preview runtime" --non-interactive
