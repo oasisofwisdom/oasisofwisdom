@@ -39,14 +39,22 @@ export const day=()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Afr
 export const validVideo=(s:unknown):s is string=>typeof s==='string'&&/^[\w-]{11}$/.test(s);
 export const https=(s:unknown):s is string=>typeof s==='string'&&/^https:\/\//i.test(s);
 export type Item=Record<string,any>;
+/** Keep YouTube's RSS-generated podcast copies out of the recording catalogue. */
+export function cleanMediaCatalogue(media:Item){
+ const excluded=new Set((Array.isArray(media.podcast_video_ids)?media.podcast_video_ids:[]).filter(validVideo));
+ return {...media,
+  videos:(Array.isArray(media.videos)?media.videos:[]).filter((v:Item)=>validVideo(v.videoId)&&!excluded.has(v.videoId)),
+  podcast_episodes:(Array.isArray(media.podcast_episodes)?media.podcast_episodes:[]).filter((v:Item)=>https(v.audio)).map((v:Item)=>excluded.has(v.youtubeId)?{...v,youtubeId:undefined}:v)
+ };
+}
 export async function getPublished() {
  const [content,media,dev,lib]=await Promise.all([
    supabase.from('content').select('kind,slug,title,description,payload,updated_at').eq('published',true).limit(1000),
-   supabase.from('oasis_media_status').select('live,videos,podcast_episodes,podcast_artwork,video_checked_at,podcast_checked_at').eq('id',true).maybeSingle(),
+   supabase.from('oasis_media_status').select('live,videos,podcast_episodes,podcast_artwork,podcast_video_ids,video_checked_at,podcast_checked_at').eq('id',true).maybeSingle(),
    rpc('oasis_devotional_catalog',{p_day:null,p_before:null,p_query:''}).then(data=>({data,error:null})).catch(error=>({data:null,error})),
    rpc('oasis_library_catalog').then(data=>({data,error:null})).catch(error=>({data:null,error}))
  ]);
- return {content,media,dev,lib};
+ return {content,media:media.data?{...media,data:cleanMediaCatalogue(media.data)}:media,dev,lib};
 }
 export async function count(kind:string,page:string,item='') {
  try { await fetch(SUPABASE_URL+'/rest/v1/rpc/oasis_analytics_count',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_kind:kind,p_page:page,p_item:item,p_device:'mobile',p_source:'direct'})}); }catch{}
