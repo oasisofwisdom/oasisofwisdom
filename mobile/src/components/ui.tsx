@@ -1,6 +1,5 @@
 import React from 'react';
 import {View,Text,Pressable,StyleSheet,ScrollView,RefreshControl,Image,Alert,Linking,TextInput,Platform,AppState} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {Ionicons} from '@expo/vector-icons';
 import {router,usePathname} from 'expo-router';
 import {useOasis} from '../lib/state';
@@ -22,12 +21,13 @@ export function Empty({children}:{children:React.ReactNode}){return <Card><Txt c
 export function Screen({children,title,subtitle,refreshable=true,showBrand=false,wide: _wide=false}:{children:React.ReactNode;title?:string;subtitle?:string;refreshable?:boolean;showBrand?:boolean;wide?:boolean}){
  const a=useOasis();const path=usePathname();const layout=useResponsive();
  React.useEffect(()=>{const publicPage:Record<string,string>={'/':'home','/media':'media','/word':'resources','/events':'events'};if(a.analytics&&publicPage[path])void count('page_view',publicPage[path])},[path,a.analytics]);
- return <SafeAreaView edges={['/','/media','/word','/events','/profile'].includes(path)?['top','left','right']:['bottom','left','right']} style={{flex:1,width:'100%',backgroundColor:C.cream}}>
+ const tab=['/','/media','/word','/events','/profile'].includes(path),insets=layout.insets;
+ return <View style={{flex:1,alignSelf:'stretch',width:'100%',backgroundColor:C.cream,paddingLeft:insets.left,paddingRight:insets.right,paddingTop:tab?insets.top:insets.rail?Math.max(0,insets.top-52):0,paddingBottom:tab?0:insets.bottom}}>
  <ScrollView style={{flex:1,width:'100%'}} contentContainerStyle={[s.screen,{paddingHorizontal:layout.padding,gap:layout.compact?16:21}]} keyboardShouldPersistTaps="handled" refreshControl={refreshable?<RefreshControl refreshing={a.loading} onRefresh={async()=>{await a.refresh();if(a.account)await a.refreshMember()}} tintColor={C.accent}/>:undefined}>
  {showBrand&&<View style={s.rowBetween}><View style={[s.row,{flex:1,minWidth:0}]}><Image source={require('../../assets/oasis-icon.png')} style={{width:43,height:43}}/><View style={{flex:1,minWidth:0}}><Txt size={17} bold>My Oasis</Txt><Txt size={11} color={C.muted}>Oasis of Wisdom Bible Church</Txt></View></View><IconButton name="notifications-outline" label="Notifications" onPress={()=>router.push('/inbox')}/></View>}
  {title&&<View style={{gap:5}}><Title size={layout.compact?30:36}>{title}</Title>{subtitle&&<Txt color={C.muted}>{subtitle}</Txt>}</View>}
  {!!a.status&&<Txt size={12} color={C.muted}>{a.status}</Txt>}{children}
- </ScrollView></SafeAreaView>
+ </ScrollView></View>
 }
 export const run=async(fn:()=>Promise<unknown>,success?:string)=>{try{await fn();if(success)Alert.alert('My Oasis',success)}catch(e:any){Alert.alert('My Oasis',e.message||'Please try again.')}};
 export const openSite=(path:string)=>run(()=>Linking.openURL(SITE+path));

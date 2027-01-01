@@ -1,11 +1,10 @@
-import Constants from 'expo-constants';
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
 import {AppState, Alert,Platform} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import {useAudioPlayer,useAudioPlayerStatus,setAudioModeAsync} from 'expo-audio';
 import {File,Paths} from 'expo-file-system';
-import {supabase,ops,connect,rpc,getPublished,Item,https,cleanMediaCatalogue,managedMedia,mediaCount,count,day} from './api';
+import {simulatorPreview,supabase,ops,connect,rpc,getPublished,Item,https,cleanMediaCatalogue,managedMedia,mediaCount,count,day} from './api';
 import {openPDF} from './publications';
 import {unregisterNativePush} from './phone-alerts';
 import {ownPortrait} from './portraits';
@@ -14,11 +13,11 @@ import {useReading,Progress} from './reading';
 import {usePlayed} from './history';
 import {positionKey,resumePosition,retrievePosition,storePosition} from './playback';
 const memberCacheKey='oasis-member-offline-v1';
-const memberStorage=Platform.OS==='web'?AsyncStorage:{getItem:SecureStore.getItemAsync,setItem:SecureStore.setItemAsync,removeItem:SecureStore.deleteItemAsync};
+const previewMemberStorage={data:new Map<string,string>(),async getItem(key:string){return this.data.get(key)||null},async setItem(key:string,value:string){this.data.set(key,value)},async removeItem(key:string){this.data.delete(key)}};
+const memberStorage=simulatorPreview?previewMemberStorage:Platform.OS==='web'?AsyncStorage:{getItem:SecureStore.getItemAsync,setItem:SecureStore.setItemAsync,removeItem:SecureStore.deleteItemAsync};
 type OfflineMember={account:Item;profile:Item|null};
 async function readMemberCache():Promise<OfflineMember|null>{try{const v=JSON.parse(await memberStorage.getItem(memberCacheKey)||'null');return v?.account?.user_id?v:null}catch{return null}}
 async function saveMemberCache(account:Item,profile:Item|null){const safe={account:{user_id:account.user_id,display_name:account.display_name,state:account.state,profile_reviewed_at:account.profile_reviewed_at},profile:profile?{full_name:profile.full_name,membership_number:profile.membership_number}:null};await memberStorage.setItem(memberCacheKey,JSON.stringify(safe))}
-const simulatorPreview=Constants.expoConfig?.extra?.simulatorPreview===true;
 type PublicData={content:Item[];media:Item;mediaRaw?:Item;dev:Item;lib:Item[];ended?:string[]};
 type Download={id:string;title:string;kind:'audio'|'pdf'|'devotional';uri?:string;missing?:boolean;item:Item};
 const DOWNLOAD_KEY='oasis-downloads-v1';

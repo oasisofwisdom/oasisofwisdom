@@ -3,7 +3,7 @@
     "name": "My Oasis",
     "slug": "my-oasis",
     "scheme": "myoasis",
-    "version": "1.9.6",
+    "version": "1.9.7",
     "orientation": "default",
     "icon": "./assets/my-oasis-app-icon.png",
     "userInterfaceStyle": "automatic",
@@ -14,8 +14,8 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "5",
-      "runtimeVersion": "1.9.6-ios.5",
+      "buildNumber": "6",
+      "runtimeVersion": "1.9.7-ios.6",
       "associatedDomains": [
         "applinks:www.oowbc.com.ng"
       ]

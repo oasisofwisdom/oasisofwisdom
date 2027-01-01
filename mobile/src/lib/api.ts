@@ -1,4 +1,5 @@
 import 'react-native-url-polyfill/auto';
+import Constants from 'expo-constants';
 import {createClient} from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -24,8 +25,10 @@ const secure = {
     await Promise.all(Array.from({length:n},(_,i)=>SecureStore.deleteItemAsync(key+'.'+i)));
   }
 };
+// Unsigned cloud simulator has no keychain entitlement. Never persist its auth tokens.
+export const simulatorPreview=Platform.OS==='ios'&&Constants.expoConfig?.extra?.simulatorPreview===true;
 export const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{
-  auth:{storage:Platform.OS==='web'?AsyncStorage:secure,autoRefreshToken:true,persistSession:Platform.OS!=='web',detectSessionInUrl:false}
+  auth:{storage:Platform.OS==='web'?AsyncStorage:simulatorPreview?undefined:secure,autoRefreshToken:true,persistSession:Platform.OS!=='web'&&!simulatorPreview,detectSessionInUrl:false}
 });
 if(Platform.OS!=='web') AppState.addEventListener('change',s=>{if(s==='active')supabase.auth.startAutoRefresh();else supabase.auth.stopAutoRefresh()});
 export async function rpc(name:string,args:Record<string,unknown>={}) {
