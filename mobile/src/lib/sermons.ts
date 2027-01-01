@@ -1,6 +1,6 @@
 import {Item,https,validVideo} from './api';
 import {SITE} from './config';
-import {appLink} from './app-links';
+import {appLink,previewLink} from './app-links';
 import {audioFor} from './media-match';
 const videoMatches=new WeakMap<Item[],WeakMap<Item,Item|null>>();
 export function videoFor(item:Item|undefined,media:Item){if(!item)return null;const videos:Item[]=media.videos||[];const direct=validVideo(item.youtubeId)?videos.find(v=>v.videoId===item.youtubeId):undefined;if(direct)return direct;let matches=videoMatches.get(videos);if(!matches){matches=new WeakMap();videoMatches.set(videos,matches)}if(matches.has(item))return matches.get(item)||null;const single=[item];const linked=videos.filter((v:Item)=>validVideo(v.videoId)&&Boolean(item.id)&&audioFor(v,single)?.id===item.id);const result=linked.length===1?linked[0]:null;matches.set(item,result);return result}
@@ -30,3 +30,6 @@ export function sermonLink(kind:'audio'|'video',item:Item){
 }
 export function devotionalLink(date:string){return appLink('devotional',{day:date})}
 export function noticeDay(value:unknown){const d=new Date(String(value||''));if(!Number.isFinite(d.valueOf()))return '';const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);return ['year','month','day'].map(k=>parts.find(p=>p.type===k)?.value).join('-')}
+
+export async function sermonShareLink(kind:'audio'|'video',item:Item){if(kind==='video'&&validVideo(item.videoId))return previewLink('video',{id:item.videoId});if(kind==='audio'&&https(item.audio))return previewLink('audio',{id:String(item.id)});return SITE+'/media/'}
+export const devotionalShareLink=(date:string)=>previewLink('devotional',{day:date});

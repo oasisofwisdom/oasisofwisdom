@@ -12,7 +12,7 @@ import {useNoteScroll} from '../components/note-scroll';
 import {SermonNotes} from '../components/sermon-notes';
 import {podcastChapters} from '../lib/chapters';
 import {Artwork} from '../components/artwork';
-import {sermonLink,videoFor} from '../lib/sermons';
+import {sermonShareLink,videoFor} from '../lib/sermons';
 const clock=(n:number)=>{const m=Math.max(0,Math.floor(n||0));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
 export default function NowPlaying(){useAppTheme();const a=useOasis(),[seeking,setSeeking]=useState<number|null>(null),[speed,setSpeed]=useState(1),[busy,setBusy]=useState(false),[takingNotes,setTakingNotes]=useState(false),[openedNotes,setOpenedNotes]=useState(false),[showChapters,setShowChapters]=useState(false),{width:w,height:h}=useWindowDimensions();
  const {scroll:noteScroll,focus:noteFocus,schedule:noteSchedule}=useNoteScroll();
@@ -22,7 +22,7 @@ export default function NowPlaying(){useAppTheme();const a=useOasis(),[seeking,s
  const next=()=>{const arr=a.data.media.podcast_episodes||[],i=arr.findIndex((x:any)=>x.id===track.id);if(i>=0&&arr[i+1])run(()=>a.play(arr[i+1]));};
  const changeSpeed=()=>{const rates=[1,1.25,1.5,1.75,2,.75],r=rates[(rates.indexOf(speed)+1)%rates.length];a.player.setPlaybackRate(r);setSpeed(r)};
  return <LinearGradient colors={['#29402C','#101512','#101512']} style={{flex:1}}><SafeAreaView edges={['top','bottom']} style={{flex:1}}><ScrollView ref={noteScroll} onLayout={noteSchedule} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{flexGrow:1,paddingHorizontal:25,paddingTop:6,justifyContent:takingNotes?'flex-start':'space-between',paddingBottom:22,gap:9}}>
- <View style={s.rowBetween}><IconButton name="chevron-down" label="Close now playing" onPress={()=>router.back()}/><Txt size={12} bold color={C.muted}>NOW PLAYING</Txt><IconButton name="share-social-outline" label="Share" onPress={()=>run(()=>Share.share({message:track.title+'\n'+sermonLink('audio',track)}))}/></View>
+ <View style={s.rowBetween}><IconButton name="chevron-down" label="Close now playing" onPress={()=>router.back()}/><Txt size={12} bold color={C.muted}>NOW PLAYING</Txt><IconButton name="share-social-outline" label="Share" onPress={()=>run(async()=>Share.share({message:track.title+'\n'+await sermonShareLink('audio',track)}))}/></View>
  {!takingNotes&&<View style={{alignItems:'center',marginTop:10}}><Artwork item={track} media={a.data.media} kind='audio' style={{width:Math.min(w-60,h*(video?.videoId ? .25 : .31),310),height:Math.min(w-60,h*(video?.videoId ? .25 : .31),310),borderRadius:20}}/></View>}
  <View style={{gap:7,marginTop:10}}><Txt color={C.accent} size={12} bold>OASIS SERMONS</Txt><Txt size={26} bold lines={3}>{track.title}</Txt><Txt color={C.muted}>Oasis of Wisdom Bible Church</Txt></View>
  {video&&<Button label="Watch video version" icon="play-circle-outline" outline onPress={()=>{a.player.pause();router.push({pathname:"/video",params:{id:video.videoId,title:video.title||track.title}})}}/>}<View style={{gap:0}}><Slider value={position} minimumValue={0} maximumValue={duration||1} minimumTrackTintColor={C.accent} maximumTrackTintColor={C.line} thumbTintColor={C.accent} onSlidingStart={setSeeking} onValueChange={v=>{if(seeking!==null)setSeeking(v)}} onSlidingComplete={v=>{a.player.seekTo(v);setSeeking(null)}}/><View style={s.rowBetween}><Txt size={12} color={C.muted}>{clock(position)}</Txt><Txt size={12} color={C.muted}>{clock(duration)}</Txt></View></View>

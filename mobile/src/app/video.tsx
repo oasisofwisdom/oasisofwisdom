@@ -7,7 +7,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {useOasis} from '../lib/state';
 import {validVideo,ops} from '../lib/api';
 import {audioFor} from '../lib/media-match';
-import {sermonLink} from '../lib/sermons';
+import {sermonShareLink} from '../lib/sermons';
 import {SermonNotes} from '../components/sermon-notes';
 import {useVideoSession} from '../components/video-session';
 import {useNoteScroll} from '../components/note-scroll';
@@ -26,7 +26,7 @@ export default function Video(){
  {!takingNotes&&!horizontal&&<Title size={23}>{title}</Title>}
  <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}><Button label={takingNotes?'Hide sermon notes':'Take sermon notes'} icon="create-outline" outline onPress={()=>{setOpenedNotes(true);setTakingNotes(x=>!x);if(!takingNotes)setTimeout(()=>noteScroll.current?.scrollToEnd({animated:true}),100)}}/>{Platform.OS==='android'&&<Button label={landscape||horizontal?'Portrait view':'Landscape video'} icon={landscape||horizontal?'contract-outline':'expand-outline'} outline onPress={()=>setLandscape(!horizontal&&!landscape)}/>}</View>
  {openedNotes&&<View style={{display:takingNotes?'flex':'none'}}><SermonNotes key={id} onFocus={noteFocus} title={title} reference={episode?'sermon:audio:'+String(episode.id).slice(0,100):'sermon:video:'+id}/></View>}
- {!takingNotes&&<>{a.played['video:'+id]&&<Txt color={C.accent} bold>Watched</Txt>}{player.failed&&<Txt color={C.muted}>YouTube could not embed this video. You may open it in YouTube.</Txt>}{episode&&<Button label="Listen to audio" icon="headset-outline" onPress={()=>run(async()=>{player.close();await a.play(episode);router.replace('/now-playing')})}/>}<Button label="Share message" icon="share-social-outline" outline onPress={()=>run(()=>Share.share({message:title+'\n'+sermonLink('video',{videoId:id,title})}))}/><Button label="Open in YouTube" outline onPress={()=>{player.pause();run(()=>Linking.openURL('https://www.youtube.com/watch?v='+id))}}/>{a.account&&<Button label="Save to My Oasis" icon="bookmark-outline" onPress={()=>run(async()=>{await ops('save_sermon',{title,url:'https://www.youtube.com/watch?v='+id});await a.refreshMember()},'Saved.')}/>}<Txt size={12} color={C.muted}>You can keep watching as you browse My Oasis. YouTube video pauses when the app is minimized; use the audio version for background listening.</Txt></>}
+ {!takingNotes&&<>{a.played['video:'+id]&&<Txt color={C.accent} bold>Watched</Txt>}{player.failed&&<Txt color={C.muted}>YouTube could not embed this video. You may open it in YouTube.</Txt>}{episode&&<Button label="Listen to audio" icon="headset-outline" onPress={()=>run(async()=>{player.close();await a.play(episode);router.replace('/now-playing')})}/>}<Button label="Share message" icon="share-social-outline" outline onPress={()=>run(async()=>Share.share({message:title+'\n'+await sermonShareLink('video',{videoId:id,title})}))}/><Button label="Open in YouTube" outline onPress={()=>{player.pause();run(()=>Linking.openURL('https://www.youtube.com/watch?v='+id))}}/>{a.account&&<Button label="Save to My Oasis" icon="bookmark-outline" onPress={()=>run(async()=>{await ops('save_sermon',{title,url:'https://www.youtube.com/watch?v='+id});await a.refreshMember()},'Saved.')}/>}<Txt size={12} color={C.muted}>You can keep watching as you browse My Oasis. YouTube video pauses when the app is minimized; use the audio version for background listening.</Txt></>}
  </ScrollView>
  </SafeAreaView>
 }
