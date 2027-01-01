@@ -5,7 +5,7 @@ import {prayerDate,prayerCall} from '../lib/prophetic-prayer';
 import {Screen,Card,Title,Txt,Label,Button,Input,Empty,C,run} from '../components/ui';
 import {useAppTheme} from '../components/appearance';
 import {Item} from '../lib/api';
-export default function StaffPropheticPrayer(){useAppTheme();const a=useOasis(),[items,setItems]=useState<Item[]|null>(null),[error,setError]=useState(''),[url,setUrl]=useState(''),[title,setTitle]=useState('Today In Prophecy Prayer Altar'),[date,setDate]=useState(a.today),[description,setDescription]=useState(''),[notify,setNotify]=useState(true),[archive,setArchive]=useState(false),[busy,setBusy]=useState(false);
+export default function StaffPropheticPrayer(){useAppTheme();const a=useOasis(),[items,setItems]=useState<Item[]|null>(null),[error,setError]=useState(''),[url,setUrl]=useState(''),[title,setTitle]=useState('Today in Prophecy Prayer Altar with Rev. Mrs COS Fawenu'),[date,setDate]=useState(a.today),[description,setDescription]=useState(''),[notify,setNotify]=useState(true),[archive,setArchive]=useState(false),[busy,setBusy]=useState(false);
  async function reload(){const r=await prayerCall('list');setItems(r.map((x:Item)=>({...x,...x.payload})))}
  useEffect(()=>{let live=true;void Promise.resolve().then(async()=>{if(!live)return;setItems(null);setError('');if(!a.account||a.offlineAccount){setError('Sign in and connect to the internet.');return}const r=await prayerCall('list');if(live)setItems(r.map((x:Item)=>({...x,...x.payload}))) }).catch(e=>{if(live)setError(e.message)});return()=>{live=false}},[a.account,a.offlineAccount]);
  if(!items)return <Screen title="Publish prophetic prayer"><Empty>{error||'Checking your staff permissions…'}</Empty></Screen>;
