@@ -1,6 +1,6 @@
 {
-  "source_sha": "d906ce10e4daa1e2e3539579c428d2c91bab738d",
+  "source_sha": "4bcdd58b75228f2afbee97ef6001e60658718aca",
   "base_tag": "my-oasis-v1.9.5",
   "channel": "production",
-  "message": "Sharper sermon artwork and responsive full-window layouts"
+  "message": "Use original square Spotify podcast covers and exclude YouTube podcast copies"
 }
