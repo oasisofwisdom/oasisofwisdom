@@ -1,6 +1,6 @@
 {
-  "source_sha": "5191aae865fb563f252eeb0f1b61c1af48b60f58",
+  "source_sha": "d21238c6a8965127b8edda047f55706e2903b519",
   "base_tag": "my-oasis-v1.9.5",
   "channel": "production",
-  "message": "Managed church content, new discipleship and news sections, and item-specific social previews"
+  "message": "Group prayer collections and display multiple church news photos"
 }
