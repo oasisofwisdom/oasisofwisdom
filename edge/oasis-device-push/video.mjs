@@ -102,12 +102,30 @@ export function parseYouTubeFeed(xml,now=Date.now()){
  }
  if(!out.size)throw Error('No verified channel entries');return [...out.values()].sort((a,b)=>b.published.localeCompare(a.published)).slice(0,15);
 }
-export function verifyPublicUpload(html,entry){
+export function verifyPublicUpload(html,entry,now=Date.now()){
  const p=object(html,'ytInitialPlayerResponse'),v=p?.videoDetails,m=p?.microformat?.playerMicroformatRenderer;
  if(v?.channelId!==CHANNEL||v?.videoId!==entry.id||!valid({id:v.videoId,title:v.title}))return null;
  // Feed entries may be upcoming/live broadcasts, unlisted content or premieres.
  // Do not treat those as ordinary uploads; the Streams tab owns live discovery.
  if(p?.playabilityStatus?.status!=='OK'||v.isLiveContent||v.isLive||v.isUpcoming||v.isPrivate||m?.isUnlisted||m?.liveBroadcastDetails)return null;
  if(!m||m.isUnlisted!==false)return null;
- return {...entry,title:clean(v.title),source:'videos',live:false};
+ const published=Date.parse(entry.published||m.publishDate||m.uploadDate||'');
+ if(!Number.isFinite(published)||published>now+5*60000||published<now-48*3600000)return null;
+ return {...entry,title:clean(v.title),published:new Date(published).toISOString(),source:'videos',live:false};
+}
+
+// Independent uploads playlist (channel ID UC -> uploads UU); playlist-only
+// discoveries still need the channel-owned, public, non-live watch verification.
+export const UPLOADS_PLAYLIST='UU'+CHANNEL.slice(2);
+export function parseUploadsPlaylist(html){
+ const d=object(html,'ytInitialData'),title=d?.metadata?.playlistMetadataRenderer?.title||'';
+ if(!/^Uploads from Oasis of Wisdom Bible Church$/i.test(title.trim())||!JSON.stringify(d).includes(UPLOADS_PLAYLIST))throw Error('Uploads playlist identity unavailable');
+ const out=new Map();
+ const add=(id,title)=>{const v={id,title:clean(title),published:null,source:'videos',live:false};if(valid(v))out.set(id,v)};
+ function walk(x){if(!x||typeof x!=='object')return;
+  if(x.lockupViewModel){const v=x.lockupViewModel;if(v.contentType==='LOCKUP_CONTENT_TYPE_VIDEO'||v.contentType===undefined)add(v.contentId,label(v.metadata?.lockupMetadataViewModel?.title));return}
+  if(x.playlistVideoRenderer){add(x.playlistVideoRenderer.videoId,label(x.playlistVideoRenderer.title));return}
+  for(const v of Object.values(x))walk(v);
+ }
+ walk(d.contents);if(!out.size)throw Error('Uploads playlist empty');return [...out.values()].slice(0,20);
 }
