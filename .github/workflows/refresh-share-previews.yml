@@ -1,5 +1,8 @@
 name: Refresh public link previews
 on:
+  push:
+    branches: [main]
+    paths: [scripts/generate-share-previews.mjs, .github/workflows/refresh-share-previews.yml]
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
