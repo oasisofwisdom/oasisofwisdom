@@ -48,13 +48,14 @@ export function cleanMediaCatalogue(media:Item){
  };
 }
 export async function getPublished() {
- const [content,media,dev,lib]=await Promise.all([
+ const [content,media,dev,lib,ended]=await Promise.all([
    supabase.from('content').select('kind,slug,title,description,payload,updated_at').eq('published',true).limit(1000),
    supabase.from('oasis_media_status').select('live,videos,podcast_episodes,podcast_artwork,podcast_video_ids,video_checked_at,podcast_checked_at').eq('id',true).maybeSingle(),
    rpc('oasis_devotional_catalog',{p_day:null,p_before:null,p_query:''}).then(data=>({data,error:null})).catch(error=>({data:null,error})),
-   rpc('oasis_library_catalog').then(data=>({data,error:null})).catch(error=>({data:null,error}))
+   rpc('oasis_library_catalog').then(data=>({data,error:null})).catch(error=>({data:null,error})),
+   rpc('oasis_calendar_ended_slugs').then(data=>({data,error:null})).catch(error=>({data:null,error}))
  ]);
- return {content,media:media.data?{...media,data:cleanMediaCatalogue(media.data)}:media,dev,lib};
+ return {content,media:media.data?{...media,data:cleanMediaCatalogue(media.data)}:media,dev,lib,ended};
 }
 export async function count(kind:string,page:string,item='') {
  try { await fetch(SUPABASE_URL+'/rest/v1/rpc/oasis_analytics_count',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_kind:kind,p_page:page,p_item:item,p_device:'mobile',p_source:'direct'})}); }catch{}

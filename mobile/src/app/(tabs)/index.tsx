@@ -1,5 +1,5 @@
 import {useAppTheme} from '../../components/appearance';
-import {time12} from '../../lib/event-time';
+import {time12,upcomingProgrammes} from '../../lib/event-time';
 import React from 'react';
 import {View,Pressable,ScrollView} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
@@ -21,7 +21,7 @@ export default function Home(){useAppTheme();const layout=useResponsive();
  const live=a.data.media.live,active=live?.status==='live'&&validVideo(live.videoId)&&a.now.getTime()-Date.parse(live.checked_at||a.data.media.video_checked_at)<900000;
  const videos=(a.data.media.videos||[]).filter((x:any)=>validVideo(x.videoId)),video=videos[0],dev=a.data.dev.current;
  const audio=audioFor(video,a.data.media.podcast_episodes||[]);
- const next=a.data.content.filter(x=>x.kind==='event'&&(x.end||x.start)>=a.today).sort((x,y)=>String(x.start).localeCompare(y.start))[0];
+ const next=upcomingProgrammes(a.data.content,a.today,a.data.ended)[0];
  const watch=(v:any)=>router.push({pathname:'/video',params:{id:v.videoId,title:v.title}});
  return <Screen showBrand wide>
  <View style={s.rowBetween}><View style={{flex:1,gap:5}}><Txt size={13} color={C.muted}>{a.now.toLocaleDateString('en-NG',{weekday:'long',day:'numeric',month:'long'})}</Txt><Title size={34}>{greeting}{name?', '+name:''}.</Title></View>{a.account&&<Pressable onPress={()=>router.push('/profile')}><Portrait uri={a.portrait} name={name} size={60}/></Pressable>}</View>

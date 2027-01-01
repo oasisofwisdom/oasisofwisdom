@@ -56,7 +56,7 @@ export default function NativePDFReader({renderer}:{renderer:PDFNativeModule}){
  {loading&&<View style={{flex:1,justifyContent:'center',alignItems:'center',gap:12}}><ActivityIndicator size="large" color="#315D3E"/><Txt color="#1C3626">Opening your publication…</Txt></View>}
  </View>}
  <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-around',padding:12,gap:8,borderTopWidth:1,borderColor:C.line}}>
-  <Button label={download?'Downloaded':busy?'Downloading…':'Download'} icon="download-outline" outline disabled={!!download||busy} onPress={()=>{setBusy(true);void run(()=>a.saveOffline('pdf',item),'Saved on your device.').finally(()=>setBusy(false))}}/>
+  <Button label={download?.uri?'Downloaded':busy?'Downloading…':'Download'} icon="download-outline" outline disabled={!!download?.uri||busy} onPress={()=>{setBusy(true);void run(()=>a.saveOffline('pdf',item),'Saved on your device.').finally(()=>setBusy(false))}}/>
   {a.account&&!a.offlineAccount&&<Button label="Save" icon="bookmark-outline" outline onPress={()=>run(()=>library('save',{id}),'Saved to My Oasis.')}/>}
   <IconButton name="share-social-outline" label="Share PDF" onPress={share}/>
  </View>
