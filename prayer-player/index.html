@@ -1,18 +1,48 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Prayer video · My Oasis</title><style>
-html,body{margin:0;padding:0;background:#101b15;color:#fff;font:15px system-ui,sans-serif;overflow:hidden}#player{width:100%;display:flex;justify-content:center}#player iframe{display:block;border:0;max-width:100%}#status{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;padding:12px}#status[hidden]{display:none}a{color:#fff}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prayer video · My Oasis</title><style>
+html,body{width:100%;height:100%;margin:0;padding:0;background:#101b15;color:#fff;font:15px system-ui,sans-serif;overflow:hidden}#player{width:100%;height:100%;display:flex;justify-content:center;align-items:center}#player>iframe{display:block;border:0;width:100%;height:100%}#status{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;padding:12px}#status[hidden]{display:none}.probe{opacity:0;pointer-events:none}
 </style></head><body><div id="fb-root"></div><div id="player"></div><div id="status" role="status">Loading prayer video…</div><script>
-(() => {
-const params=new URLSearchParams(location.search),id=params.get('id')||'',valid=/^\d{5,30}$/.test(id),root=document.getElementById('player'),status=document.getElementById('status');
-if(!valid){status.textContent='Prayer video unavailable.';return;}
-const href='https://www.facebook.com/reel/'+id;const ratioOf=(w,h)=>{const r=Number(w)/Number(h);return r>=0.4&&r<=2.6?r:0;};let renderedWidth=0,resizeTimer;let ratio=ratioOf(params.get('w'),params.get('h'))||16/9,mode='loading',timer,last=0,frame=null,observer=null;
-function report(r){if(!r||Math.abs(last-r)<0.005)return;ratio=r;last=r;const message={type:'oasis-prayer-size',id,ratio:r};if(parent!==window)parent.postMessage(message,location.origin);if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify(message));}
-report(ratio);
-function width(){return Math.max(180,Math.min(720,Math.floor(root.clientWidth||innerWidth)));}
-function fallback(){if(mode==='wrapped'||mode==='fallback')return;mode='fallback';clearTimeout(timer);observer?.disconnect();root.replaceChildren();frame=document.createElement('iframe');frame.title='Facebook prayer video';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.style.cssText='width:100%;aspect-ratio:'+ratio+';';renderedWidth=width();frame.src='https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(href)+'&show_text=false&width='+renderedWidth;frame.addEventListener('load',()=>{status.hidden=true});root.append(frame);setTimeout(()=>{status.hidden=true;},4000);}
-function measure(){if(mode==='fallback')return;const f=root.querySelector('iframe');if(!f)return;const measured=ratioOf(f.getAttribute('width'),f.getAttribute('height'))||ratioOf(parseFloat(f.style.width),parseFloat(f.style.height))||ratioOf(f.offsetWidth,f.offsetHeight);if(measured){mode='wrapped';clearTimeout(timer);status.hidden=true;report(measured);}}
-function parse(){if(!window.FB?.XFBML||mode==='fallback')return;const player=document.createElement('div');player.className='fb-video';player.dataset.href=href;renderedWidth=width();player.dataset.width=String(renderedWidth);player.dataset.showText='false';player.dataset.allowfullscreen='true';root.replaceChildren(player);observer?.disconnect();observer=new MutationObserver(measure);observer.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['style','width','height']});try{FB.XFBML.parse(root,measure);}catch{fallback();}}
-window.fbAsyncInit=()=>{try{FB.init({xfbml:false,version:'v24.0'});parse();}catch{fallback();}};
-const sdk=document.createElement('script');sdk.async=true;sdk.src='https://connect.facebook.net/en_US/sdk.js';sdk.onerror=fallback;document.head.append(sdk);timer=setTimeout(fallback,7000);if(window.ResizeObserver)new ResizeObserver(()=>{if(!renderedWidth||Math.abs(width()-renderedWidth)<16)return;clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(mode==='fallback'){mode='loading';fallback();}else{mode='loading';clearTimeout(timer);timer=setTimeout(fallback,7000);parse();}},350);}).observe(root);
+(()=>{
+'use strict';
+const params=new URLSearchParams(location.search),id=params.get('id')||'',root=document.getElementById('player'),status=document.getElementById('status');
+if(!/^\d{5,30}$/.test(id)){status.textContent='Prayer video unavailable.';return;}
+const href='https://www.facebook.com/reel/'+id;
+const ratioOf=(w,h)=>{const r=Number(w)/Number(h);return Number.isFinite(r)&&r>=0.4&&r<=2.6?r:0;};
+const known=ratioOf(params.get('w'),params.get('h'));
+let locked=false,observer=null,deadline=null,settle=null,measured=0;
+function disconnect(){observer?.disconnect();clearTimeout(deadline);clearTimeout(settle);}
+function report(r){const m={type:'oasis-prayer-size',id,ratio:r};if(parent!==window)parent.postMessage(m,location.origin);if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify(m));}
+function renderPlayer(r,detected=false){
+ if(locked)return;locked=true;disconnect();root.replaceChildren();
+ if(detected)report(r);
+ // The parent can change its width once for a newly discovered portrait video.
+ // Do not measure, recreate, or resize the player again after this point.
+ const mount=()=>{
+  const width=Math.max(180,Math.min(r<1?400:720,Math.floor(root.clientWidth||innerWidth)));
+  const iframe=document.createElement('iframe');iframe.title='Facebook prayer video';iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';iframe.allowFullscreen=true;
+  iframe.src='https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(href)+'&show_text=false&width='+width;
+  iframe.addEventListener('load',()=>{status.hidden=true;},{once:true});root.replaceChildren(iframe);
+  setTimeout(()=>{status.hidden=true;},8000);
+ };
+ if(detected)setTimeout(mount,300);else mount();
+}
+if(known){renderPlayer(known);return;}
+function observeSize(){
+ if(locked)return;
+ const f=root.querySelector('iframe');if(!f||f.style.visibility!=='visible')return;
+ // Facebook's placeholder width/height attributes are not the rendered video dimensions.
+ // Only use its final, visible, inline layout, and wait for it to settle.
+ const r=ratioOf(parseFloat(f.style.width),parseFloat(f.style.height));if(!r)return;
+ if(measured&&Math.abs(measured-r)<0.005)return;measured=r;clearTimeout(settle);
+ settle=setTimeout(()=>{const current=root.querySelector('iframe'),confirmed=current&&current.style.visibility==='visible'&&ratioOf(parseFloat(current.style.width),parseFloat(current.style.height));if(confirmed&&Math.abs(confirmed-measured)<0.005)renderPlayer(confirmed,true);},450);
+}
+function probe(){
+ if(locked)return;const div=document.createElement('div');div.className='fb-video probe';div.dataset.href=href;div.dataset.width=String(Math.max(180,Math.min(320,Math.floor(root.clientWidth||innerWidth))));div.dataset.showText='false';root.replaceChildren(div);
+ observer=new MutationObserver(observeSize);observer.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['style','width','height']});
+ try{window.FB.XFBML.parse(root,observeSize);}catch{renderPlayer(16/9);}
+}
+window.fbAsyncInit=()=>{if(locked)return;try{window.FB.init({xfbml:false,version:'v24.0'});probe();}catch{renderPlayer(16/9);}};
+const sdk=document.createElement('script');sdk.async=true;sdk.src='https://connect.facebook.net/en_US/sdk.js';sdk.onerror=()=>renderPlayer(16/9);document.head.append(sdk);
+deadline=setTimeout(()=>renderPlayer(16/9),8000);
 })();
 </script></body></html>
