@@ -18,15 +18,17 @@ export function Card({children,style}:{children:React.ReactNode;style?:any}){ret
 export function Label({children}:{children:React.ReactNode}){return <Txt size={11} bold color={C.muted} style={{letterSpacing:1.6,textTransform:'uppercase'}}>{children}</Txt>}
 export function Section({title,action,onPress}:{title:string;action?:string;onPress?:()=>void}){return <View style={s.rowBetween}><Title size={23}>{title}</Title>{action&&<Pressable onPress={onPress}><Txt size={13} bold color={C.accent}>{action}  ›</Txt></Pressable>}</View>}
 export function Empty({children}:{children:React.ReactNode}){return <Card><Txt color={C.muted}>{children}</Txt></Card>}
+export function FoldRailHeader({layout,children}:{layout:ReturnType<typeof useResponsive>;children:React.ReactNode}){return <View style={{minHeight:layout.insets.top,paddingHorizontal:layout.padding,paddingRight:Math.max(layout.padding,layout.insets.railRight+layout.padding-layout.insets.right),paddingVertical:8,gap:5,justifyContent:'center',backgroundColor:C.cream}}>{children}</View>}
 export function Screen({children,title,subtitle,refreshable=true,showBrand=false,wide: _wide=false}:{children:React.ReactNode;title?:string;subtitle?:string;refreshable?:boolean;showBrand?:boolean;wide?:boolean}){
  const a=useOasis();const path=usePathname();const layout=useResponsive();
  React.useEffect(()=>{const publicPage:Record<string,string>={'/':'home','/media':'media','/word':'resources','/events':'events'};if(a.analytics&&publicPage[path])void count('page_view',publicPage[path])},[path,a.analytics]);
  const tab=['/','/media','/word','/events','/profile'].includes(path),insets=layout.insets;
- return <View style={{flex:1,alignSelf:'stretch',width:'100%',backgroundColor:C.cream,paddingLeft:insets.left,paddingRight:insets.right,paddingTop:tab?insets.top:insets.rail?Math.max(0,insets.top-52):0,paddingBottom:tab?0:insets.bottom}}>
- <ScrollView style={{flex:1,width:'100%'}} contentContainerStyle={[s.screen,{paddingHorizontal:layout.padding,gap:layout.compact?16:21}]} keyboardShouldPersistTaps="handled" refreshControl={refreshable?<RefreshControl refreshing={a.loading} onRefresh={async()=>{await a.refresh();if(a.account)await a.refreshMember()}} tintColor={C.accent}/>:undefined}>
- {showBrand&&<View style={s.rowBetween}><View style={[s.row,{flex:1,minWidth:0}]}><Image source={require('../../assets/oasis-icon.png')} style={{width:43,height:43}}/><View style={{flex:1,minWidth:0}}><Txt size={17} bold>My Oasis</Txt><Txt size={11} color={C.muted}>Oasis of Wisdom Bible Church</Txt></View></View><IconButton name="notifications-outline" label="Notifications" onPress={()=>router.push('/inbox')}/></View>}
- {title&&<View style={{gap:5}}><Title size={layout.compact?30:36}>{title}</Title>{subtitle&&<Txt color={C.muted}>{subtitle}</Txt>}</View>}
- {!!a.status&&<Txt size={12} color={C.muted}>{a.status}</Txt>}{children}
+ const header=<>{showBrand&&<View style={s.rowBetween}><View style={[s.row,{flex:1,minWidth:0}]}><Image source={require('../../assets/oasis-icon.png')} style={{width:43,height:43}}/><View style={{flex:1,minWidth:0}}><Txt size={17} bold>My Oasis</Txt><Txt size={11} color={C.muted}>Oasis of Wisdom Bible Church</Txt></View></View><IconButton name="notifications-outline" label="Notifications" onPress={()=>router.push('/inbox')}/></View>}{title&&<View style={{gap:5}}><Title size={layout.compact?30:36}>{title}</Title>{subtitle&&<Txt color={C.muted}>{subtitle}</Txt>}</View>}{!!a.status&&<Txt size={12} color={C.muted}>{a.status}</Txt>}</>;
+ const railHeader=tab&&insets.rail&&(!!title||showBrand);
+ return <View style={{flex:1,alignSelf:'stretch',width:'100%',backgroundColor:C.cream,paddingLeft:insets.left,paddingRight:insets.right,paddingTop:railHeader?0:tab?insets.top:insets.rail?Math.max(0,insets.top-52):0,paddingBottom:tab?0:insets.bottom}}>
+ {railHeader&&<FoldRailHeader layout={layout}>{header}</FoldRailHeader>}
+ <ScrollView style={{flex:1,width:'100%'}} contentContainerStyle={[s.screen,{paddingTop:railHeader?2:12,paddingHorizontal:layout.padding,gap:layout.compact?16:21}]} keyboardShouldPersistTaps="handled" refreshControl={refreshable?<RefreshControl refreshing={a.loading} onRefresh={async()=>{await a.refresh();if(a.account)await a.refreshMember()}} tintColor={C.accent}/>:undefined}>
+ {!railHeader&&header}{children}
  </ScrollView></View>
 }
 export const run=async(fn:()=>Promise<unknown>,success?:string)=>{try{await fn();if(success)Alert.alert('My Oasis',success)}catch(e:any){Alert.alert('My Oasis',e.message||'Please try again.')}};

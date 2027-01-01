@@ -16,6 +16,6 @@ export function useResponsive(){
  // Move that clearance to the top; retain a modest edge margin and the bottom gesture inset.
  export function adaptiveInsets(platform:string,insets:{top:number;right:number;bottom:number;left:number},height:number){
   const rail=platform==='ios'&&insets.right>=54&&insets.right>=insets.left+32;
-  return rail?{...insets,right:Math.min(insets.right,16),top:Math.max(insets.top,Math.min(140,Math.max(95,height*.20))),rail:true}:{...insets,rail:false};
+  return rail?{...insets,right:Math.min(insets.right,16),top:Math.max(insets.top,Math.min(140,Math.max(95,height*.20))),rail:true,railRight:insets.right}:{...insets,rail:false,railRight:insets.right};
  }
  export function useAdaptiveInsets(){const insets=useSafeAreaInsets(),{height}=useWindowDimensions();return adaptiveInsets(Platform.OS,insets,height)}
