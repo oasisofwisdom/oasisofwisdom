@@ -1,0 +1,68 @@
+name: Publish My Oasis iOS Appetize preview OTA
+on:
+  push:
+    branches: [ios-preparation]
+    paths: ['.github/ios-preview-ota-request.json']
+permissions:
+  contents: read
+concurrency:
+  group: oasis-ios-preview-only-ota
+  cancel-in-progress: false
+jobs:
+  preview-ota:
+    if: github.ref == 'refs/heads/ios-preparation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OASIS_IOS_SIMULATOR: '1'
+      CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify preview source and existing simulator runtime
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, subprocess, re
+          from pathlib import Path
+          r=json.load(open('.github/ios-preview-ota-request.json'))
+          for k in ['source_sha','base_sha']: assert re.fullmatch('[a-f0-9]{40}',r[k])
+          assert r['channel']=='ios-preview' and r['runtime']=='1.9.6-ios.5'
+          source,base=r['source_sha'],r['base_sha']
+          subprocess.check_call(['git','merge-base','--is-ancestor',source,'HEAD'])
+          subprocess.check_call(['git','merge-base','--is-ancestor',base,source])
+          subprocess.check_call(['git','diff','--quiet',source,'HEAD','--','mobile'])
+          changed=subprocess.check_output(['git','diff','--name-only',base,source,'--','mobile'],text=True).splitlines()
+          assert changed and all(p.startswith('mobile/src/') or p=='mobile/app.json' for p in changed),changed
+          raw=subprocess.check_output(['git','show',base+':mobile/app.json'],text=True)
+          old=json.loads(raw)['expo']; new=json.load(open('mobile/app.json'))['expo']
+          assert old['ios']['runtimeVersion']==r['runtime']
+          for k in ['android','plugins','updates','owner','extra','orientation']:
+              assert old[k]==new[k],k
+          for k in ['bundleIdentifier','supportsTablet','requireFullScreen','associatedDomains','infoPlist']:
+              assert old['ios'].get(k)==new['ios'].get(k),k
+          Path('mobile/app.json').write_text(raw)
+          print('Verified Appetize preview runtime, not a production channel.')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Validate iOS preview TypeScript and lint
+        working-directory: mobile
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm run lint
+          node -e 'const app=require("./app.config.js")({config:require("./app.json").expo}); if(app.updates.requestHeaders["expo-channel-name"]!=="ios-preview"||app.extra.simulatorPreview!==true||app.ios.runtimeVersion!=="1.9.6-ios.5")process.exit(1)'
+      - name: Update existing Appetize preview only
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$EXPO_TOKEN"
+          npx --yes eas-cli@latest update --channel ios-preview --platform ios --environment production --message "Duo responsive signed-in screens, preview sign-in, discipleship and prayer sharing" --non-interactive

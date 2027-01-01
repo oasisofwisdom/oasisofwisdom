@@ -1,0 +1,6 @@
+{
+  "source_sha": "fd55c682fa9f72840f42bc46af69e93bac91576e",
+  "base_sha": "b22f53958406f98dabf6cf3f6c5d682d01e4c040",
+  "channel": "ios-preview",
+  "runtime": "1.9.6-ios.5"
+}
