@@ -24,3 +24,12 @@ const found=parseUploadsPlaylist('var ytInitialData = '+JSON.stringify(list)+';'
 assert.equal(verifyPublicUpload(watch({...data,microformat:{playerMicroformatRenderer:{isUnlisted:false,publishDate:'2026-12-31'}}}),found[0],now).published,'2026-12-31T00:00:00.000Z');
 assert.throws(()=>parseUploadsPlaylist('var ytInitialData = '+JSON.stringify({...list,header:{playlistId:'wrong'}})+';'));
 console.log('Independent channel uploads playlist and verified watch publication date passed.');
+// Every discovery path must obey the same exclusion, regardless of tab or playlist.
+const {planUploadCandidates,podcastTitle}=await import('../edge/oasis-device-push/video.mjs');
+const t=(id,title)=>({id,title,published:'2026-12-31T23:58:00Z',source:'videos',live:false});
+const pod=t('podcastId01','Uploaded podcast copy'),same=t('maybePod001','Episode of Faith: Rev. Fawenu'),good=t('realUpload1','Actual standalone video'),known=t('knownVideo1','Existing recording'),stream=t('liveVideo01','Current live service');
+const common={tabs:[pod,same,good,known,stream],independent:[pod,same,good],existing:[{videoId:known.id,published:'2026-12-31T23:58:00Z'}],streamIds:[stream.id],excludedIds:[pod.id],rssEpisodes:[{title:'Episode of Faith – Rev. Fawenu'}],now};
+let gate=planUploadCandidates({...common,classificationReady:true});assert.deepEqual(gate.pending.map(x=>x.id),[good.id]);assert.deepEqual(gate.retained.map(x=>x.id),[known.id]);assert.equal(gate.ambiguous,1);assert.equal(podcastTitle(same.title),podcastTitle(common.rssEpisodes[0].title));
+gate=planUploadCandidates({...common,classificationReady:false});assert.equal(gate.pending.length,0);assert.equal(gate.retained.length,1);
+const independentOnly=planUploadCandidates({...common,tabs:[],independent:[pod,same,good],classificationReady:true});assert.deepEqual(independentOnly.pending.map(x=>x.id),[good.id]);
+console.log('Podcast playlist IDs excluded from every path, matching RSS titles held, valid uploads admitted and outages fail closed.');

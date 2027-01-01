@@ -225,3 +225,5 @@ body.oasis-video-active .oasis-mini-player{display:none}
 @media(max-width:600px){.oasis-mini-player:focus-within:has(.website-sermon-note textarea:focus){position:fixed;top:calc(var(--oasis-note-top,0px) + 8px);bottom:auto;max-height:calc(var(--oasis-note-viewport,100dvh) - 16px);overflow:auto}}
 
 @media(max-width:600px){.oasis-mini-player:has(.website-sermon-note textarea:focus) .mini-player-tools,.oasis-mini-player:has(.website-sermon-note textarea:focus) .mini-player-bottom{display:none}}
+
+.sermon-thumb.is-audio{aspect-ratio:1;height:auto;position:relative;overflow:hidden}.sermon-thumb.is-audio .sermon-audio-image{display:block;width:100%;height:100%;aspect-ratio:1;object-fit:cover}

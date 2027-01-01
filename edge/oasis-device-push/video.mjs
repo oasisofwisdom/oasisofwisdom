@@ -107,7 +107,9 @@ export function verifyPublicUpload(html,entry,now=Date.now()){
  if(v?.channelId!==CHANNEL||v?.videoId!==entry.id||!valid({id:v.videoId,title:v.title}))return null;
  // Feed entries may be upcoming/live broadcasts, unlisted content or premieres.
  // Do not treat those as ordinary uploads; the Streams tab owns live discovery.
- if(p?.playabilityStatus?.status!=='OK'||v.isLiveContent||v.isLive||v.isUpcoming||v.isPrivate||m?.isUnlisted||m?.liveBroadcastDetails)return null;
+ if(p?.playabilityStatus?.status!=='OK'||v.isLiveContent||v.isLive||v.isUpcoming||v.isPrivate||m?.isUnlisted||m?.liveBroadcastDetails||v.isPodcast===true||v.isPodcastEpisode===true||m?.isPodcast===true||m?.isPodcastEpisode===true)return null;
+ const d=object(html,'ytInitialData'),playlist=d?.contents?.twoColumnWatchNextResults?.playlist?.playlist?.playlistId;
+ if(playlist===PODCAST_PLAYLIST)return null;
  if(!m||m.isUnlisted!==false)return null;
  const published=Date.parse(entry.published||m.publishDate||m.uploadDate||'');
  if(!Number.isFinite(published)||published>now+5*60000||published<now-48*3600000)return null;
@@ -128,4 +130,33 @@ export function parseUploadsPlaylist(html){
   for(const v of Object.values(x))walk(v);
  }
  walk(d.contents);if(!out.size)throw Error('Uploads playlist empty');return [...out.values()].slice(0,20);
+}
+
+// All discovery routes pass through the same fail-closed admission gate.
+// An ordinary upload with the same normalized title as an RSS episode is
+// ambiguous until it can be independently identified as a genuine recording.
+export function podcastTitle(value){
+ return String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+}
+export function planUploadCandidates({tabs=[],independent=[],existing=[],streamIds=[],excludedIds=[],rssEpisodes=[],classificationReady=false,now=Date.now()}){
+ const excluded=new Set(excludedIds),streams=new Set(streamIds),known=new Map(existing.map(v=>[v.videoId,v])),titles=new Set(rssEpisodes.map(v=>podcastTitle(v.title)).filter(Boolean));
+ const retained=[],pending=[],pool=new Map(),seen=new Set();
+ // The direct tab can refresh only already admitted ordinary videos if the
+ // RSS or playlist isn't available. Never populate a new id in that case.
+ for(const v of tabs){
+  if(!valid(v)||excluded.has(v.id)||streams.has(v.id)||v.live||seen.has(v.id))continue;
+  seen.add(v.id);
+  if(known.has(v.id)){retained.push({...v,published:known.get(v.id).published||v.published});continue}
+  pool.set(v.id,v);
+ }
+ for(const v of independent){
+  if(!valid(v)||excluded.has(v.id)||streams.has(v.id)||known.has(v.id)||v.live)continue;
+  const prior=pool.get(v.id);pool.set(v.id,{...prior,...v,published:v.published||prior?.published||null});
+ }
+ if(classificationReady)for(const v of pool.values()){
+  if(titles.has(podcastTitle(v.title)))continue;
+  if(v.published&&(Date.parse(v.published)<now-48*3600000||Date.parse(v.published)>now+5*60000))continue;
+  pending.push(v);
+ }
+ return {retained,pending:pending.slice(0,6),ambiguous:[...pool.values()].filter(v=>titles.has(podcastTitle(v.title))).length};
 }

@@ -40,3 +40,6 @@ body.writing-sermon-note .sermon-note-composer textarea{scroll-margin-top:230px;
 .hero{position:relative;isolation:isolate;overflow:hidden}.hero .hero-artwork{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#091b13f5 0%,#0b1a1455 80%);z-index:-1;pointer-events:none}.media-thumb.video{width:144px;height:auto;aspect-ratio:16/9}.media-thumb.audio{width:94px;height:auto;aspect-ratio:1}.feature-artwork{object-position:center}@media(max-width:380px){.media-thumb.video{width:104px}.media-thumb.audio{width:76px}.media-open{gap:9px}}
 
 .hero{display:block;min-height:0;padding:0;background:#13251b}.hero .hero-artwork{position:static;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;z-index:auto}.hero::before{display:none}.hero>div{box-sizing:border-box;padding:17px 20px 20px;background:linear-gradient(#20372b,#101c15)}
+
+/* Podcast artwork is square, sourced only from the distributor. */
+.feature-artwork.audio-cover{aspect-ratio:1;object-fit:cover;max-width:420px;margin-inline:auto}.media-thumb.audio,.album-art{aspect-ratio:1;object-fit:cover}
