@@ -46,3 +46,15 @@ body.writing-sermon-note .sermon-note-composer textarea{scroll-margin-top:230px;
 
 /* Follow the current window on foldables, iPad split-screen and desktop. */
 main{width:100%;max-width:none;min-width:0;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}header{width:100%;min-width:0}.brand{min-width:0}.brand>div{min-width:0}.brand small{overflow-wrap:anywhere}nav{width:100%;max-width:none;left:0;right:0;transform:none;border-radius:0;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}#player{width:100%;max-width:none;left:0;right:0;transform:none}.card,.hero,.featured-media{min-width:0;overflow-wrap:anywhere}@media(min-width:720px){main{padding-inline:26px}.home-shortcut-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.media-list{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding-left:26px;padding-right:26px}.hero .hero-artwork{max-height:460px;object-fit:cover}}@media(max-width:380px){main{padding-inline:12px}.brand strong{font-size:15px}.brand small{font-size:10px}header{padding-inline:10px}.brand img{width:36px;height:36px}.header-controls{gap:4px}nav button{font-size:10px}}
+
+/* Annual watchword and current-month declaration, using the site's public content. */
+.prophetic-focus{display:grid;gap:12px;min-width:0}
+.declaration-card{display:grid;gap:10px}
+.declaration-card.annual{background:linear-gradient(150deg,#315b41,#17382a);border-color:#49785b;color:#f9f5e8}
+.declaration-card.annual .eyebrow,.declaration-card.annual .declaration-reference,.declaration-card.annual .scripture-link{color:#f1d798}
+.declaration-card.annual small{color:#d9e0d6}
+.declaration-card.monthly{border-color:var(--gold)}
+.declaration-word{font-size:16px}
+.declaration-reference{font-size:14px;color:var(--accent)}
+.declaration-passage{margin:0;padding:10px 12px;border-left:2px solid var(--gold);background:#7a986315;border-radius:0 8px 8px 0;display:grid;gap:5px}
+.declaration-passage strong{font-size:14px}
