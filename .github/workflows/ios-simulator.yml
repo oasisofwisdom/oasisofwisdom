@@ -75,11 +75,13 @@ jobs:
           xcrun simctl boot "$OASIS_SIMULATOR" || true
           xcrun simctl bootstatus "$OASIS_SIMULATOR" -b
           app="$RUNNER_TEMP/oasis-ios-build/Build/Products/Release-iphonesimulator/MyOasis.app"
-          xcrun simctl status_bar "$OASIS_SIMULATOR" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState unplugged --batteryLevel 100 || true
+          xcrun simctl status_bar "$OASIS_SIMULATOR" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100 || true
           xcrun simctl install "$OASIS_SIMULATOR" "$app"
           xcrun simctl launch "$OASIS_SIMULATOR" ng.com.oowbc.myoasis
           sleep 12
-          xcrun simctl io "$OASIS_SIMULATOR" screenshot "$RUNNER_TEMP/oasis-ios-artifact/welcome.png"
+          xcrun simctl io "$OASIS_SIMULATOR" screenshot --display=1 "$RUNNER_TEMP/oasis-ios-artifact/welcome-primary.png"
+          xcrun simctl io "$OASIS_SIMULATOR" screenshot --display=3 "$RUNNER_TEMP/oasis-ios-artifact/welcome-secondary.png"
+          sips -g pixelWidth -g pixelHeight "$RUNNER_TEMP/oasis-ios-artifact/welcome-primary.png" "$RUNNER_TEMP/oasis-ios-artifact/welcome-secondary.png"
           xcrun simctl spawn "$OASIS_SIMULATOR" launchctl list | grep -F 'ng.com.oowbc.myoasis'
       - name: Upload Appetize-ready simulator ZIP
         uses: actions/upload-artifact@v4
