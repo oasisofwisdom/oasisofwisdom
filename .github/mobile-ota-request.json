@@ -1,6 +1,6 @@
 {
-  "source_sha": "e59929032b372ba78e5a72a18232c2e13a8306b6",
+  "source_sha": "5191aae865fb563f252eeb0f1b61c1af48b60f58",
   "base_tag": "my-oasis-v1.9.5",
   "channel": "production",
-  "message": "Managed prayer room, discipleship, reading plans, news, featured content and public church information"
+  "message": "Managed church content, new discipleship and news sections, and item-specific social previews"
 }
