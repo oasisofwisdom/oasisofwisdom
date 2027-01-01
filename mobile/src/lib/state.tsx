@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import {useAudioPlayer,useAudioPlayerStatus,setAudioModeAsync} from 'expo-audio';
 import {File,Paths} from 'expo-file-system';
-import {supabase,ops,connect,rpc,getPublished,Item,https,cleanMediaCatalogue,mediaCount,count,day} from './api';
+import {supabase,ops,connect,rpc,getPublished,Item,https,cleanMediaCatalogue,managedMedia,mediaCount,count,day} from './api';
 import {openPDF} from './publications';
 import {unregisterNativePush} from './phone-alerts';
 import {ownPortrait} from './portraits';
@@ -17,7 +17,7 @@ const memberStorage=Platform.OS==='web'?AsyncStorage:{getItem:SecureStore.getIte
 type OfflineMember={account:Item;profile:Item|null};
 async function readMemberCache():Promise<OfflineMember|null>{try{const v=JSON.parse(await memberStorage.getItem(memberCacheKey)||'null');return v?.account?.user_id?v:null}catch{return null}}
 async function saveMemberCache(account:Item,profile:Item|null){const safe={account:{user_id:account.user_id,display_name:account.display_name,state:account.state,profile_reviewed_at:account.profile_reviewed_at},profile:profile?{full_name:profile.full_name,membership_number:profile.membership_number}:null};await memberStorage.setItem(memberCacheKey,JSON.stringify(safe))}
-type PublicData={content:Item[];media:Item;dev:Item;lib:Item[];ended?:string[]};
+type PublicData={content:Item[];media:Item;mediaRaw?:Item;dev:Item;lib:Item[];ended?:string[]};
 type Download={id:string;title:string;kind:'audio'|'pdf'|'devotional';uri?:string;missing?:boolean;item:Item};
 const DOWNLOAD_KEY='oasis-downloads-v1';
 const downloadBackup=()=>new File(Paths.document,'oasis-download-index-v1.json');
@@ -45,7 +45,7 @@ export function OasisProvider({children}:{children:React.ReactNode}){
   if(refreshing.current)return;refreshing.current=true;setLoading(true);
   try{
    const r=await getPublished(),old=dataRef.current;
-   const next={content:r.content.error?old.content:(r.content.data||[]).map(x=>({...x,...x.payload})),media:r.media.error?old.media:cleanMediaCatalogue(r.media.data||{}),dev:r.dev.error?old.dev:(r.dev.data||{}),lib:r.lib.error?old.lib:(r.lib.data||[]),ended:r.ended.error?old.ended:Array.isArray(r.ended.data)?r.ended.data:[]};
+   const content=r.content.error?old.content:(r.content.data||[]).map(x=>({...x,...x.payload}));const mediaRaw=r.media.error?(old.mediaRaw||old.media):cleanMediaCatalogue(r.media.data||{});const next={content,mediaRaw,media:managedMedia(mediaRaw,content),dev:r.dev.error?old.dev:(r.dev.data||{}),lib:r.lib.error?old.lib:(r.lib.data||[]),ended:r.ended.error?old.ended:Array.isArray(r.ended.data)?r.ended.data:[]};
    dataRef.current=next;setData(next);setStatus(Object.values(r).some(x=>x.error)?'Some sections could not refresh. Showing last available content.':'');
    await AsyncStorage.setItem('oasis-public-v1',JSON.stringify(next));
   }catch{setStatus('Offline or connection unavailable. Showing last available content.')}finally{refreshing.current=false;setLoading(false)}
@@ -82,7 +82,7 @@ export function OasisProvider({children}:{children:React.ReactNode}){
  async function logout(){if(account?.user_id&&offlineAccount)throw Error('Connect to the internet to sign out securely.');if(account?.user_id)await unregisterNativePush(account.user_id).catch(()=>{});generation.current++;clearMember();setAuthError('');await memberStorage.removeItem(memberCacheKey).catch(()=>{});await supabase.auth.signOut({scope:'local'})}
  useEffect(()=>{
   let active=true;
-  (async()=>{try{const [c,d,a,m]=await Promise.all([AsyncStorage.getItem('oasis-public-v1'),AsyncStorage.getItem('oasis-downloads-v1'),AsyncStorage.getItem('oasis-analytics'),readMemberCache()]);if(!active)return;if(!restored.current){restored.current=true;if(m){cachedMember.current=m;showCachedMember();setAuthReady(true)}}if(c){const saved=JSON.parse(c);dataRef.current={...saved,media:cleanMediaCatalogue(saved.media||{})};setData(dataRef.current)}const restoredDownloads=await restoreDownloads(d);if(!active)return;downloadRef.current=restoredDownloads;setDownloads(restoredDownloads);void persistDownloads(restoredDownloads).catch(()=>{});setAnalyticsState(a!=='false');analyticsRef.current=a!=='false'}catch{}if(active){void refresh();void refreshMember()}})();
+  (async()=>{try{const [c,d,a,m]=await Promise.all([AsyncStorage.getItem('oasis-public-v1'),AsyncStorage.getItem('oasis-downloads-v1'),AsyncStorage.getItem('oasis-analytics'),readMemberCache()]);if(!active)return;if(!restored.current){restored.current=true;if(m){cachedMember.current=m;showCachedMember();setAuthReady(true)}}if(c){const saved=JSON.parse(c);dataRef.current={...saved,media:managedMedia(cleanMediaCatalogue(saved.mediaRaw||saved.media||{}),saved.content||[])};setData(dataRef.current)}const restoredDownloads=await restoreDownloads(d);if(!active)return;downloadRef.current=restoredDownloads;setDownloads(restoredDownloads);void persistDownloads(restoredDownloads).catch(()=>{});setAnalyticsState(a!=='false');analyticsRef.current=a!=='false'}catch{}if(active){void refresh();void refreshMember()}})();
   const timer=setInterval(()=>{setNow(new Date());if(AppState.currentState==='active'){void refresh();if(cachedMember.current)void refreshMember()}},60000);
   const sub=AppState.addEventListener('change',s=>{if(s==='active'){setNow(new Date());void refresh();void refreshMember()}});
   const {data:{subscription}}=supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){generation.current++;clearMember()}});

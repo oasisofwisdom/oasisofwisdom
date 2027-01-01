@@ -3,7 +3,7 @@ import {createClient} from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {AppState, Platform} from 'react-native';
-import {SUPABASE_KEY,SUPABASE_URL} from './config';
+import {SUPABASE_KEY,SUPABASE_URL,SITE} from './config';
 
 const secure = {
   async getItem(key:string) {
@@ -47,9 +47,11 @@ export function cleanMediaCatalogue(media:Item){
   podcast_episodes:(Array.isArray(media.podcast_episodes)?media.podcast_episodes:[]).filter((v:Item)=>https(v.audio)).map((v:Item)=>excluded.has(v.youtubeId)?{...v,youtubeId:undefined}:v)
  };
 }
+async function allPublished(){const rows:Item[]=[];for(let offset=0;;offset+=500){const result=await supabase.from('content').select('kind,slug,title,description,payload,updated_at').eq('published',true).order('kind').order('slug').range(offset,offset+499);if(result.error)return {data:null,error:result.error};rows.push(...(result.data||[]));if((result.data||[]).length<500)return {data:rows,error:null}}}
+export function managedMedia(media:Item,rows:Item[]){const apply=(list:Item[],type:string)=>list.map(x=>{const r=rows.find(r=>r.kind==='media-override'&&r.source_type===type&&String(r.source_id)===String(type==='video'?x.videoId:x.id));return r?{...x,title:r.display_title||x.title,managed_artwork:typeof r.image==='string'&&r.image.startsWith('/')&&!r.image.startsWith('//')?SITE+r.image:r.image,managed_featured:r.featured===true,managed_hidden:r.hidden===true,category:r.category||x.category}:x}).filter(x=>!x.managed_hidden).sort((a,b)=>Number(!!b.managed_featured)-Number(!!a.managed_featured));return {...media,videos:apply(media.videos||[],'video'),podcast_episodes:apply(media.podcast_episodes||[],'audio')}}
 export async function getPublished() {
  const [content,media,dev,lib,ended]=await Promise.all([
-   supabase.from('content').select('kind,slug,title,description,payload,updated_at').eq('published',true).limit(1000),
+   allPublished(),
    supabase.from('oasis_media_status').select('live,videos,podcast_episodes,podcast_artwork,podcast_video_ids,video_checked_at,podcast_checked_at').eq('id',true).maybeSingle(),
    rpc('oasis_devotional_catalog',{p_day:null,p_before:null,p_query:''}).then(data=>({data,error:null})).catch(error=>({data:null,error})),
    rpc('oasis_library_catalog').then(data=>({data,error:null})).catch(error=>({data:null,error})),
