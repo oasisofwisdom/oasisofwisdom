@@ -1,6 +1,6 @@
 {
-  "source_sha": "29d83df1346c0f9f62428609c2a694669c5b7788",
+  "source_sha": "f51175a0c3638cab39133173217b2ad05e8d9cb3",
   "base_tag": "my-oasis-v1.9.5",
   "channel": "production",
-  "message": "Sync calendar and attendance history; recover Bible, sermon and PDF offline downloads; responsive layout"
+  "message": "Managed prayer room, discipleship, reading plans, news, featured content and public church information"
 }
