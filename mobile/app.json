@@ -38,6 +38,9 @@
             "DEFAULT"
           ]
         }
+      ],
+      "blockedPermissions": [
+        "android.permission.REQUEST_INSTALL_PACKAGES"
       ]
     },
     "web": {
@@ -85,14 +88,12 @@
       "./plugins/withCompactAndroidApk.js"
     ],
     "owner": "oasisofwisdom",
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
+    "runtimeVersion": "1.9.5-play",
     "updates": {
       "enabled": true,
       "url": "https://u.expo.dev/43ae2c44-30c6-406a-93e5-394dc60b5119",
       "requestHeaders": {
-        "expo-channel-name": "production"
+        "expo-channel-name": "play-production"
       },
       "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0,
