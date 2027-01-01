@@ -11,7 +11,7 @@ class Element{
 const elements=new Map(),el=s=>{if(!elements.has(s))elements.set(s,new Element(s));return elements.get(s)};
 const storage=new Map();const document={createElement:t=>new Element(t),createTextNode:t=>new Element('text',t),createDocumentFragment:()=>new Element('fragment'),querySelector:el,querySelectorAll:()=>[],documentElement:new Element('html'),body:new Element('body'),addEventListener(){}};
 const RealDate=Date;class FixedDate extends RealDate{constructor(...args){super(...(args.length?args:['2027-01-01T11:00:00Z']))}static now(){return new FixedDate().getTime()}}
-const context={console,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},matchMedia:()=>({matches:false,addEventListener(){}}),window:{addEventListener(){},scrollTo(){}},navigator:{},location:{search:'',origin:'https://fixture.invalid'},history:{pushState(){}},setTimeout:()=>0,clearTimeout(){},setInterval(){},URL,URLSearchParams,Intl,TextDecoder,Date:FixedDate,Promise,Map,Set,supabase:{createClient:()=>({rpc:async()=>({data:null,error:null}),auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){}}})}};
+const context={console,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},matchMedia:()=>({matches:false,addEventListener(){}}),window:{addEventListener(){},scrollTo(){}},navigator:{},location:{search:'',origin:'https://fixture.invalid'},history:{pushState(){},replaceState(){}},setTimeout:()=>0,clearTimeout(){},setInterval(){},URL,URLSearchParams,Intl,TextDecoder,Date:FixedDate,Promise,Map,Set,supabase:{createClient:()=>({rpc:async()=>({data:null,error:null}),auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){}}})}};
 context.window=context;context.addEventListener=()=>{};context.scrollTo=()=>{};
 const app=fs.readFileSync(path.join(__dirname,'../app/oasis.js'),'utf8');
 const stop=app.indexOf("metric('launch');readRoute();void refreshPublic();");assert(stop>0,'Boot marker missing');
@@ -30,6 +30,8 @@ globalThis.testRender=render;globalThis.testPeriod=date=>currentDeclarations(dat
  assert.equal(context.testPeriod('2027-02-01').monthly.title,'Future month');assert.equal(context.testPeriod('2027-03-01').monthly,undefined);assert.equal(context.testPeriod('2026-12-31').annual.title,'Previous watchword');
  await check('grow',{type:'lib'},['Fixture publication']);
  await check('events',{},['Fixture programme','My attendance history']);
+ await check('managed',{kind:'discipleship'},['My assigned programmes','Course fixture']);
+ await check('assigned-discipleship',{},['Sign in to view your assigned programmes']);
  await check('managed',{kind:'discipleship',id:'course-fixture'},['Course fixture','Fixture lesson','Lesson body']);
  await check('managed',{kind:'reading-plan-detail',id:'plan-fixture'},['Custom plan fixture','Genesis 1']);
  await check('managed',{kind:'news',id:'news-fixture'},['Fixture article','Article body']);

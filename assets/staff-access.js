@@ -8,12 +8,12 @@ const roles={
  usher:['Attendance officer / usher','Check in members and visitors, search limited member names and IDs, and view session attendance totals. No membership files, contact exports, finance, prayer or programme editing.'],
  events:['Programmes & attendance','Create and manage programmes, registrations, event forms, check-in and attendance. Access member names as needed for registration.'],
  bbc:['BBC examiner','Create and manage Bible competition exams, participant access, questions, results and reviews.'],
- editor:['Website content editor','Publish or edit website content, including announcements, sermons, news and ministries. Church-wide settings remain owner-only.'],
+ editor:['Website content editor','Publish or edit website content, including church news and photo galleries, help articles, featured content, announcements, sermons and ministries. Church-wide settings and assigned discipleship remain restricted.'],
  prayer:['Pastoral & prayer care','Manage confidential prayer requests, testimony forms and pastoral care.'],
  records:['Membership Records Manager','Approve verified My Oasis accounts, review and update member records, manage member numbers through the existing numbering system, family links and department membership. No staff assignments, permanent deletions or security settings.'],
- communications:['Communications Officer','Compose, preview, schedule and send consented My Oasis notices and email to individuals or departments. View and cancel own scheduled messages. No private membership register or email configuration.'],
+ communications:['Communications Officer','Compose, preview, schedule and send consented My Oasis notices and email to individuals, departments or all eligible accounts. View and cancel own scheduled messages. No private membership register or email configuration.'],
  library:['Digital Library Manager','Manage public library publications, import approved PDF links, upload through the configured authorised Drive connection, publish and archive. Private documents and connection settings stay with the owner.'],
- devotional:['Devotional & Prayer Content Manager','Create, review and schedule daily devotionals and public daily prayer content. Insert special devotionals and manage the queue. No private prayer requests or global notification settings.'],
+ devotional:['Devotional & Prayer Content Manager','Create and manage daily devotionals, prophetic prayers, prayer collections, Bible reading plans, spiritual programmes, public discipleship and programmes assigned to verified members or departments. No private prayer requests or global notification settings.'],
  media:['Media Manager','Manage sermons, public photographs and gallery entries, livestream status and approved media links. No church settings, giving details or private files.']
 };
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
