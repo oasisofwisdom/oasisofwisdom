@@ -20,9 +20,9 @@ export default function Video(){
  if(!validVideo(id))return <Screen><Txt>Invalid video.</Txt><Button label="Back to messages" onPress={()=>router.replace('/media')}/></Screen>;
  const horizontal=width>height;
  return <SafeAreaView edges={['bottom']} style={{flex:1,backgroundColor:C.cream}}>
- <Stack.Screen options={{orientation:landscape?'landscape':'portrait',headerShown:false}}/>
+ <Stack.Screen options={{orientation:landscape?'landscape':(Platform.OS==='ios'?'default':'portrait'),headerShown:false}}/>
  {Platform.OS==='web'&&<Card><Txt>Watch using the dedicated My Oasis PWA.</Txt><Button label="Open My Oasis" onPress={()=>run(()=>Linking.openURL('https://www.oowbc.com.ng/app/?view=video&id='+id))}/></Card>}
- <ScrollView ref={noteScroll} onLayout={noteSchedule} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:16,gap:12,paddingBottom:26,width:'100%',maxWidth:680,alignSelf:'center'}}>
+ <ScrollView ref={noteScroll} onLayout={noteSchedule} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:16,gap:12,paddingBottom:26,width:'100%',alignSelf:'stretch'}}>
  {!takingNotes&&!horizontal&&<Title size={23}>{title}</Title>}
  <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}><Button label={takingNotes?'Hide sermon notes':'Take sermon notes'} icon="create-outline" outline onPress={()=>{setOpenedNotes(true);setTakingNotes(x=>!x);if(!takingNotes)setTimeout(()=>noteScroll.current?.scrollToEnd({animated:true}),100)}}/>{Platform.OS==='android'&&<Button label={landscape||horizontal?'Portrait view':'Landscape video'} icon={landscape||horizontal?'contract-outline':'expand-outline'} outline onPress={()=>setLandscape(!horizontal&&!landscape)}/>}</View>
  {openedNotes&&<View style={{display:takingNotes?'flex':'none'}}><SermonNotes key={id} onFocus={noteFocus} title={title} reference={episode?'sermon:audio:'+String(episode.id).slice(0,100):'sermon:video:'+id}/></View>}
