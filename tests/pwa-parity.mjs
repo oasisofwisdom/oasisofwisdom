@@ -10,7 +10,7 @@ assert(script.includes('window.qrCanvas(String(x.code))')&&script.includes('oasi
 assert(script.includes('fetchPodcastDownload(item)')&&script.includes('oasis-audio-download?id='));
 assert(css.includes('.account-stats')&&css.includes('.grow-links'));
 assert(shell.includes('/app/journal-offline.js?v=1')&&shell.includes('/app/daily-verses.json'));
-assert(html.includes('oasis.js?v=19.32')&&shell.includes('oasis.js?v=19.32'));
+assert(html.includes('oasis.js?v=19.33')&&shell.includes('oasis.js?v=19.33'));
 const verses=JSON.parse(fs.readFileSync('app/daily-verses.json','utf8'));assert.equal(verses.length,365);assert(verses.every((v,i)=>v.day===i+1&&v.text&&v.reference));
 for(const path of ['giving/index.html','giving.html'])assert(!fs.readFileSync(path,'utf8').match(/(?:og:image|twitter:image)/));
 console.log('PWA source regression: native-style account order, internal routes, secure session, offline resources, 365 verses and no giving preview image passed.');

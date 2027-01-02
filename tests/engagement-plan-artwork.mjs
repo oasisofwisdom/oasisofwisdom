@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const app=fs.readFileSync('app/oasis.js','utf8'),books=JSON.parse(fs.readFileSync('app/bible-books.json','utf8')),sql=fs.readFileSync('db/engagement-achievements.sql','utf8');
+const source=app.slice(app.indexOf('function planDay('),app.indexOf('async function biblePlan('));const ctx=vm.createContext({books});vm.runInContext(source,ctx);
+const result=vm.runInContext('Array.from({length:365},(_,i)=>planChapters(books,i+1)).flat()',ctx);
+assert.equal(result.length,1189);assert.equal(new Set(result.map(x=>x.book+':'+x.chapter)).size,1189);
+assert.equal(vm.runInContext("planDay('2027-01-02')",ctx),2);
+assert(app.includes("go('bible-plan'")&&!app.includes("link('Open original 365-day plan','/bible-plan/')"));
+assert(app.includes('scripturePalettes')&&app.includes('scriptureImageEditor(v.verseText')&&app.includes('c.height=1350'));
+assert(sql.includes("not pr.attendance_test")&&sql.includes("attendance_superseded_by is null")&&sql.includes("kind='prophetic'")&&sql.includes("sunday_services"));
+assert(app.includes("'Faithful Start'")&&app.includes("'Committed Worshipper'")&&app.includes("'Faithful Worshipper'"));
+console.log('365-day plan includes all 1,189 chapters once, internal navigation and Scripture editor; attendance derives from verified check-ins.');

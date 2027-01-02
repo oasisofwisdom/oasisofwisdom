@@ -78,7 +78,7 @@ Deno.serve(async(req:Request)=>{
     // An API key is optional; keep it server-side. Without it, explicit watch metadata is used.
     const priorIds=Array.isArray(cached?.videos)?cached.videos.map((v:any)=>v.videoId):[];
     const hidden=Array.isArray(cached?.unavailable_video_ids)?cached.unavailable_video_ids:[];
-    const audit=auditPlan(priorIds,ARCHIVE_IDS,[...excluded],hidden,cached?.availability_cursor,6);
+    const audit=auditPlan(priorIds,ARCHIVE_IDS,[...excluded],hidden,cached?.availability_cursor,12);
     const recent=[cached?.live?.videoId,...(atom.status==="fulfilled"?atom.value.slice(0,4).map(v=>v.id):[]),...(uploadPlaylist.status==="fulfilled"?uploadPlaylist.value.slice(0,6).map(v=>v.id):[]),...priorIds.slice(0,2)].filter(id=>typeof id==="string"&&/^[\w-]{11}$/.test(id)&&!excluded.has(id));
     const discover=[...new Set<string>(recent)].slice(0,9);
     let checks:any[]=[];
@@ -97,8 +97,8 @@ Deno.serve(async(req:Request)=>{
     for(const c of checks){
      if(c.state!=="public"||excluded.has(c.id))continue;
      if(c.live)live=c.live;
-     if(c.video?.source==="streams"&&(c.video.live||Date.parse(c.video.published)>Date.now()-48*3600000||priorIds.includes(c.id)||hidden.includes(c.id)))videos.set(c.id,c.video);
-     if(c.video?.source==="videos"&&exclusionReady&&!rssTitles.has(podcastTitle(c.video.title))&&(priorIds.includes(c.id)||hidden.includes(c.id)||Date.parse(c.video.published)>Date.now()-48*3600000))videos.set(c.id,c.video);
+     if(c.video?.source==="streams"&&(c.video.live||Date.parse(c.video.published)>Date.now()-48*3600000||priorIds.includes(c.id)||hidden.includes(c.id)||ARCHIVE_IDS.includes(c.id)))videos.set(c.id,c.video);
+     if(c.video?.source==="videos"&&exclusionReady&&!rssTitles.has(podcastTitle(c.video.title))&&(priorIds.includes(c.id)||hidden.includes(c.id)||ARCHIVE_IDS.includes(c.id)||Date.parse(c.video.published)>Date.now()-48*3600000))videos.set(c.id,c.video);
     }
     if(live?.status==="live"&&excluded.has(live.id))live=null;
     if(live?.status==="live")videos.set(live.id,{id:live.id,title:live.title,published:live.published||new Date().toISOString(),source:"streams",live:true});
