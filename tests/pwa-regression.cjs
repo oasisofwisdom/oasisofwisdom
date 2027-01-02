@@ -50,6 +50,28 @@ globalThis.testRender=render;globalThis.testPeriod=date=>currentDeclarations(dat
  await check('staff-events',{},['Current and upcoming events','Past events / archive (1)','Next fixture','0 registrations']);
  const selectors=(n)=>[...(n.tagName==='select'?[n]:[]),...(n.children||[]).flatMap(c=>typeof c==='object'?selectors(c):[])];const [current,past]=selectors(el('#screen'));assert.equal(current.value,'next');assert(!current.textContent.includes('Ended fixture'));assert(past.textContent.includes('Ended fixture'));console.log('PASS current versus archived events');
  await check('staff-notifications',{},['Church communications','Email','Choose individuals or department','1 eligible accounts','Delivery history']);
+ vm.runInContext(`const existingRPC=db.rpc;globalThis.fixtureRole='owner';db.rpc=async(name,args)=>{
+ const action=args?.action;
+ if(name==='my_role')return {data:globalThis.fixtureRole};
+ if(name==='oasis_staff_workspaces')return {data:{active_role:globalThis.fixtureRole,roles:['owner','events','communications']}};
+ if(name==='oasis_attendance'&&action==='staff_sessions')return {data:[{id:'active',title:'Active service fixture',kind:'service',starts_at:'2027-01-01T10:00:00Z',active:true,published:true,checkin_open:true,start_time_confirmed:true},{id:'future',title:'Future programme fixture',kind:'event',starts_at:'2027-01-04T10:00:00Z',active:false},{id:'closed',title:'Past programme fixture',kind:'event',starts_at:'2026-12-31T10:00:00Z',attendance_complete:true}]};
+ if(name==='oasis_attendance'&&action==='staff_stats')return {data:{attended:2,members:2,unlinked:0}};
+ if(name==='oasis_operations'&&action==='staff_home')return {data:{programmes:[{id:'active',title:'Active service fixture',kind:'service',starts_at:'2027-01-01T10:00:00Z',published:true,start_time_confirmed:true}]}};
+ if(name==='oasis_operations'&&action==='portal_home')return {data:{leader_units:[]}};
+ if(name==='oasis_sms_admin'&&action==='config')return {data:{enabled:true,owner:true,max_recipients:50,balance:100,senders:[{id:'Oasis',label:'Oasis',active:true,approved:true,roles:['communications']}]}};
+ if(name==='oasis_sms_admin'&&action==='recipients')return {data:[{id:'recipient',name:'Example SMS recipient',last4:'0000'}]};
+ if(name==='oasis_sms_admin'&&action==='history')return {data:[]};
+ return existingRPC(name,args);
+ }`,context);
+ await check('staff',{},['Switch staff workspace','Attendance','SMS Centre']);
+ await check('staff-attendance',{},['Active programmes','Active service fixture','Upcoming programmes','Previous programmes','Create a programme','Edit selected programme','Attendance totals','Record attendance']);
+ await check('staff-sms',{},['SMS Centre','1 eligible members','Compose SMS','Review SMS and cost','SMS sending history']);
+ vm.runInContext("globalThis.fixtureRole='usher'",context);
+ await check('staff-attendance',{},['Active service fixture','Record attendance']);
+ assert(!el('#screen').textContent.includes('Create a programme'),'Usher must not see programme creation');
+ assert(!el('#screen').textContent.includes('Edit selected programme'),'Usher must not see programme editing');
+ context.testRender('staff-sms',{});for(let i=0;i<30;i++)await Promise.resolve();assert(el('#screen').textContent.includes('SMS access required'),'Usher must not access SMS');
+ console.log('PASS owner versus usher staff access and SMS/attendance rendering');
  let shared;context.navigator.share=async v=>{shared=v};await context.shareFixture({id:'12345678-1234-1234-1234-123456789abc',title:'Fixture book'});assert.equal(shared.url,'https://fixture.invalid/resources/library/?publication=12345678-1234-1234-1234-123456789abc');assert(!shared.files);console.log('PASS link-only publication share');
 
 })().catch(e=>{console.error(e);process.exitCode=1});
