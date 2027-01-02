@@ -84,8 +84,8 @@ export function OasisProvider({children}:{children:React.ReactNode}){
  useEffect(()=>{
   let active=true;
   (async()=>{try{const [c,d,a,m]=await Promise.all([AsyncStorage.getItem('oasis-public-v1'),AsyncStorage.getItem('oasis-downloads-v1'),AsyncStorage.getItem('oasis-analytics'),readMemberCache()]);if(!active)return;if(!restored.current){restored.current=true;if(m){cachedMember.current=m;showCachedMember();setAuthReady(true)}}if(c){const saved=JSON.parse(c);dataRef.current={...saved,media:managedMedia(cleanMediaCatalogue(saved.mediaRaw||saved.media||{}),saved.content||[])};setData(dataRef.current)}const restoredDownloads=await restoreDownloads(d);if(!active)return;downloadRef.current=restoredDownloads;setDownloads(restoredDownloads);void persistDownloads(restoredDownloads).catch(()=>{});setAnalyticsState(!simulatorPreview&&a!=='false');analyticsRef.current=!simulatorPreview&&a!=='false'}catch{}if(active){void refresh();void refreshMember()}})();
-  const timer=setInterval(()=>{setNow(new Date());if(AppState.currentState==='active'){void refresh();if(cachedMember.current)void refreshMember()}},60000);
-  const sub=AppState.addEventListener('change',s=>{if(s==='active'){setNow(new Date());void refresh();void refreshMember()}});
+  let publicPollAt=Date.now();const timer=setInterval(()=>{setNow(new Date());if(AppState.currentState==='active'){const now=Date.now();if(now-publicPollAt>=120000){publicPollAt=now;void refresh()}if(cachedMember.current)void refreshMember()}},60000);
+  const sub=AppState.addEventListener('change',s=>{if(s==='active'){publicPollAt=Date.now();setNow(new Date());void refresh();void refreshMember()}});
   const {data:{subscription}}=supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){generation.current++;clearMember()}});
   return()=>{active=false;clearInterval(timer);sub.remove();subscription.unsubscribe()}
  },[]);
