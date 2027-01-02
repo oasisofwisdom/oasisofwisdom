@@ -1,6 +1,6 @@
 {
-  "source_sha": "734b9b9e46bc852c216188838f6c4960fe65b965",
+  "source_sha": "8350f4bc2b9a2ab0f1171dd9413ca41583c1d931",
   "base_tag": "my-oasis-v1.9.5",
   "channel": "production",
-  "message": "SMS Centre, staff programme management, date/time pickers and feature analytics"
+  "message": "Sermon note keyboard layout, offline notes, daily verse, streaks and Oasis Wrapped"
 }
