@@ -1,8 +1,6 @@
 import {rpc} from './api';
-let uid:string|null=null,enabled=false;
-export async function prepareEngagement(userId?:string){
- uid=userId||null;enabled=false;if(!uid)return;const active=uid;
- try{const result=await rpc('oasis_engagement',{action:'status',payload:{}});if(uid===active)enabled=!!result.wrapped_enabled}catch{}
-}
-export function enableWrapped(value:boolean){enabled=value}
-export function recordEngagement(kind:'audio'|'video'|'bible',item:string){if(uid&&enabled)void rpc('oasis_engagement',{action:'record',payload:{kind,item:item.slice(0,180)}}).catch(()=>{})}
+let uid:string|null=null,lastLogin='',flight:Promise<void>|null=null;
+const lagosDay=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>p.find(x=>x.type===k)?.value).join('-')};
+export async function prepareEngagement(userId?:string){if(uid!==(userId||null)){uid=userId||null;lastLogin='';flight=null}if(!uid)return;const key=uid+':'+lagosDay();if(lastLogin===key)return;if(flight)return flight;const pending=rpc('oasis_engagement',{action:'record',payload:{kind:'login',item:'daily'}}).then(()=>{if(uid+':'+lagosDay()===key)lastLogin=key}).catch(()=>{}).finally(()=>{if(flight===pending)flight=null});flight=pending;return pending}
+export function recordEngagement(kind:'audio'|'video'|'bible'|'verse',item:string){if(uid)void rpc('oasis_engagement',{action:'record',payload:{kind,item:item.slice(0,180)}}).catch(()=>{})}
+export async function readDailyVerse(userId:string,date:string){if(date!==lagosDay()||uid!==userId)throw Error('Reconnect to record today’s verse.');await prepareEngagement(userId);if(uid!==userId)throw Error('Account changed');await rpc('oasis_engagement',{action:'record',payload:{kind:'verse',item:date}})}
