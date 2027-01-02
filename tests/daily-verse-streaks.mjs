@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const s=fs.readFileSync('app/oasis.js','utf8'),sw=fs.readFileSync('app/sw.js','utf8'),sql=fs.readFileSync('db/daily-verse-streaks.sql','utf8');
+assert(s.includes("go('daily-verse'")&&s.includes("kind:'verse',item:date"));
+assert(s.includes("recordDailyLogin")&&s.includes("My streaks")&&!s.includes('Enable Oasis Wrapped'));
+assert(s.includes("x===result.card?ownPortrait().then(r=>r.url):readPortrait(x.id)"));
+assert(s.includes("iconAction('headphones'")&&s.includes("function bibleSearch")&&s.includes("Browse audio sermons"));
+assert(sw.includes("kind.startsWith('daily-verse:')"));
+assert(sql.includes("'*/5 4 * * *'")&&sql.includes("time '05:00'")&&sql.includes("time zone 'Africa/Lagos'"));
+assert.equal(JSON.parse(fs.readFileSync('app/daily-verses.json')).length,365);
+console.log('Daily verse, streaks, portrait source, reading controls, search and notification route source checks passed.');

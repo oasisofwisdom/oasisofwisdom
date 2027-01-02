@@ -124,7 +124,7 @@ Deno.serve(async(req:Request)=>{
    const headers:Record<string,string>={Authorization:"vapid t="+jwt+", k="+keys.public_key,TTL:String(ttl),Urgency:(row.destination==="media"||row.title==="Device notification test")?"high":"normal"};
    let body:Uint8Array|undefined;
    if(row.p256dh&&row.auth_secret&&row.title&&row.body){
-    try{body=await encryptPush(row.p256dh,row.auth_secret,{v:1,title:row.title.slice(0,220),body:row.body.slice(0,450),destination:row.destination==="media"?"media":/^prophecy:facebook-[0-9]{5,30}$/.test(row.destination||"")?row.destination:"notifications",id:row.id});headers["Content-Encoding"]="aes128gcm";headers["Content-Type"]="application/octet-stream";mode="preview"}catch{mode="encryption_failed";/* Never plaintext. */}
+    try{body=await encryptPush(row.p256dh,row.auth_secret,{v:1,title:row.title.slice(0,220),body:row.body.slice(0,450),destination:row.destination==="media"?"media":/^daily-verse:\d{4}-\d{2}-\d{2}$/.test(row.destination||"")?row.destination:/^prophecy:facebook-[0-9]{5,30}$/.test(row.destination||"")?row.destination:"notifications",id:row.id});headers["Content-Encoding"]="aes128gcm";headers["Content-Type"]="application/octet-stream";mode="preview"}catch{mode="encryption_failed";/* Never plaintext. */}
    }
    const r=await fetch(row.endpoint,{method:"POST",headers,body,redirect:"error",signal:AbortSignal.timeout(8000)});
    state=r.ok?"sent":r.status===404||r.status===410?"gone":r.status===429||r.status>=500?"retry":"failed";if(r.ok)sent++;
