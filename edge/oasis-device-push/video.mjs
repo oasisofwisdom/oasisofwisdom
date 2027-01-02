@@ -160,3 +160,44 @@ export function planUploadCandidates({tabs=[],independent=[],existing=[],streamI
  }
  return {retained,pending:pending.slice(0,6),ambiguous:[...pool.values()].filter(v=>titles.has(podcastTitle(v.title))).length};
 }
+
+// Verify direct watch metadata for candidates from independent channel sources.
+// Upcoming events and ambiguous/blocked pages are not live, public or deleted.
+export function inspectWatch(html,id,now=Date.now()){
+ const p=object(html,'ytInitialPlayerResponse'),v=p?.videoDetails,m=p?.microformat?.playerMicroformatRenderer,l=m?.liveBroadcastDetails,play=p?.playabilityStatus;
+ if(v?.videoId===id&&v.channelId===CHANNEL){
+  if(v.isPrivate===true||m?.isUnlisted===true)return {id,state:'unavailable'};
+  if(l?.isLiveNow===true||v.isLive===true){
+   if(valid({id,title:v.title})&&m?.isUnlisted===false&&play?.status==='OK')return {id,state:'public',video:{id,title:clean(v.title),published:l?.startTimestamp||new Date(now).toISOString(),source:'streams',live:true},live:{status:'live',id,title:clean(v.title),published:l?.startTimestamp||new Date(now).toISOString(),embeddable:play?.playableInEmbed!==false}};
+  }
+  if(v.isUpcoming||l&&!l.endTimestamp)return {id,state:'unknown'};
+  if(play?.status==='OK'&&m?.isUnlisted===false){
+   const date=Date.parse(l?.startTimestamp||m.publishDate||m.uploadDate||'');
+   const video=valid({id,title:v.title})&&Number.isFinite(date)&&date<=now+5*60000?{id,title:clean(v.title),published:new Date(date).toISOString(),source:l?'streams':'videos',live:false}:null;
+   return {id,state:'public',video};
+  }
+ }
+ // A valid watch-page player response explicitly saying removed/private/unavailable.
+ // Authentication gates, embed restrictions, consent pages and arbitrary HTTP failures are unknown.
+ if(['ERROR','UNPLAYABLE','LOGIN_REQUIRED'].includes(play?.status)&&/^(?:this video is unavailable\.?|this video (?:has been|was) (?:removed|deleted).*$|video (?:unavailable|removed|deleted)\.?|this is a private video\.?|this video is private\.?|private video\.?)$/i.test(String(play.reason||'').trim()))return {id,state:'unavailable'};
+ return {id,state:'unknown'};
+}
+export function auditPlan(existing,archive,excluded,hidden,cursor,batch=6){
+ const denied=new Set(excluded),ids=[...new Set([...existing,...archive,...hidden])].filter(id=>/^[\w-]{11}$/.test(id)&&!denied.has(id));
+ if(!ids.length)return {ids:[],next:0};
+ const start=Math.max(0,Number(cursor)||0)%ids.length;
+ return {ids:Array.from({length:Math.min(batch,ids.length)},(_,i)=>ids[(start+i)%ids.length]),next:(start+batch)%ids.length};
+}
+// API responses are authoritative only for a successful videos.list response.
+// Missing IDs from a successful explicitly requested batch are unavailable.
+export function inspectApiVideo(id,items,now=Date.now()){
+ const v=items.find(x=>x.id===id);
+ if(!v||v.snippet?.channelId!==CHANNEL||v.status?.privacyStatus!=='public')return {id,state:'unavailable'};
+ const s=v.snippet,l=v.liveStreamingDetails,title=clean(s.title);
+ if(!title||s.liveBroadcastContent==='upcoming'||l?.scheduledStartTime&&!l.actualStartTime)return {id,state:'unknown'};
+ const live=s.liveBroadcastContent==='live'||!!(l?.actualStartTime&&!l?.actualEndTime);
+ const published=l?.actualStartTime||s.publishedAt;
+ if(!Number.isFinite(Date.parse(published))||Date.parse(published)>now+5*60000)return {id,state:'unknown'};
+ const video={id,title,published,source:l||live?'streams':'videos',live};
+ return {id,state:'public',video,...(live?{live:{status:'live',id,title,published,embeddable:v.status?.embeddable!==false}}:{})};
+}

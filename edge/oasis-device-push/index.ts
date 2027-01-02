@@ -2,7 +2,8 @@ import {deliverNativePush} from "./native-push.ts";
 // RFC 8291 encrypted preview payloads; fallback is a generic alert for private notices.
 import { encryptPush } from "./encrypt.mjs";
 import { parseEpisodes, parsePodcastCatalogue } from "./rss.mjs";
-import { parseYouTubePage, parseLivePage, resolveLiveStatus, parsePodcastPlaylist, parseYouTubeFeed, verifyPublicUpload, parseUploadsPlaylist, planUploadCandidates, podcastTitle, UPLOADS_PLAYLIST, CHANNEL, PODCAST_PLAYLIST } from "./video.mjs";
+import { parseYouTubePage, parseLivePage, resolveLiveStatus, parsePodcastPlaylist, parseYouTubeFeed, verifyPublicUpload, parseUploadsPlaylist, planUploadCandidates, podcastTitle, inspectWatch, auditPlan, inspectApiVideo, UPLOADS_PLAYLIST, CHANNEL, PODCAST_PLAYLIST } from "./video.mjs";
+import { ARCHIVE_IDS } from "./archive-ids.mjs";
 // VAPID keypair is generated server-side, and private JWK is never returned to browsers.
 const enc=new TextEncoder();
 const b64url=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
@@ -31,7 +32,7 @@ Deno.serve(async(req:Request)=>{
   await Promise.allSettled([
    (async()=>{try{const {catalogue,episodes}=await podcastSnapshot;await rpc("sermon_ingest",{episodes});await rpc("media_podcast_status",{ok:true,catalogue:catalogue.podcast,artwork:catalogue.artwork})}catch{await rpc("media_podcast_status",{ok:false})}})(),
    (async()=>{
-    const [streams,uploads,livePage,podcastPlaylist,atom,uploadPlaylist,canonical,stored,rss]=await Promise.allSettled([
+    const [streams,uploads,livePage,podcastPlaylist,atom,uploadPlaylist,canonical,stored,rss,canonicalStreams,canonicalLive]=await Promise.allSettled([
      get("https://www.youtube.com/@oasisofwisdom/streams?hl=en").then(t=>parseYouTubePage(t,"streams")),
      get("https://www.youtube.com/@oasisofwisdom/videos?hl=en").then(t=>parseYouTubePage(t,"videos")),
      get("https://www.youtube.com/@oasisofwisdom/live?hl=en").then(parseLivePage),
@@ -39,8 +40,10 @@ Deno.serve(async(req:Request)=>{
      get("https://www.youtube.com/feeds/videos.xml?channel_id="+CHANNEL).then(parseYouTubeFeed),
      get("https://www.youtube.com/playlist?list="+UPLOADS_PLAYLIST+"&hl=en").then(parseUploadsPlaylist),
      get("https://www.youtube.com/channel/"+CHANNEL+"/videos?hl=en").then(t=>parseYouTubePage(t,"videos")),
-     fetch(base+"/rest/v1/oasis_media_status?id=eq.true&select=videos,podcast_video_ids,podcast_playlist_checked_at,podcast_episodes",{headers:{apikey:key!,Authorization:"Bearer "+key},signal:AbortSignal.timeout(5000)}).then(async r=>{if(!r.ok)throw Error("Catalogue unavailable");return (await r.json())[0]}),
-     podcastSnapshot
+     fetch(base+"/rest/v1/oasis_media_status?id=eq.true&select=videos,podcast_video_ids,podcast_playlist_checked_at,podcast_episodes,unavailable_video_ids,availability_cursor,live",{headers:{apikey:key!,Authorization:"Bearer "+key},signal:AbortSignal.timeout(5000)}).then(async r=>{if(!r.ok)throw Error("Catalogue unavailable");return (await r.json())[0]}),
+     podcastSnapshot,
+     get("https://www.youtube.com/channel/"+CHANNEL+"/streams?hl=en").then(t=>parseYouTubePage(t,"streams")),
+     get("https://www.youtube.com/channel/"+CHANNEL+"/live?hl=en").then(parseLivePage)
     ]);
     const videos=new Map<string,any>();
     const cached=stored.status==="fulfilled"?stored.value:null;
@@ -52,7 +55,7 @@ Deno.serve(async(req:Request)=>{
     const excluded=new Set<string>([...cachedIds,...podcastIds]);
     const exact=new Map<string,string>(atom.status==="fulfilled"?atom.value.map(v=>[v.id,v.published] as [string,string]):[]);
     const previous=new Map<string,string>((Array.isArray(cached?.videos)?cached.videos:[]).map((v:any)=>[v.videoId,v.published]));
-    for(const v of streams.status==="fulfilled"?streams.value:[])if(!excluded.has(v.id))videos.set(v.id,{...v,published:v.live?v.published:exact.get(v.id)||previous.get(v.id)||v.published});
+    for(const v of [...(streams.status==="fulfilled"?streams.value:[]),...(canonicalStreams.status==="fulfilled"?canonicalStreams.value:[])])if(!excluded.has(v.id))videos.set(v.id,{...v,published:v.live?v.published:exact.get(v.id)||previous.get(v.id)||v.published});
     const audioRows=[...(Array.isArray(cached?.podcast_episodes)?cached.podcast_episodes:[]),...(rss.status==="fulfilled"?rss.value.catalogue.podcast:[])];
     const plan=planUploadCandidates({
      tabs:[...(uploads.status==="fulfilled"?uploads.value:[]),...(canonical.status==="fulfilled"?canonical.value:[])],
@@ -64,17 +67,44 @@ Deno.serve(async(req:Request)=>{
     const rssTitles=new Set(audioRows.map((v:any)=>podcastTitle(v.title)));
     const checked=await Promise.allSettled(plan.pending.map(async (v:any)=>verifyPublicUpload(await get("https://www.youtube.com/watch?v="+v.id+"&hl=en"),v)));
     for(const r of checked)if(r.status==="fulfilled"&&r.value&&!excluded.has(r.value.id)&&!rssTitles.has(podcastTitle(r.value.title)))videos.set(r.value.id,r.value);
-    const active=streams.status==="fulfilled"?streams.value.find(v=>v.live&&!excluded.has(v.id)):null;
-    const handle=livePage.status==="fulfilled"?livePage.value:null;
+    const active=[...(streams.status==="fulfilled"?streams.value:[]),...(canonicalStreams.status==="fulfilled"?canonicalStreams.value:[])].find(v=>v.live&&!excluded.has(v.id));
+    const handle=[livePage,canonicalLive].map(r=>r.status==="fulfilled"?r.value:null).find(v=>v?.status==="live")??(livePage.status==="fulfilled"?livePage.value:canonicalLive.status==="fulfilled"?canonicalLive.value:null);
     let watch:any=null;
     if(active&&!(handle?.status==="live"&&handle.id===active.id)){
      try{watch=parseLivePage(await get("https://www.youtube.com/watch?v="+active.id+"&hl=en"))}catch{/* The verified channel's current LIVE badge is a positive signal. */}
     }
     let live:any=resolveLiveStatus(handle,active,watch)??(handle?.status==="channel"&&streams.status==="fulfilled"?{status:"offline"}:null);
+    // Independently check recent feed/playlist candidates for ongoing or recently ended streams.
+    // An API key is optional; keep it server-side. Without it, explicit watch metadata is used.
+    const priorIds=Array.isArray(cached?.videos)?cached.videos.map((v:any)=>v.videoId):[];
+    const hidden=Array.isArray(cached?.unavailable_video_ids)?cached.unavailable_video_ids:[];
+    const audit=auditPlan(priorIds,ARCHIVE_IDS,[...excluded],hidden,cached?.availability_cursor,6);
+    const recent=[cached?.live?.videoId,...(atom.status==="fulfilled"?atom.value.slice(0,4).map(v=>v.id):[]),...(uploadPlaylist.status==="fulfilled"?uploadPlaylist.value.slice(0,6).map(v=>v.id):[]),...priorIds.slice(0,2)].filter(id=>typeof id==="string"&&/^[\w-]{11}$/.test(id)&&!excluded.has(id));
+    const discover=[...new Set<string>(recent)].slice(0,9);
+    let checks:any[]=[];
+    const keyYT=Deno.env.get("YOUTUBE_DATA_API_KEY");
+    if(keyYT){try{
+      const api=async(resource:string,params:Record<string,string>)=>{const u=new URL("https://www.googleapis.com/youtube/v3/"+resource);for(const [k,v] of Object.entries({...params,key:keyYT}))u.searchParams.set(k,v);const response=await fetch(u,{signal:AbortSignal.timeout(10000),cache:"no-store"});if(!response.ok)throw Error("YouTube API "+response.status);const data=await response.json();if(!Array.isArray(data.items))throw Error("Invalid YouTube API response");return data.items};
+      const uploadsAPI=await api("playlistItems",{part:"contentDetails",playlistId:UPLOADS_PLAYLIST,maxResults:"20"});
+      const apiIds=uploadsAPI.map((v:any)=>v.contentDetails?.videoId).filter((id:string)=>/^[\w-]{11}$/.test(id)&&!excluded.has(id));
+      const ids=[...new Set<string>([...apiIds,...discover,...audit.ids])].slice(0,50);
+      if(ids.length){const items=await api("videos",{part:"snippet,status,liveStreamingDetails",id:ids.join(",")});checks=ids.map(id=>inspectApiVideo(id,items));}
+     }catch{console.warn("oasis-youtube-api unavailable; falling back to public metadata")}}
+    if(!checks.length){
+     const ids=[...new Set<string>([...discover,...audit.ids])];
+     checks=(await Promise.allSettled(ids.map(async id=>inspectWatch(await get("https://www.youtube.com/watch?v="+id+"&hl=en"),id)))).flatMap(r=>r.status==="fulfilled"?[r.value]:[]);
+    }
+    for(const c of checks){
+     if(c.state!=="public"||excluded.has(c.id))continue;
+     if(c.live)live=c.live;
+     if(c.video?.source==="streams"&&(c.video.live||Date.parse(c.video.published)>Date.now()-48*3600000||priorIds.includes(c.id)||hidden.includes(c.id)))videos.set(c.id,c.video);
+     if(c.video?.source==="videos"&&exclusionReady&&!rssTitles.has(podcastTitle(c.video.title))&&(priorIds.includes(c.id)||hidden.includes(c.id)||Date.parse(c.video.published)>Date.now()-48*3600000))videos.set(c.id,c.video);
+    }
     if(live?.status==="live"&&excluded.has(live.id))live=null;
     if(live?.status==="live")videos.set(live.id,{id:live.id,title:live.title,published:live.published||new Date().toISOString(),source:"streams",live:true});
-    console.log("oasis-media-sources",JSON.stringify({streams:streams.status,uploads:uploads.status,atom:atom.status,atomCount:atom.status==="fulfilled"?atom.value.length:0,atomError:atom.status==="rejected"?String(atom.reason).slice(0,100):undefined,uploadPlaylist:uploadPlaylist.status,uploadPlaylistCount:uploadPlaylist.status==="fulfilled"?uploadPlaylist.value.length:0,canonical:canonical.status,playlist:podcastPlaylist.status,classified:videos.size,cachedExclusions:cachedIds.length,rss:rss.status,admissionReady:exclusionReady,ambiguousUploads:plan.ambiguous,pendingOrdinaryUploads:plan.pending.length}));
-    await rpc("media_ingest",{videos:[...videos.values()].slice(0,100),live,streams_ok:streams.status==="fulfilled",uploads_ok:exclusionReady&&(uploads.status==="fulfilled"||canonical.status==="fulfilled"||atom.status==="fulfilled"||uploadPlaylist.status==="fulfilled"),podcast_ids:podcastIds,podcast_playlist_ok:podcastPlaylist.status==="fulfilled"});
+    console.log("oasis-media-sources",JSON.stringify({streams:streams.status,uploads:uploads.status,atom:atom.status,atomCount:atom.status==="fulfilled"?atom.value.length:0,atomError:atom.status==="rejected"?String(atom.reason).slice(0,100):undefined,uploadPlaylist:uploadPlaylist.status,uploadPlaylistCount:uploadPlaylist.status==="fulfilled"?uploadPlaylist.value.length:0,canonical:canonical.status,playlist:podcastPlaylist.status,classified:videos.size,cachedExclusions:cachedIds.length,rss:rss.status,admissionReady:exclusionReady,ambiguousUploads:plan.ambiguous,pendingOrdinaryUploads:plan.pending.length,apiConfigured:!!keyYT,verifiedWatchCount:checks.filter(c=>c.state==="public").length,availabilityChecks:checks.filter(c=>c.state!=="unknown").length,detectedLive:live?.status==="live"}));
+    try{const allowed=new Set([...priorIds,...ARCHIVE_IDS,...hidden]);const audited=checks.filter(c=>allowed.has(c.id)&&["public","unavailable"].includes(c.state)).map(c=>({id:c.id,state:c.state}));const result=await fetch(base+"/rest/v1/rpc/oasis_media_reconcile",{method:"POST",headers:{apikey:key!,Authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify({worker,checks:audited,next_cursor:audit.next}),signal:AbortSignal.timeout(10000)});if(!result.ok)console.warn("oasis-media-reconcile HTTP "+result.status)}catch{console.warn("oasis-media-reconcile unavailable")}
+    await rpc("media_ingest",{videos:[...videos.values()].sort((a,b)=>Date.parse(b.published)-Date.parse(a.published)).slice(0,100),live,streams_ok:streams.status==="fulfilled",uploads_ok:exclusionReady&&(uploads.status==="fulfilled"||canonical.status==="fulfilled"||atom.status==="fulfilled"||uploadPlaylist.status==="fulfilled"),podcast_ids:podcastIds,podcast_playlist_ok:podcastPlaylist.status==="fulfilled"});
    })()
   ]);
  }}catch{/* Feed outages must not interrupt ordinary push delivery. */}
