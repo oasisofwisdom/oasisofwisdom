@@ -1,3 +1,5 @@
+import {prepareEngagement,recordEngagement} from './engagement';
+import {setJournalIdentity,listJournal} from './journal';
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
 import {AppState, Alert,Platform} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -50,9 +52,9 @@ export function OasisProvider({children}:{children:React.ReactNode}){
    await AsyncStorage.setItem('oasis-public-v1',JSON.stringify(next));
   }catch{setStatus('Offline or connection unavailable. Showing last available content.')}finally{refreshing.current=false;setLoading(false)}
  }
- function clearMember(){cachedMember.current=null;setOfflineAccount(false);void memberStorage.removeItem(memberCacheKey).catch(()=>{});setNeedsAccount(false);setPortrait(null);setPortraitMeta(null);setAccount(null);setHome(null);setInbox([]);setProgrammes([]);setActivity(null);setBbc([]);setMfa(null)}
+ function clearMember(){void prepareEngagement();setJournalIdentity();cachedMember.current=null;setOfflineAccount(false);void memberStorage.removeItem(memberCacheKey).catch(()=>{});setNeedsAccount(false);setPortrait(null);setPortraitMeta(null);setAccount(null);setHome(null);setInbox([]);setProgrammes([]);setActivity(null);setBbc([]);setMfa(null)}
  async function refreshPortrait(){const version=generation.current;try{const p=await ownPortrait();if(version===generation.current){setPortraitMeta(p.info);setPortrait(p.uri)}}catch{}}
- function showCachedMember(){const c=cachedMember.current;if(!c)return false;setAccount(c.account);setHome(h=>h||{profile:c.profile});setOfflineAccount(true);setAuthError('');return true}
+ function showCachedMember(){const c=cachedMember.current;if(!c)return false;void prepareEngagement();setJournalIdentity(c.account.user_id,true);setAccount(c.account);setHome(h=>h||{profile:c.profile});setOfflineAccount(true);setAuthError('');return true}
  async function refreshMember(){
   if(authInFlight.current){return}authInFlight.current=true;const run=++generation.current;setAuthBusy(true);setAuthError('');
   try{
@@ -70,7 +72,7 @@ export function OasisProvider({children}:{children:React.ReactNode}){
    if(!a?.account){clearMember();setNeedsAccount(true);return}
    const [h,p,n,act,b,ctx]=await Promise.all([ops('portal_home'),ops('portal_programmes').catch(()=>[]),connect('inbox').catch(()=>null),rpc('oasis_member_activity').catch(()=>null),rpc('oasis_bbc_rounds').catch(()=>[]),rpc('oasis_profile_context').catch(()=>null)]);
    if(h?.profile&&ctx?.extras)h.profile={...h.profile,...ctx.extras};
-   if(run!==generation.current)return;setNeedsAccount(false);const verified={...a.account,user_id:session.user.id};setAccount(verified);setOfflineAccount(false);setHome(h);cachedMember.current={account:verified,profile:h?.profile||null};void saveMemberCache(verified,h?.profile||null).catch(()=>{});setProgrammes(Array.isArray(p)?p:[]);if(n)setInbox(n.items||[]);setActivity(act);setBbc(Array.isArray(b)?b:[]);setMfa(null);void refreshPortrait();
+   if(run!==generation.current)return;setNeedsAccount(false);const verified={...a.account,user_id:session.user.id};void prepareEngagement(verified.user_id);setJournalIdentity(verified.user_id,false);void listJournal().catch(()=>{});setAccount(verified);setOfflineAccount(false);setHome(h);cachedMember.current={account:verified,profile:h?.profile||null};void saveMemberCache(verified,h?.profile||null).catch(()=>{});setProgrammes(Array.isArray(p)?p:[]);if(n)setInbox(n.items||[]);setActivity(act);setBbc(Array.isArray(b)?b:[]);setMfa(null);void refreshPortrait();
   }catch(e:any){if(run===generation.current){
    // Fail closed for explicit revocation/auth errors; keep the last verified identity only for connectivity failures.
    const message=String(e?.message||'');const denied=/invalid (jwt|refresh token)|refresh token not found|not authenticated|not authorized|access denied|permission denied|verified portal account required|authenticator|session (expired|not found)|user not found/i.test(message)||[401,403].includes(e?.status);
@@ -89,7 +91,7 @@ export function OasisProvider({children}:{children:React.ReactNode}){
   return()=>{active=false;clearInterval(timer);sub.remove();subscription.unsubscribe()}
  },[]);
  useEffect(()=>{void setAudioModeAsync({playsInSilentMode:true,shouldPlayInBackground:true,interruptionMode:'doNotMix'}).catch(()=>{})},[]);
- useEffect(()=>{if(track&&audio.playing&&activePosition.current?.ready&&!tracked.current){tracked.current=true;markPlayed('audio',String(track.id));if(analyticsRef.current)void count('podcast_play','media',String(track.id))}},[audio.playing,track,markPlayed]);
+ useEffect(()=>{if(track&&audio.playing&&activePosition.current?.ready&&!tracked.current){tracked.current=true;markPlayed('audio',String(track.id));recordEngagement('audio',String(track.id));if(analyticsRef.current)void count('podcast_play','media',String(track.id))}},[audio.playing,track,markPlayed]);
  // Refresh only the authenticated inbox while the app is foregrounded. This avoids waiting for a full portal refresh.
  useEffect(()=>{const uid=account?.user_id;if(!uid)return;let active=true,busy=false;const poll=async()=>{if(!active||busy||AppState.currentState!=='active')return;busy=true;try{const n=await connect('inbox');if(active&&n&&Array.isArray(n.items))setInbox(n.items)}catch{}finally{busy=false}};void poll();const t=setInterval(poll,12000),sub=AppState.addEventListener('change',x=>{if(x==='active')void poll()});return()=>{active=false;clearInterval(t);sub.remove()}},[account?.user_id]);
  function savePosition(force=false,completed=false){const p=activePosition.current;if(!p?.ready)return;const seconds=resumePosition(player.currentTime,player.duration,completed);if(completed)p.finished=true;else if(player.playing&&seconds>1)p.finished=false;const value=p.finished?0:seconds;if(!force&&Math.abs(value-p.last)<4&&value!==0)return;if(value===p.last)return;p.last=value;positionWrites.current=positionWrites.current.catch(()=>{}).then(()=>storePosition(p.key,value))}
