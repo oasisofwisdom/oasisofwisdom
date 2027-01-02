@@ -50,5 +50,5 @@ export function parsePodcastCatalogue(xml){
  }
  if(!out.length)throw Error('No playable podcast items');
  const header=xml.split(/<item(?:\s|>)/i)[0],image=header.match(/<itunes:image\b[^>]*>/i)?.[0]||'';
- return {podcast:out.sort((a,b)=>b.published.localeCompare(a.published)).slice(0,50),artwork:https(attr(image,'href'))};
+ return {podcast:out.sort((a,b)=>b.published.localeCompare(a.published)),artwork:https(attr(image,'href'))};
 }

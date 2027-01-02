@@ -96,3 +96,6 @@ body[data-view=bible]:has(#player:not([hidden])) main{padding-bottom:250px}
 .video-audio-action{display:grid;gap:6px}.video-audio-action button{width:100%}
 .streak-link{cursor:pointer}
 button.verse-streak{width:auto;flex:none;padding:8px 10px;min-height:40px;font-size:12px}
+/* Scripture cards: original Oasis portrait composition, with selectable palettes and type. */
+.scripture-image-dialog{width:min(94vw,480px);max-height:92dvh;overflow:auto;padding:20px;border:1px solid var(--line);border-radius:20px;color:var(--ink);background:var(--paper)}
+.scripture-image-dialog[open]{display:grid;gap:12px}.scripture-image-dialog::backdrop{background:#0009}.scripture-image-dialog canvas{width:100%;height:auto;display:block;border-radius:12px}.scripture-style-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scripture-style-controls label{display:grid;gap:5px;font-size:13px;color:var(--muted)}.scripture-image-dialog button{width:100%}progress{width:100%;height:9px;accent-color:var(--accent)}
