@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';
+const script=fs.readFileSync('app/oasis.js','utf8'),css=fs.readFileSync('app/oasis.css','utf8'),shell=fs.readFileSync('app/sw.js','utf8'),html=fs.readFileSync('app/index.html','utf8');
+const account=script.slice(script.indexOf('async function accountPage'),script.indexOf('async function notifications'));
+assert(account.indexOf('main.append(identity,stats')<account.indexOf('Leadership workspace'));
+assert(account.indexOf('My membership profile')<account.indexOf('Staff tools'));
+for(const route of ['membership-card','member-details','member-departments','member-photo','member-family','member-resources','member-care'])assert(script.includes("'"+route+"':"));
+assert(account.includes("autocomplete='username'")&&account.includes("autocomplete='current-password'"));
+assert(script.includes('persistSession:true')&&script.includes('oasis-pwa-account:'));
+assert(script.includes('window.qrCanvas(String(x.code))')&&script.includes('oasis_request_profile_extended'));
+assert(script.includes('fetchPodcastDownload(item)')&&script.includes('oasis-audio-download?id='));
+assert(css.includes('.account-stats')&&css.includes('.grow-links'));
+assert(shell.includes('/app/journal-offline.js?v=1')&&shell.includes('/app/daily-verses.json'));
+assert(html.includes('oasis.js?v=19.30')&&shell.includes('oasis.js?v=19.30'));
+const verses=JSON.parse(fs.readFileSync('app/daily-verses.json','utf8'));assert.equal(verses.length,365);assert(verses.every((v,i)=>v.day===i+1&&v.text&&v.reference));
+for(const path of ['giving/index.html','giving.html'])assert(!fs.readFileSync(path,'utf8').match(/(?:og:image|twitter:image)/));
+console.log('PWA source regression: native-style account order, internal routes, secure session, offline resources, 365 verses and no giving preview image passed.');

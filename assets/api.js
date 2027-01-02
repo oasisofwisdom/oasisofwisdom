@@ -18,7 +18,11 @@ async function request(path,{method='GET',body,auth=false,headers={},transientTo
  if(!r.ok){if(r.status===401&&auth)saveSession(null);const error=Error(result?.message||result?.msg||result?.error_description||result?.error||'Request failed ('+r.status+').');error.code=result?.error_code||result?.code||'';error.status=r.status;throw error}return result;
 }
 const rest=(table,q='',opt={})=>request('/rest/v1/'+table+(q?'?'+q:''),opt);
-const rpc=(name,body={},auth=false)=>request('/rest/v1/rpc/'+name,{method:'POST',body,auth});
+const rpc=(name,body={},auth=false)=>{
+ if(name==='oasis_personal_journal'&&auth&&sessionKey==='oasis-member-session'&&window.OasisJournal&&session?.user?.id){const uid=session.user.id;return window.OasisJournal.access({uid,online:navigator.onLine,action:body.action,payload:body.payload||{},remote:async(action,payload)=>{if(session?.user?.id!==uid)throw Error('Account changed.');const token=session.access_token;return request('/rest/v1/rpc/'+name,{method:'POST',body:{action,payload},transientToken:token})}})}
+ return request('/rest/v1/rpc/'+name,{method:'POST',body,auth});
+};
+window.addEventListener?.('online',()=>{if(sessionKey==='oasis-member-session'&&session?.user?.id&&window.OasisJournal)void rpc('oasis_personal_journal',{action:'list',payload:{}},true).catch(()=>{})});
 const match=(key,val)=>key+'=eq.'+encodeURIComponent(val);
 function contentRow(x){const {kind,slug,title,description='',published=true,...payload}=x;return {kind,slug,title,description,published,payload}}
 function flatten(x){return {...x.payload,kind:x.kind,slug:x.slug,title:x.title,description:x.description,published:x.published}}
