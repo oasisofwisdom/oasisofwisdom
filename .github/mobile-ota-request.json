@@ -1,6 +1,6 @@
 {
-  "source_sha": "9981c87dab18e33c0b7b0dfa2561cc05f583c282",
-  "base_tag": "my-oasis-v1.9.5",
+  "source_sha": "9142fabc392512638c809839093faf3c1a40a8d9",
+  "base_tag": "my-oasis-v1.9.6",
   "channel": "production",
-  "message": "Daily verse homepage and alerts, activity streaks, Bible search and sermon audio access"
+  "message": "Single-verse Bible read-aloud, direct sermon audio, and visible My streaks"
 }
