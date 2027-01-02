@@ -9,13 +9,17 @@ type RequestRecord={id:string;status:'requested'|'reviewing'|'ready'|'completed'
 const labels:Record<RequestRecord['status'],string>={requested:'Request received',reviewing:'Under review',ready:'Approved for verified removal',completed:'Completed',cancelled:'Closed without deletion'};
 
 export default function AccountDeletion(){
- useAppTheme();
- const a=useOasis(),[record,setRecord]=useState<RequestRecord|null>(null),[checked,setChecked]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const a=useOasis();
  const online=!!(a.account||a.needsAccount)&&!a.offlineAccount&&!a.mfa;
- useEffect(()=>{let active=true;setRecord(null);setChecked(false);setMessage('');
+ return <DeletionRequest key={String(online)+':'+(a.account?.user_id??'unlinked')} online={online}/>;
+}
+function DeletionRequest({online}:{online:boolean}){
+ useAppTheme();
+ const [record,setRecord]=useState<RequestRecord|null>(null),[checked,setChecked]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ useEffect(()=>{let active=true;
   if(online)void rpc('oasis_account_deletion',{p_action:'status'}).then(r=>{if(active){setRecord(r);setChecked(true)}}).catch(()=>{if(active)setMessage('Unable to verify your account. Use the website option below if you cannot sign in.')});
   return()=>{active=false};
- },[online,a.account?.user_id]);
+ },[online]);
  async function submit(){
   setBusy(true);setMessage('');
   try{setRecord(await rpc('oasis_account_deletion',{p_action:'request'}));setChecked(true)}
