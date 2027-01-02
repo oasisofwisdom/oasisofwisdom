@@ -41,7 +41,7 @@ export const https=(s:unknown):s is string=>typeof s==='string'&&/^https:\/\//i.
 export type Item=Record<string,any>;
 /** Keep YouTube's RSS-generated podcast copies out of the recording catalogue. */
 export function cleanMediaCatalogue(media:Item){
- const excluded=new Set((Array.isArray(media.podcast_video_ids)?media.podcast_video_ids:[]).filter(validVideo));
+ const excluded=new Set([...(Array.isArray(media.podcast_video_ids)?media.podcast_video_ids:[]),...(Array.isArray(media.unavailable_video_ids)?media.unavailable_video_ids:[])].filter(validVideo));
  return {...media,
   videos:(Array.isArray(media.videos)?media.videos:[]).filter((v:Item)=>validVideo(v.videoId)&&!excluded.has(v.videoId)),
   podcast_episodes:(Array.isArray(media.podcast_episodes)?media.podcast_episodes:[]).filter((v:Item)=>https(v.audio)).map((v:Item)=>excluded.has(v.youtubeId)?{...v,youtubeId:undefined}:v)
@@ -52,7 +52,7 @@ export function managedMedia(media:Item,rows:Item[]){const apply=(list:Item[],ty
 export async function getPublished() {
  const [content,media,dev,lib,ended]=await Promise.all([
    allPublished(),
-   supabase.from('oasis_media_status').select('live,videos,podcast_episodes,podcast_artwork,podcast_video_ids,video_checked_at,podcast_checked_at').eq('id',true).maybeSingle(),
+   supabase.from('oasis_media_status').select('live,videos,podcast_episodes,podcast_artwork,podcast_video_ids,unavailable_video_ids,video_checked_at,podcast_checked_at').eq('id',true).maybeSingle(),
    rpc('oasis_devotional_catalog',{p_day:null,p_before:null,p_query:''}).then(data=>({data,error:null})).catch(error=>({data:null,error})),
    rpc('oasis_library_catalog').then(data=>({data,error:null})).catch(error=>({data:null,error})),
    rpc('oasis_calendar_ended_slugs').then(data=>({data,error:null})).catch(error=>({data:null,error}))

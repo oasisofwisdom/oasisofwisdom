@@ -1,0 +1,16 @@
+import React,{useRef} from 'react';
+import {Share,Platform,useWindowDimensions,View} from 'react-native';
+import {router} from 'expo-router';
+import Svg,{Rect,Text as SvgText} from 'react-native-svg';
+import {File,Paths} from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
+import {useOasis} from '../lib/state';
+import {Card,Title,Txt,Label,Button,C,run} from './ui';
+import verses from '../data/daily-verses.json';
+export function DailyVerse(){const a=useOasis(),date=a.today,year=date.slice(0,4),index=Math.max(0,Math.min(364,Math.floor((Date.parse(date+'T00:00:00Z')-Date.parse(year+'-01-01T00:00:00Z'))/86400000))),v=verses[index],svg=useRef<Svg>(null),{width}=useWindowDimensions();if(!v)return null;
+ const lines:string[]=[];let line='';for(const w of v.text.split(/\s+/)){if(line&&(line+' '+w).length>34){lines.push(line);line=w}else line=line?line+' '+w:w}if(line)lines.push(line);
+ const textShare=()=>Share.share({message:v.text+'\n'+v.reference+' (KJV)\nhttps://www.oowbc.com.ng/app/?view=bible&version=kjv&book='+v.book+'&chapter='+v.chapter+'&verse='+v.verse});
+ async function imageShare(){if(Platform.OS==='web'||!svg.current||!await Sharing.isAvailableAsync()){await textShare();return}const base64=await new Promise<string>((resolve,reject)=>{const t=setTimeout(()=>reject(Error('Verse image could not be rendered.')),5000);svg.current?.toDataURL(data=>{clearTimeout(t);resolve(data)},{width:1080,height:1080})});const data=Uint8Array.from(atob(base64.replace(/^data:image\/png;base64,/,'')),c=>c.charCodeAt(0));const file=new File(Paths.cache,'Oasis-Verse-'+date+'.png');file.write(data);await Sharing.shareAsync(file.uri,{mimeType:'image/png',UTI:'public.png',dialogTitle:'Share verse of the day'})}
+ const size=Math.min(width-60,400),font=lines.length>8?35:44,step=font*1.37;
+ return <Card><Label>Verse of the day · KJV</Label><Title size={23}>{v.reference}</Title><Txt color={C.ink}>{v.text}</Txt><View accessibilityLabel={'Shareable verse artwork: '+v.reference} style={{alignItems:'center'}}><Svg ref={svg} width={Math.max(190,size)} height={Math.max(190,size)} viewBox="0 0 1080 1080"><Rect width={1080} height={1080} fill="#183c2c" rx={32}/><Rect x={45} y={45} width={990} height={990} fill="none" stroke="#d5b671" strokeWidth={3}/><SvgText x={540} y={132} fontSize={25} fill="#d5b671" textAnchor="middle" fontWeight="bold">OASIS OF WISDOM BIBLE CHURCH</SvgText><SvgText x={540} y={198} fontSize={25} fill="#d5b671" textAnchor="middle">VERSE OF THE DAY · KJV</SvgText>{lines.map((text,i)=><SvgText key={i} x={540} y={530+(i-(lines.length-1)/2)*step} fill="#f7f5e9" fontSize={font} fontFamily="serif" textAnchor="middle">{text}</SvgText>)}<SvgText x={540} y={880} fontSize={38} fill="#d5b671" textAnchor="middle" fontWeight="bold">{v.reference}</SvgText><SvgText x={540} y={970} fontSize={28} fill="#d5b671" textAnchor="middle">oowbc.com.ng</SvgText></Svg></View><Button label="Read chapter" outline onPress={()=>router.push({pathname:'/bible',params:{version:'kjv',book:v.book,chapter:String(v.chapter),verse:v.verse}})}/><Button label="Share verse image" outline onPress={()=>run(imageShare)}/><Button label="Share text" outline onPress={()=>run(textShare)}/></Card>
+}
